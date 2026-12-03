@@ -51,7 +51,7 @@ function Warp({ on, boost }) {
   return <canvas ref={ref} className={`lp-warp${on ? " on" : ""}`} aria-hidden="true"/>;
 }
 
-export default function LaunchPad({ cvHref }) {
+export default function LaunchPad({ cvHref, compact = false }) {
   const m = useMission();
   const ready = isReady(m);
   const [seq, setSeq] = useState("idle"); // idle | count | lift | done
@@ -130,7 +130,7 @@ export default function LaunchPad({ cvHref }) {
   );
 
   return (
-    <section className={`sec lp lp-${seq}${boostRun || (seq === "done" && m.boosted) ? " lp-boosted" : ""}`} id="launchpad" aria-labelledby="lp-title">
+    <section className={`sec lp lp-${seq}${compact ? " lp-compact" : ""}${boostRun || (seq === "done" && m.boosted) ? " lp-boosted" : ""}`} id="launchpad" aria-labelledby="lp-title">
       <div className="seye rv">Mission</div>
       <h2 className="stit rv" id="lp-title">Pas de tir</h2>
       <div className="lp-grid">
@@ -175,9 +175,11 @@ export default function LaunchPad({ cvHref }) {
         </div>
         <div className="lp-side">
           <p className="lp-lead">
-            Trois étapes suffisent pour lancer la fusée. Le message est un boost : il rend le décollage plus puissant, mais personne n'est obligé d'écrire pour voir la fin.
+            {compact
+              ? "Chaque étape allume un feu de la tour. À trois, la fusée peut décoller."
+              : "Trois étapes suffisent pour lancer la fusée. Le message est un boost : il rend le décollage plus puissant, mais personne n'est obligé d'écrire pour voir la fin."}
           </p>
-          <MissionSteps m={m} cvHref={cvHref}/>
+          {!compact && <MissionSteps m={m} cvHref={cvHref}/>}
           {status}
         </div>
       </div>

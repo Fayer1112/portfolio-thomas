@@ -197,6 +197,24 @@ body.tl-countdown .mp{opacity:0;pointer-events:none}
   .lp-stage{max-width:300px}
 }
 
+
+/* ── Bande Mission du hero ──────────────────────────────────────────────── */
+.mstrip{margin-top:var(--sp-6);display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5);background:var(--surface-1);border:1px solid var(--line-2);border-radius:var(--radius-l);backdrop-filter:var(--surface-blur);-webkit-backdrop-filter:var(--surface-blur)}
+.mstrip-head{display:flex;gap:var(--sp-3);align-items:baseline}
+.mstrip-eye{font:500 var(--fs-1)/1 var(--font-mono);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
+.mstrip-count{font:500 var(--fs-2)/1 var(--font-mono);color:var(--ink-1)}
+.mstrip.is-ready .mstrip-count{color:var(--energy-300)}
+.mstrip-list{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2) var(--sp-5)}
+.mstrip-step{display:flex;align-items:center;gap:var(--sp-2);color:var(--ink-2);font-size:var(--fs-2)}
+.mstrip-step .ms-dot{width:24px;height:24px}
+.mstrip-step.is-done{color:var(--ink-1)}
+.mstrip-step.is-done .ms-dot{color:#1A0E00;background:var(--energy-500);border-color:var(--energy-500)}
+
+/* ── Pas de tir compact (après les projets) ─────────────────────────────── */
+.lp-compact .lp-grid{margin-top:var(--sp-5);gap:var(--sp-7)}
+.lp-compact .lp-stage{max-width:240px}
+.lp-compact .lp-lead{font-size:var(--fs-2)}
+
 /* ── Bandeau mesure d'audience : compact ────────────────────────────────── */
 .cookie{width:min(92vw,640px);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);border-radius:var(--radius-l);background:var(--surface-2);border-color:var(--line-2);box-shadow:var(--rim);backdrop-filter:var(--surface-blur);-webkit-backdrop-filter:var(--surface-blur);z-index:calc(var(--z-overlay) + 1)}
 .cookie-txt{font-size:var(--fs-1);line-height:1.5;color:var(--ink-2)}

@@ -6,6 +6,7 @@ import AboutScene from "./space/AboutScene";
 import IgnitionLoader, { markHeroReady } from "./intro/IgnitionLoader";
 import LaunchPad from "./mission/LaunchPad";
 import MissionPanel from "./mission/MissionPanel";
+import MissionStrip from "./mission/MissionStrip";
 import { mission } from "./mission/store";
 import { useExploreTracker, useProjectTracker } from "./mission/trackers";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
@@ -1332,7 +1333,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
                 Mon CV
               </a>
             </div>
-            <div className="hero-scroll-hint afu d5">Scroll pour explorer</div>
+            <MissionStrip/>
           </div>
 
         </section>
@@ -1487,6 +1488,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
         )}
       </section>
 
+      {/* ── PAS DE TIR — compact, juste après les projets ── */}
+      <LaunchPad cvHref={cvUrl ? "/api/cv" : "#"} compact/>
+
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials" style={{ paddingTop:0 }}>
         <div className="seye rv">Recommandations</div>
@@ -1521,9 +1525,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
           <button className="testi-more" onClick={() => setShowAllTsti(true)}>Voir plus d'avis ↓</button>
         )}
       </section>
-
-      {/* ── PAS DE TIR — fin de la mission ── */}
-      <LaunchPad cvHref={cvUrl ? "/api/cv" : "#"}/>
 
       {/* ── CONTACT ── */}
       <section className="sec" id="contact" style={{ paddingTop:0 }}>
