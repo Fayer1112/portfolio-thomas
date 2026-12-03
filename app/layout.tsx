@@ -5,13 +5,13 @@ import "../styles/ds.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer spécialisé applications métiers B2B & Design Systems (ex-développeur Full Stack). UX Research, Design Ops, accessibilité. Basé à Paris — mobilité nationale.";
+  "Thomas Leloup, Product Designer spécialisé applications métiers B2B & Design Systems (ex-développeur Full Stack). UX Research, Design Ops, accessibilité. Basé à Niort.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
   title: {
-    default: "Thomas Leloup — Product Designer B2B & Design Systems",
-    template: "%s — Thomas Leloup",
+    default: "Thomas Leloup | Product Designer B2B & Design Systems",
+    template: "%s | Thomas Leloup",
   },
   description: DESCRIPTION,
   keywords: [
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: BASE,
-    siteName: "Thomas Leloup — Portfolio",
-    title: "Thomas Leloup — Product Designer B2B & Design Systems",
+    siteName: "Thomas Leloup | Portfolio",
+    title: "Thomas Leloup | Product Designer B2B & Design Systems",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thomas Leloup — Product Designer B2B & Design Systems",
+    title: "Thomas Leloup | Product Designer B2B & Design Systems",
     description: DESCRIPTION,
   },
   robots: {

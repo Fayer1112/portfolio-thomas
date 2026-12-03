@@ -15,7 +15,7 @@ cp .env.local.example .env.local
 # → neon.tech → ton projet → SQL Editor → coller schema.sql → Run
 
 # 5. Générer le hash de ton mot de passe admin
-node -e "require('bcryptjs').hash('Thom@sllp1112',10).then(console.log)"
+node -e "require('bcryptjs').hash('TON_MOT_DE_PASSE',10).then(console.log)"
 # → Copier le résultat dans schema.sql ligne INSERT INTO admin_users
 # → Re-exécuter le INSERT dans Neon SQL Editor
 

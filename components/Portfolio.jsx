@@ -579,7 +579,7 @@ function FeedbackModal({ active }) {
         <>
           <button className="fbk-x" onClick={close} aria-label="Fermer"><i className="bx bx-x"/></button>
           <div className="fbk-t">Un avis sur ce portfolio ?</div>
-          <div className="fbk-s">Anonyme et facultatif — ça m'aide à l'améliorer.</div>
+          <div className="fbk-s">Anonyme et facultatif. Ça m'aide à améliorer le site.</div>
           <div className="fbk-stars" onMouseLeave={() => setHover(0)}>
             {[1,2,3,4,5].map(n => (
               <button key={n} className={`fbk-star${(hover || rating) >= n ? " on" : ""}`} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} aria-label={`${n} étoile${n>1?"s":""}`}>
@@ -1321,9 +1321,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
 
             <div className="hero-scrim" aria-hidden="true"/>
             <p className="hero-desc afu d3">
-              Je conçois des expériences avec la <strong>précision d'un ingénieur</strong> et l'intention d'un designer.
-              Issu d'un background <strong>Full Stack</strong> — je parle le même langage que les équipes tech
-              et je pense aux <em>contraintes techniques pendant que je design</em>.
+              Je conçois des applications métiers et des design systems. Ancien développeur Full Stack,
+              je tiens compte des contraintes techniques dès la conception et je parle le même langage que les équipes de développement.
             </p>
             <div className="hero-acts afu d4">
               <button className="btn-pri btn-rf" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
@@ -1349,10 +1348,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
           </div>
           <div className="about-txt">
             <div className="about-manifesto rv">
-              «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé — et même l'imprévu est calculé.&nbsp;»
+              Je conçois des outils métiers que l'on utilise toute la journée.
             </div>
-            <p className="rv">Dès l'âge de 12 ans, la modélisation 3D a été ma première rencontre avec le design. Après un parcours de <span className="hl">développeur Full Stack</span>, j'ai choisi de mettre cette double expertise au service du Product Design.</p>
-            <p className="rv">Je conçois en <span className="hl">anticipant les contraintes techniques</span> et les futurs cas d'usage — je parle le même langage que les équipes dev. Spécialisé en <span className="hl">Design Ops</span>, je structure les process design pour les rendre scalables, reproductibles et alignés avec l'engineering.</p>
+            <p className="rv">J'ai découvert le design à 12 ans avec la modélisation 3D. J'ai ensuite étudié le <span className="hl">développement Full Stack</span> (BTS SIO), puis je suis passé au Product Design.</p>
+            <p className="rv">Mon passé de développeur m'aide à <span className="hl">anticiper les contraintes techniques</span> et à échanger avec les équipes dev. Côté <span className="hl">Design Ops</span>, je structure les process design et les design systems pour que les équipes travaillent avec les mêmes composants.</p>
             <div className="about-skill-groups rv">
               {[
                 ["Recherche", "bx-search", ["Audit UX","UX Research","Tests utilisateurs","Design thinking"]],
@@ -1381,7 +1380,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
             <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
-            Ma trajectoire atypique — développeur Full Stack devenu Product Designer — me donne un avantage concret : je conçois en anticipant les contraintes techniques, ce qui réduit les frictions avec les équipes de développement.
+            Développeur Full Stack devenu Product Designer, je pense aux contraintes techniques dès la conception. Cela limite les allers-retours avec les équipes de développement.
           </p>
           <div className="dh-wrap" ref={dhRef}>
             <DoubleHatTree visible={dhVisible}/>
@@ -1389,17 +1388,17 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
               <div className="dh-card rv">
                 <div className="dh-card-ico"><i className="bx bxs-palette" style={{ color:"var(--brand-400)" }}/></div>
                 <div className="dh-card-title">Product Design &amp; Design Ops</div>
-                <div className="dh-card-desc">UX Research, wireframing, prototypage haute fidélité, design systems, tests utilisateurs. Je structure les processus design pour qu'ils soient scalables et partagés.</div>
+                <div className="dh-card-desc">Recherche utilisateur, wireframes, prototypes haute fidélité, design systems, tests utilisateurs. Je structure aussi les process design pour qu'ils soient partagés entre les équipes.</div>
               </div>
               <div className="dh-card rv">
                 <div className="dh-card-ico"><i className="bx bx-code-alt" style={{ color:"var(--brand-400)" }}/></div>
                 <div className="dh-card-title">Expérience Dev Full Stack</div>
-                <div className="dh-card-desc">Background React, HTML/CSS, JavaScript, APIs. Je ne code plus mais je lis, comprends et anticipe les contraintes techniques dès la conception — résultat : moins d'allers-retours, des livrables dev-ready.</div>
+                <div className="dh-card-desc">React, HTML/CSS, JavaScript, API. Je ne code plus au quotidien, mais je lis le code et je tiens compte des contraintes techniques dès la conception, ce qui évite des allers-retours.</div>
               </div>
               <div className="dh-card rv" style={{ background:"var(--accd)", borderColor:"rgba(124,58,237,.3)" }}>
                 <div className="dh-card-ico"><i className="bx bx-link" style={{ color:"var(--brand-300)" }}/></div>
-                <div className="dh-card-title">Le pont entre design et tech</div>
-                <div className="dh-card-desc">Je suis le designer que les développeurs apprécient : specs précises, composants bien nommés, edge cases anticipés dès la conception — sans jamais perdre de vue l'expérience utilisateur finale.</div>
+                <div className="dh-card-title">Livrer aux développeurs</div>
+                <div className="dh-card-desc">Specs précises, composants nommés comme dans le code, cas limites décrits dès la maquette.</div>
               </div>
             </div>
           </div>
@@ -1412,10 +1411,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
         <h2 className="stit rv">Mon parcours</h2>
         <div className="tl-grid">
           {[
-            { year:"2016 — 2019", title:"Bac STI2D", school:"Lycée Jean Monnet · Développeur Arduino et électronique", ico:"bx-ruler" },
-            { year:"2019 — 2021", title:"BTS SIO", school:"Lycée St-Vincent Senlis · Développeur Full Stack React/Node.js", ico:"bx-code-alt" },
-            { year:"2021 — 2022", title:"Bachelor Designer UX/UI", school:"Digital Campus Paris", ico:"bxs-graduation" },
-            { year:"2022 — 2024", title:"Mastère Lead Designer UX/UI", school:"Digital Campus Paris — Spécialisation Design Ops", ico:"bxs-rocket" },
+            { year:"2016 – 2019", title:"Bac STI2D", school:"Lycée Jean Monnet · Développeur Arduino et électronique", ico:"bx-ruler" },
+            { year:"2019 – 2021", title:"BTS SIO", school:"Lycée St-Vincent Senlis · Développeur Full Stack React/Node.js", ico:"bx-code-alt" },
+            { year:"2021 – 2022", title:"Bachelor Designer UX/UI", school:"Digital Campus Paris", ico:"bxs-graduation" },
+            { year:"2022 – 2024", title:"Mastère Lead Designer UX/UI", school:"Digital Campus Paris · Spécialisation Design Ops", ico:"bxs-rocket" },
           ].map((item) => (
             <div className="tl-card rv" key={item.year}>
               <div className="tl-ico"><i className={`bx ${item.ico}`} style={{ color:"var(--brand-400)" }}/></div>
@@ -1543,8 +1542,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <footer className="foot">
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ color:"var(--tx3)", fontSize:11 }}>Product Designer · Design Ops · Paris</span>
-          <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:11, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
+          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer · Design Ops</span>
+          <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
         <button className="foot-admin-btn" onClick={() => setGoAdmin(true)}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -1650,7 +1649,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         </div>
       </div>
       <div className="pd-brief rv">
-        {[["Rôle",p.role||"Product Designer"],["Durée",p.duration||"—"],["Plateforme",p.platform||"—"],["Client",p.client||"—"],["Année",p.year||"—"]].map(([k,v]) => (
+        {[["Rôle",p.role||"Product Designer"],["Durée",p.duration||"Non précisé"],["Plateforme",p.platform||"Non précisé"],["Client",p.client||"Non précisé"],["Année",p.year||"Non précisé"]].map(([k,v]) => (
           <div className="pd-brief-item" key={k}><div className="pd-brief-lbl">{k}</div><div className="pd-brief-val">{v}</div></div>
         ))}
       </div>
@@ -1667,7 +1666,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         <div id="pds-gallery" style={{ padding:"0 64px", marginBottom:24 }}>
           <div className="pd-img-strip">
             {p.images.slice(0, 5).map((src, i) => (
-              <img key={i} src={src} alt={`${p.title} — ${i+1}`} className="pd-img-strip-item"
+              <img key={i} src={src} alt={`${p.title}, image ${i+1}`} className="pd-img-strip-item"
                 onClick={()=>setLb({ images:p.images, idx:i })}/>
             ))}
             {p.images.length > 5 && (
@@ -1686,7 +1685,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
           <div className="pd-intro-grid rv">
             <p className="pd-intro-txt">{p.context}</p>
             <div className="pd-intro-sidebar">
-              {[["Secteur",p.category],["Rôle",p.role||"—"],["Durée",p.duration||"—"],["Plateforme",p.platform||"—"],["Client",p.client||"—"]].map(([k,v]) => (
+              {[["Secteur",p.category],["Rôle",p.role||"Non précisé"],["Durée",p.duration||"Non précisé"],["Plateforme",p.platform||"Non précisé"],["Client",p.client||"Non précisé"]].map(([k,v]) => (
                 <div className="pd-sidebar-item" key={k}><span className="pd-sidebar-k">{k}</span><span className="pd-sidebar-v">{v}</span></div>
               ))}
             </div>
@@ -1803,12 +1802,12 @@ function ContactForm({ onTrack }) {
 
   const validate = () => {
     const e = {};
-    if (!form.name.trim()) e.name = "🚀 Houston, on a besoin de votre nom pour décoller !";
+    if (!form.name.trim()) e.name = "Indiquez votre nom.";
     else if (form.name.trim().length < 2) e.name = "Un nom de 2 caractères minimum, s'il vous plaît.";
-    if (!form.email.trim()) e.email = "📡 Sans adresse email, impossible de vous répondre !";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Cette adresse email ne ressemble pas à une orbite valide 🛸";
-    if (!form.message.trim()) e.message = "✍️ Votre message est vide — que souhaitez-vous me dire ?";
-    else if (form.message.trim().length < 20) e.message = `Encore ${20 - form.message.trim().length} caractères avant le décollage... ✨`;
+    if (!form.email.trim()) e.email = "Indiquez votre adresse e-mail pour que je puisse vous répondre.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Cette adresse e-mail n'est pas valide.";
+    if (!form.message.trim()) e.message = "Votre message est vide.";
+    else if (form.message.trim().length < 20) e.message = `Encore ${20 - form.message.trim().length} caractères minimum.`;
     return e;
   };
 
@@ -1834,10 +1833,10 @@ function ContactForm({ onTrack }) {
       <div className="cform-wrap">
         <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
           <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-400)" }}/></div>
-          <div className="cform-success-title" style={{ color:"var(--danger)" }}>Problème de transmission !</div>
+          <div className="cform-success-title" style={{ color:"var(--danger)" }}>Le message n'est pas parti</div>
           <div className="cform-success-txt">
-            Une anomalie a perturbé le signal. Pas de panique —<br/>
-            écrivez-moi directement à{" "}
+            L'envoi a échoué.<br/>
+            Écrivez-moi directement à{" "}
             <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
@@ -1860,7 +1859,7 @@ function ContactForm({ onTrack }) {
           <div className="cform-success-txt">
             Je vous répondrai sous 24h à<br/>
             <strong style={{ color:"var(--acc)" }}>leloupthomas.pro@gmail.com</strong><br/>
-            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:8, display:"block" }}>Je réponds sous 24h — promis, même depuis l'espace 🛸</span>
+            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:8, display:"block" }}>Je réponds sous 24 h.</span>
           </div>
           <button className="btn-sec" style={{ margin:"16px auto 0", display:"block" }}
             onClick={() => { setStatus("idle"); setForm({ name:"", email:"", subject:"CDI", message:"" }); }}>
@@ -1908,17 +1907,17 @@ function ContactForm({ onTrack }) {
             placeholder="Décrivez votre projet, poste ou opportunité..."/>
           {errors.message && <span className="cform-error">{errors.message}</span>}
           <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
-            <span style={{ fontSize:11, color: form.message.length < 20 ? "var(--acc)" : "var(--success)" }}>
-              {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "✓ Longueur OK"}
+            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--acc)" : "var(--success)" }}>
+              {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "Longueur suffisante"}
             </span>
-            <span style={{ fontSize:11, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
+            <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
           </div>
         </div>
         <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
           {status === "sending" ? <><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Envoi en cours…</> : "Envoyer le message →"}
         </button>
-        <p style={{ fontSize:11, color:"var(--tx3)", textAlign:"center", lineHeight:1.6 }}>
-          Votre message m'arrive directement par e-mail — je réponds sous 24h.<br/>
+        <p style={{ fontSize:12, color:"var(--tx3)", textAlign:"center", lineHeight:1.6 }}>
+          Votre message m'arrive directement par e-mail. Je réponds sous 24 h.<br/>
           Aucune donnée n'est conservée en base.
         </p>
       </div>
@@ -1938,10 +1937,10 @@ function NotFoundPage({ onHome }) {
           <AstronautSVG size={200}/>
         </div>
         <div className="err-badge"><i className="bx bx-error" style={{ verticalAlign:"-2px", marginRight:5 }}/>Erreur 404</div>
-        <h1 className="err-title">Vous vous êtes perdu dans l'espace !</h1>
+        <h1 className="err-title">Page introuvable</h1>
         <p className="err-sub">
-          Houston, on a un problème. La page que vous cherchez a dérivé dans une orbite inconnue.<br/>
-          Pas de panique — <em>revenez sur Terre</em> et on repart ensemble.
+          Cette page n'existe pas ou a été déplacée.<br/>
+          Revenez à l'accueil pour continuer la visite.
         </p>
         <div className="err-actions">
           <button className="btn-pri" onClick={onHome}><i className="bx bx-planet" style={{ verticalAlign:"-2px", marginRight:6 }}/>Retour sur Terre</button>
@@ -1962,14 +1961,14 @@ function ErrorPage({ onHome, message }) {
           <AstronautSVG size={200}/>
         </div>
         <div className="err-badge"><i className="bx bxs-zap" style={{ verticalAlign:"-2px", marginRight:5 }}/>Erreur système</div>
-        <h1 className="err-title">Micro-météorite dans les serveurs !</h1>
+        <h1 className="err-title">Une erreur est survenue</h1>
         <p className="err-sub">
-          Une anomalie cosmique a perturbé la navigation. L'équipe de mission est sur le coup.<br/>
+          Le site a rencontré un problème. Réessayez dans un instant.<br/>
           {message && <><em>{message}</em><br/></>}
-          En attendant, <em>regagnez la capsule principale</em>.
+          Vous pouvez revenir à l'accueil.
         </p>
         <div className="err-actions">
-          <button className="btn-pri" onClick={onHome}><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Retour à la capsule</button>
+          <button className="btn-pri" onClick={onHome}><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Retour à l'accueil</button>
           <button className="btn-sec" onClick={() => window.location.reload()}><i className="bx bx-refresh" style={{ verticalAlign:"-2px", marginRight:6 }}/>Relancer les moteurs</button>
         </div>
       </div>
@@ -2038,7 +2037,7 @@ function ToolLogo({ name }) {
   const cfg = TOOL_ICONS[key];
   if (!cfg) {
     const initials = name.split(/[\s/]+/).map(w=>w[0]).join("").toUpperCase().slice(0,2);
-    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--acc)", fontSize:10 }}>{initials}</div>;
+    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--acc)", fontSize:12 }}>{initials}</div>;
   }
   if (cfg.bx) return <div className="pd-tool-logo" style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", display:"flex", alignItems:"center", justifyContent:"center" }}><i className={`bx ${cfg.bx}`} style={{ color:"#fff", fontSize:13 }}/></div>;
   return <img className="pd-tool-logo" src={`https://cdn.simpleicons.org/${cfg.slug}/ffffff`} alt={name} onError={e=>{ e.target.style.display="none"; }} style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", padding:3, borderRadius:"var(--radius-s)" }}/>;

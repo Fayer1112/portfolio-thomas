@@ -101,7 +101,7 @@ INSERT INTO testimonials (id, name, initials, role, company, content, display_or
 ON CONFLICT DO NOTHING;
 
 -- Crée le compte admin (mot de passe à hasher avec bcrypt avant insertion)
--- Lance: node -e "require('bcryptjs').hash('Thom@sllp1112',10).then(console.log)"
+-- Lance: node -e "require('bcryptjs').hash('TON_MOT_DE_PASSE',10).then(console.log)"
 -- Puis remplace le hash ci-dessous
 INSERT INTO admin_users (username, password_hash) VALUES
   ('thomas', 'REMPLACE_PAR_TON_HASH_BCRYPT')

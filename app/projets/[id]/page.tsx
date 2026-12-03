@@ -61,9 +61,9 @@ export async function generateMetadata({
   if (!p) {
     return { title: 'Projet', description: 'Projet du portfolio de Thomas Leloup.' };
   }
-  const title = `${p.title} — ${p.subtitle || p.category || 'Étude de cas'}`;
+  const title = `${p.title} | ${p.subtitle || p.category || 'Étude de cas'}`;
   const description =
-    (p.context ? p.context.slice(0, 155).trim() : `${p.role || 'Product Designer'} · ${p.client || ''} — étude de cas UX/UI par Thomas Leloup.`).replace(/\s+\S*$/, '') + '…';
+    (p.context ? p.context.slice(0, 155).trim() : `${p.role || 'Product Designer'} · ${p.client || ''} | étude de cas UX/UI par Thomas Leloup.`).replace(/\s+\S*$/, '') + '…';
   const url = `${BASE}/projets/${p.id}`;
 
   return {

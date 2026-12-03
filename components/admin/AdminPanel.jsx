@@ -694,7 +694,7 @@ function TestimonialModal({ testimonial, onSave, onClose }) {
           {f.name && (
             <div style={{ background:"var(--bg3)", border:"1px solid var(--bdr)", borderRadius:10, padding:"18px 20px" }}>
               <div style={{ fontSize:9.5, color:"var(--tx3)", fontWeight:700, letterSpacing:"1.5px", textTransform:"uppercase", marginBottom:10 }}>Aperçu</div>
-              <div style={{ fontSize:38, color:"var(--acc)", fontFamily:"Georgia,serif", lineHeight:1, marginBottom:10, opacity:.9 }}>"</div>
+              <div style={{ fontSize:38, color:"var(--acc)", fontFamily:"var(--font-display)", lineHeight:1, marginBottom:10, opacity:.9 }}>"</div>
               <p style={{ fontSize:13, color:"var(--tx2)", lineHeight:1.75, marginBottom:14 }}>{f.text||"Le témoignage apparaîtra ici..."}</p>
               <div style={{ display:"flex", alignItems:"center", gap:9 }}>
                 <div style={{ width:34, height:34, borderRadius:"50%", background:"var(--accd)", border:"1px solid rgba(124,58,237,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--fd)", fontWeight:800, fontSize:12, color:"var(--acc)" }}>
