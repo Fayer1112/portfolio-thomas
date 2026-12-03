@@ -1542,7 +1542,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <footer className="foot">
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer · Design Ops</span>
+          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer · Design Ops · Paris et Niort</span>
           <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
         <button className="foot-admin-btn" onClick={() => setGoAdmin(true)}>

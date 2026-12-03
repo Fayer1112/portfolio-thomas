@@ -5,7 +5,7 @@ import "../styles/ds.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer spécialisé applications métiers B2B & Design Systems (ex-développeur Full Stack). UX Research, Design Ops, accessibilité. Basé à Niort.";
+  "Thomas Leloup, Product Designer spécialisé applications métiers B2B & Design Systems (ex-développeur Full Stack). UX Research, Design Ops, accessibilité. Basé à Paris et à Niort.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
