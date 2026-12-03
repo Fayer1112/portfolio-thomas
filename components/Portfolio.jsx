@@ -1348,7 +1348,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
           </div>
           <div className="about-txt">
             <div className="about-manifesto rv">
-              Je conçois des outils métiers que l'on utilise toute la journée.
+              Ancien développeur, je conçois des outils métiers et des design systems, et j'expérimente l'IA pour accélérer la livraison design.
             </div>
             <p className="rv">J'ai découvert le design à 12 ans avec la modélisation 3D. J'ai ensuite étudié le <span className="hl">développement Full Stack</span> (BTS SIO), puis je suis passé au Product Design.</p>
             <p className="rv">Mon passé de développeur m'aide à <span className="hl">anticiper les contraintes techniques</span> et à échanger avec les équipes dev. Côté <span className="hl">Design Ops</span>, je structure les process design et les design systems pour que les équipes travaillent avec les mêmes composants.</p>
