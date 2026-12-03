@@ -6,7 +6,7 @@ import { mission, useMission, coreDone, isReady } from "./store";
 
 /*
   Pas de tir — la mission se termine ici.
-  3 étapes validées + pas de tir à l'écran (ou clic « Lancer ») → 3… 2… 1… décollage.
+  3 étapes validées + clic sur « Lancer » → 3… 2… 1… décollage.
   Contact envoyé avant → décollage boosté (flamme blanche, poussée x2, séparation d'étage).
   Séquence : T-3 la page s'assombrit, les feux de la tour s'allument · T-0 allumage, secousse,
   vapeur · 0→3 s ascension, étoiles étirées, lumière chaude qui balaie le site · fin : mission accomplie.
@@ -90,26 +90,7 @@ export default function LaunchPad({ cvHref }) {
     at(3000 + (reduced() ? 1400 : LIFT_MS), () => finish(boost));
   }, [finish]);
 
-  // Démarrage automatique quand le pas de tir est bien à l'écran et la mission prête
-  useEffect(() => {
-    const el = stageRef.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      const s = mission.get();
-      if (e.intersectionRatio >= 0.55 && isReady(s) && !s.launched && !auto.current) {
-        auto.current = true;
-        setTimeout(() => { if (!mission.get().launched) start(); }, 500);
-      }
-    }, { threshold: [0, 0.55, 0.8] });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [start, ready]);
-
-  // Prêt pendant que le pas de tir est déjà visible
-  useEffect(() => {
-    if (!ready || m.launched || auto.current || !stageRef.current) return;
-    const r = stageRef.current.getBoundingClientRect();
-    if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) { auto.current = true; start(); }
-  }, [ready, m.launched, start]);
+  // Le décollage ne se lance jamais seul : il demande un clic sur « Lancer ».
 
   useEffect(() => () => { clear(); endBody(); }, []);
 

@@ -155,7 +155,7 @@ body.tl-boost.tl-liftoff .lp-sweep{background:linear-gradient(0deg,rgba(245,158,
 .ms-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ms-label{color:var(--ink-1);font-weight:600;font-size:var(--fs-3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
 .ms-step.is-done .ms-label{color:var(--ink-2)}
-.ms-tag{font:500 10px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand-300);border:1px solid var(--line-2);border-radius:var(--radius-s);padding:3px 6px}
+.ms-tag{font:500 var(--fs-1)/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand-300);border:1px solid var(--line-2);border-radius:var(--radius-s);padding:3px 6px}
 .ms-hint{color:var(--ink-3);font-size:var(--fs-2)}
 .ms-bar{display:block;height:2px;margin-top:var(--sp-2);background:var(--line-1);border-radius:2px;overflow:hidden;max-width:220px}
 .ms-bar span{display:block;height:100%;background:var(--energy-500);transform-origin:left;transition:transform var(--dur-4) var(--ease-out)}
@@ -179,7 +179,7 @@ body.tl-countdown .mp{opacity:0;pointer-events:none}
 .mp-rk-flame{fill:var(--energy-500);opacity:0;transition:opacity var(--dur-3)}
 .mp.is-ready .mp-rk-flame{opacity:1;animation:pulse 1.6s ease-in-out infinite}
 .mp-pill-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.mp-pill-label{font:500 10px/1.2 var(--font-mono);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
+.mp-pill-label{font:500 var(--fs-1)/1.2 var(--font-mono);letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
 .mp-pill-val{font-size:var(--fs-2);font-weight:600}
 .mp.is-ready .mp-pill-val{color:var(--energy-300)}
 .mp-card{width:min(360px,calc(100vw - 2 * var(--sp-5)));padding:var(--sp-4) var(--sp-5);background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--radius-l);box-shadow:var(--rim),0 24px 48px -16px rgba(0,0,0,.6);backdrop-filter:var(--surface-blur);-webkit-backdrop-filter:var(--surface-blur);animation:slideUp var(--dur-3) var(--ease-out) both}
