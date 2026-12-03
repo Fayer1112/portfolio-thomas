@@ -197,6 +197,14 @@ body.tl-countdown .mp{opacity:0;pointer-events:none}
   .lp-stage{max-width:300px}
 }
 
+
+/* ── Panneau Mission déplié d'office (grand écran) ──────────────────────── */
+.mp-card-docked{width:340px;padding:var(--sp-5)}
+.mp-card-docked .mp-head{gap:var(--sp-3);align-items:center}
+.mp-close{margin-left:auto;background:transparent;border:1px solid var(--line-2);border-radius:var(--radius-m);color:var(--ink-2);font:600 var(--fs-1)/1 var(--font-text);padding:var(--sp-2) var(--sp-3);transition:border-color var(--dur-2),color var(--dur-2)}
+.mp-close:hover{border-color:var(--brand-400);color:var(--ink-1)}
+.mp-card-docked + .mp-pill{display:none}
+
 /* ── Bandeau mesure d'audience : compact ────────────────────────────────── */
 .cookie{width:min(92vw,640px);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);border-radius:var(--radius-l);background:var(--surface-2);border-color:var(--line-2);box-shadow:var(--rim);backdrop-filter:var(--surface-blur);-webkit-backdrop-filter:var(--surface-blur);z-index:calc(var(--z-overlay) + 1)}
 .cookie-txt{font-size:var(--fs-1);line-height:1.5;color:var(--ink-2)}

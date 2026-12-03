@@ -12,12 +12,21 @@ import { mission, useMission, coreDone, isReady, STEP_META, installCvTracker } f
 export default function MissionPanel({ cvHref, alwaysVisible = false }) {
   const m = useMission();
   const [open, setOpen] = useState(false);
+  const [docked, setDocked] = useState(false); // grand écran : panneau déplié d'office
   const [shown, setShown] = useState(alwaysVisible);
   const [toast, setToast] = useState(null);
   const tRef = useRef(0);
   const panelRef = useRef(null);
 
   useEffect(() => installCvTracker(), []);
+
+  // Grand écran : le panneau s'ouvre tout seul, sauf si le visiteur l'a réduit
+  useEffect(() => {
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem("tl_mission_dock") === "off"; } catch {}
+    if (!dismissed && window.matchMedia("(min-width: 1200px)").matches) { setDocked(true); setOpen(true); setShown(true); }
+  }, []);
+
 
   useEffect(() => {
     if (alwaysVisible) return;
@@ -41,12 +50,12 @@ export default function MissionPanel({ cvHref, alwaysVisible = false }) {
 
   // Échap referme ; clic à l'extérieur aussi
   useEffect(() => {
-    if (!open) return;
+    if (!open || docked) return;
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
     const onDown = (e) => { if (!panelRef.current?.contains(e.target)) setOpen(false); };
     document.addEventListener("keydown", onKey); document.addEventListener("pointerdown", onDown);
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
-  }, [open]);
+  }, [open, docked]);
 
   const done = coreDone(m), ready = isReady(m);
   const goPad = () => { setOpen(false); document.getElementById("launchpad")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
@@ -62,12 +71,17 @@ export default function MissionPanel({ cvHref, alwaysVisible = false }) {
         </div>
       )}
       {open && (
-        <div className="mp-card" id="mission-card" role="region" aria-label="Mission">
+        <div className={`mp-card${docked ? " mp-card-docked" : ""}`} id="mission-card" role="region" aria-label="Mission">
           <div className="mp-head">
             <span className="mp-eyebrow">Mission</span>
             <span className="mp-count">{m.launched ? "Accomplie" : `${done} / 3`}</span>
+            {docked && (
+              <button type="button" className="mp-close" onClick={() => { setDocked(false); setOpen(false); try { sessionStorage.setItem("tl_mission_dock", "off"); } catch {} }}>
+                Réduire<span className="sr-only"> le panneau Mission</span>
+              </button>
+            )}
           </div>
-          <MissionSteps m={m} cvHref={cvHref} compact onNavigate={() => setOpen(false)}/>
+          <MissionSteps m={m} cvHref={cvHref} compact={!docked} onNavigate={() => { if (!docked) setOpen(false); }}/>
           {ready && !m.launched && document.getElementById("launchpad") && (
             <button type="button" className="btn-ds btn-ds-energy mp-launch" onClick={goPad}>Lancer</button>
           )}
