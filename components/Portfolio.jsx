@@ -1054,11 +1054,11 @@ function DoubleHatTree({ visible }) {
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px 32px", marginTop:28 }}>
         {skills.map((s) => (
           <div key={s.label} style={{ display:"flex", flexDirection:"column", gap:7 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:13.5, fontWeight:600, color:"var(--tx2)" }}>
+            <div style={{ display:"flex", justifyContent:"space-between", fontSize:13.5, fontWeight:600, color:"var(--ink-3)" }}>
               <span>{s.label}</span>
-              <span style={{ color:s.txt || s.color, fontFamily:"var(--fd)", fontWeight:700 }}>{s.pct}%</span>
+              <span style={{ color:s.txt || s.color, fontFamily:"var(--font-display)", fontWeight:700 }}>{s.pct}%</span>
             </div>
-            <div style={{ height:7, background:"var(--bdr)", borderRadius:4, overflow:"hidden" }}>
+            <div style={{ height:7, background:"var(--line-1)", borderRadius:4, overflow:"hidden" }}>
               <div style={{
                 height:"100%", borderRadius:4, background:s.color,
                 width: visible ? s.pct + "%" : "0%",
@@ -1133,7 +1133,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
         <ul className="nlinks">
           {links.map(([id,lbl]) => <li key={id}><button className={active === id ? "on" : ""} onClick={() => go(id)}>{lbl}</button></li>)}
         </ul>
-        <a className="ncv btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
+        <a className="ncv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
         <a className="ncv-mobile" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"mobile_cv" }); }}>CV ↗</a>
         {!mobOpen && (
           <button className="nhb" onClick={openMenu} aria-label="Ouvrir le menu"><i className="bx bx-menu"/></button>
@@ -1143,20 +1143,20 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
       {mobOpen && (
         <div className={`nmob${closing ? " closing" : " open"}`}>
           <button className="nmob-close" onClick={closeMenu} aria-label="Fermer le menu"><i className="bx bx-x"/></button>
-          <div className="nlogo" style={{ marginBottom:8, animation:"linkFadeUp .35s .05s var(--ease) both" }}>
+          <div className="nlogo" style={{ marginBottom:8, animation:"linkFadeUp .35s .05s var(--ease-standard) both" }}>
             <div dangerouslySetInnerHTML={{ __html: LOGO_SVG }}/>
             <span className="nlogo-txt">Thomas Leloup</span>
           </div>
-          <div className="nmob-divider" style={{ animation:"linkFadeUp .35s .1s var(--ease) both" }}/>
+          <div className="nmob-divider" style={{ animation:"linkFadeUp .35s .1s var(--ease-standard) both" }}/>
           {links.map(([id,lbl], i) => (
             <button key={id} className={`nmob-nav-link${active === id ? " on" : ""}`} onClick={() => go(id)}
               style={{ animationDelay: `${0.12 + i * 0.07}s` }}>
               {lbl}
             </button>
           ))}
-          <div className="nmob-divider" style={{ animation:`linkFadeUp .35s ${0.12+links.length*.07}s var(--ease) both` }}/>
+          <div className="nmob-divider" style={{ animation:`linkFadeUp .35s ${0.12+links.length*.07}s var(--ease-standard) both` }}/>
           <a className="btn-pri"
-            style={{ marginTop:4, textDecoration:"none", animation:`linkFadeUp .35s ${0.18+links.length*.07}s var(--ease) both` }}
+            style={{ marginTop:4, textDecoration:"none", animation:`linkFadeUp .35s ${0.18+links.length*.07}s var(--ease-standard) both` }}
             href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener"
             onClick={closeMenu}>
             Télécharger CV ↗
@@ -1325,10 +1325,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
               je tiens compte des contraintes techniques dès la conception et je parle le même langage que les équipes de développement.
             </p>
             <div className="hero-acts afu d4">
-              <button className="btn-pri btn-rf" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
+              <button className="btn-pri" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
                 Voir mes projets →
               </button>
-              <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"hero_cv" }); }}>
+              <a className="btn-sec" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"hero_cv" }); }}>
                 Mon CV
               </a>
             </div>
@@ -1379,7 +1379,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
             </div>
             <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
-          <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
+          <p style={{ fontSize:15, color:"var(--ink-3)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
             Développeur Full Stack devenu Product Designer, je pense aux contraintes techniques dès la conception. Cela limite les allers-retours avec les équipes de développement.
           </p>
           <div className="dh-wrap" ref={dhRef}>
@@ -1395,7 +1395,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
                 <div className="dh-card-title">Expérience Dev Full Stack</div>
                 <div className="dh-card-desc">React, HTML/CSS, JavaScript, API. Je ne code plus au quotidien, mais je lis le code et je tiens compte des contraintes techniques dès la conception, ce qui évite des allers-retours.</div>
               </div>
-              <div className="dh-card rv" style={{ background:"var(--accd)", borderColor:"rgba(124,58,237,.3)" }}>
+              <div className="dh-card rv" style={{ background:"var(--brand-a12)", borderColor:"rgba(124,58,237,.3)" }}>
                 <div className="dh-card-ico"><i className="bx bx-link" style={{ color:"var(--brand-300)" }}/></div>
                 <div className="dh-card-title">Livrer aux développeurs</div>
                 <div className="dh-card-desc">Specs précises, composants nommés comme dans le code, cas limites décrits dès la maquette.</div>
@@ -1542,8 +1542,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <footer className="foot">
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer · Design Ops · Paris et Niort</span>
-          <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
+          <span style={{ color:"var(--ink-3)", fontSize:12 }}>Product Designer · Design Ops · Paris et Niort</span>
+          <a href="/mentions-legales" style={{ color:"var(--ink-3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
         <button className="foot-admin-btn" onClick={() => setGoAdmin(true)}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -1775,8 +1775,8 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         <div className="pd-cta-t">Ce process vous parle ?</div>
         <div className="pd-cta-s">Chaque projet suit la même exigence : anticiper les usages, mesurer l'impact, soigner le moindre détail. Parlons de ce que je peux apporter à votre équipe.</div>
         <div className="pd-cta-btns">
-          <button className="btn-pri btn-rf" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
-          <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
+          <button className="btn-pri" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
+          <a className="btn-sec" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
         </div>
       </div>
       <div className="pd-nav">
@@ -1837,7 +1837,7 @@ function ContactForm({ onTrack }) {
           <div className="cform-success-txt">
             L'envoi a échoué.<br/>
             Écrivez-moi directement à{" "}
-            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
+            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--brand-500)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
           </div>
@@ -1858,8 +1858,8 @@ function ContactForm({ onTrack }) {
           <div className="cform-success-title">Message envoyé avec succès !</div>
           <div className="cform-success-txt">
             Je vous répondrai sous 24h à<br/>
-            <strong style={{ color:"var(--acc)" }}>leloupthomas.pro@gmail.com</strong><br/>
-            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:8, display:"block" }}>Je réponds sous 24 h.</span>
+            <strong style={{ color:"var(--brand-500)" }}>leloupthomas.pro@gmail.com</strong><br/>
+            <span style={{ fontSize:12, color:"var(--ink-3)", marginTop:8, display:"block" }}>Je réponds sous 24 h.</span>
           </div>
           <button className="btn-sec" style={{ margin:"16px auto 0", display:"block" }}
             onClick={() => { setStatus("idle"); setForm({ name:"", email:"", subject:"CDI", message:"" }); }}>
@@ -1907,16 +1907,16 @@ function ContactForm({ onTrack }) {
             placeholder="Décrivez votre projet, poste ou opportunité..."/>
           {errors.message && <span className="cform-error">{errors.message}</span>}
           <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
-            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--acc)" : "var(--success)" }}>
+            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--brand-500)" : "var(--success)" }}>
               {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "Longueur suffisante"}
             </span>
-            <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
+            <span style={{ fontSize:12, color:"var(--ink-3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
           </div>
         </div>
-        <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
+        <button className="cform-submit" onClick={send} disabled={status === "sending"}>
           {status === "sending" ? <><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Envoi en cours…</> : "Envoyer le message →"}
         </button>
-        <p style={{ fontSize:12, color:"var(--tx3)", textAlign:"center", lineHeight:1.6 }}>
+        <p style={{ fontSize:12, color:"var(--ink-3)", textAlign:"center", lineHeight:1.6 }}>
           Votre message m'arrive directement par e-mail. Je réponds sous 24 h.<br/>
           Aucune donnée n'est conservée en base.
         </p>
@@ -1929,7 +1929,7 @@ function ContactForm({ onTrack }) {
 // ── ERROR PAGES — custom space-themed ────────────────────────────────────────
 function NotFoundPage({ onHome }) {
   return (
-    <div style={{ background:"var(--bg)", minHeight:"100vh" }}>
+    <div style={{ background:"var(--space-0)", minHeight:"100vh" }}>
       <BgCanvas/>
       <div className="err-page">
         <div className="err-code" aria-hidden="true">404</div>
@@ -1953,7 +1953,7 @@ function NotFoundPage({ onHome }) {
 
 function ErrorPage({ onHome, message }) {
   return (
-    <div style={{ background:"var(--bg)", minHeight:"100vh" }}>
+    <div style={{ background:"var(--space-0)", minHeight:"100vh" }}>
       <BgCanvas/>
       <div className="err-page">
         <div className="err-code" aria-hidden="true">500</div>
@@ -2037,7 +2037,7 @@ function ToolLogo({ name }) {
   const cfg = TOOL_ICONS[key];
   if (!cfg) {
     const initials = name.split(/[\s/]+/).map(w=>w[0]).join("").toUpperCase().slice(0,2);
-    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--acc)", fontSize:12 }}>{initials}</div>;
+    return <div className="pd-tool-logo" style={{ background:"var(--brand-a12)", color:"var(--brand-500)", fontSize:12 }}>{initials}</div>;
   }
   if (cfg.bx) return <div className="pd-tool-logo" style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", display:"flex", alignItems:"center", justifyContent:"center" }}><i className={`bx ${cfg.bx}`} style={{ color:"#fff", fontSize:13 }}/></div>;
   return <img className="pd-tool-logo" src={`https://cdn.simpleicons.org/${cfg.slug}/ffffff`} alt={name} onError={e=>{ e.target.style.display="none"; }} style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", padding:3, borderRadius:"var(--radius-s)" }}/>;

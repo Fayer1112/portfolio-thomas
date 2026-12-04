@@ -10,11 +10,16 @@
 .skip-link:focus-visible{transform:none}
 
 /* ── Boutons DS ─────────────────────────────────────────────────────────── */
-.btn-ds{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border-radius:var(--radius-m);font:600 var(--fs-2)/1 var(--font-text);letter-spacing:.01em;border:1px solid transparent;cursor:pointer;transition:background var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard),box-shadow var(--dur-3) var(--ease-standard),transform var(--dur-1) var(--ease-standard)}
-.btn-ds:active{transform:translateY(1px)}
-.btn-ds:disabled,.btn-ds[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
-.btn-ds-ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
-.btn-ds-ghost:hover{color:var(--ink-1);border-color:var(--brand-400);background:var(--brand-a05)}
+.btn-ds,.btn-pri,.btn-sec{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border-radius:var(--radius-m);font:600 var(--fs-2)/1 var(--font-text);letter-spacing:.01em;border:1px solid transparent;cursor:pointer;transition:background var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard),color var(--dur-2) var(--ease-standard),transform var(--dur-1) var(--ease-standard)}
+.btn-ds:active,.btn-pri:active,.btn-sec:active{transform:translateY(1px)}
+.btn-ds:disabled,.btn-ds[aria-disabled="true"],.btn-pri:disabled,.btn-sec:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* Primaire : aplat violet, sans lueur. Repos 500 · survol 600 · appui 900 */
+.btn-ds-primary,.btn-pri{background:var(--brand-500);color:#fff;border-color:var(--brand-500)}
+.btn-ds-primary:hover,.btn-pri:hover{background:var(--brand-600);border-color:var(--brand-600)}
+.btn-ds-primary:active,.btn-pri:active{background:var(--brand-900);border-color:var(--brand-900)}
+/* Secondaire : contour */
+.btn-ds-ghost,.btn-sec{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn-ds-ghost:hover,.btn-sec:hover{color:var(--ink-1);border-color:var(--brand-400);background:var(--brand-a05)}
 .btn-ds-energy{background:linear-gradient(180deg,var(--energy-500),var(--energy-600));color:#1A0E00;box-shadow:var(--rim)}
 .btn-ds-energy:hover{box-shadow:var(--glow-energy),var(--rim)}
 
@@ -255,7 +260,7 @@ body.tl-countdown .sun-layer{opacity:0}
 /* ── Voyage continu : aucune section ne doit trahir sa limite ── */
 .hero-outer::before{background:radial-gradient(ellipse 85% 70% at 72% 48%,rgba(124,58,237,.14) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 12% 88%,rgba(91,33,182,.08) 0%,transparent 60%);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
 #projets::before{inset:-18vh 0;background:radial-gradient(ellipse 75% 60% at 50% 50%,rgba(4,3,10,.6) 0%,rgba(4,3,10,.35) 45%,rgba(4,3,10,0) 100%)}
-.testi-collapsed::after{background:linear-gradient(180deg,transparent,var(--bg) 90%)}
+.testi-collapsed::after{background:linear-gradient(180deg,transparent,var(--space-0) 90%)}
 .about-manifesto::before{background:linear-gradient(180deg,var(--brand-300),var(--brand-600))}
 .foot{border-top:0}
 .foot::before{content:"";position:absolute;left:50%;top:0;width:min(560px,70%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--line-2),transparent)}
