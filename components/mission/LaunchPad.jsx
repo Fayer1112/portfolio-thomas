@@ -1,18 +1,22 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Rocket from "./Rocket";
+import RocketScene from "./RocketScene";
 import MissionSteps from "./MissionSteps";
 import { mission, useMission, coreDone, isReady } from "./store";
 
 /*
   Pas de tir — la mission se termine ici.
   3 étapes validées + clic sur « Lancer » → 3… 2… 1… décollage.
-  Contact envoyé avant → décollage boosté (flamme blanche, poussée x2, séparation d'étage).
-  Séquence : T-3 la page s'assombrit, les feux de la tour s'allument · T-0 allumage, secousse,
-  vapeur · 0→3 s ascension, étoiles étirées, lumière chaude qui balaie le site · fin : mission accomplie.
+  Contact envoyé avant → décollage boosté (secousse plus longue, étoiles plus rapides, lumière plus vive).
+  Séquence : intro caméra à l'arrivée sur la section · T-3 la page s'assombrit, la fusée attend sur son pas de tir ·
+  T-0 allumage, secousse, vapeur · T+1,5 s la fusée s'élève, étoiles étirées, lumière chaude qui balaie le site ·
+  la fusée sort du cadre par le haut (plan fixe) · fin : mission accomplie.
+  Les images viennent de Blender (RocketScene) ; la durée du décollage suit la séquence (24 images/s).
 */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const LIFT_MS = 3200;
+const LIFT_MS = 3200;      // durée de l'effet de page (étoiles, lumière)
+const IGNITE_MS = 3000;    // fin du compte à rebours : allumage
+const LIFTOFF_MS = 4500;   // la fusée quitte le sol (image 108 du rendu)
 
 function Warp({ on, boost }) {
   const ref = useRef(null);
@@ -58,6 +62,7 @@ export default function LaunchPad({ cvHref }) {
   const [count, setCount] = useState(3);
   const [live, setLive] = useState("");
   const [boostRun, setBoostRun] = useState(false);
+  const [lifting, setLifting] = useState(false);
   const timers = useRef([]);
   const stageRef = useRef(null);
   const auto = useRef(false);
@@ -67,7 +72,7 @@ export default function LaunchPad({ cvHref }) {
 
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
-  const endBody = () => document.body.classList.remove("tl-countdown", "tl-liftoff", "tl-boost");
+  const endBody = () => { document.body.classList.remove("tl-countdown", "tl-liftoff", "tl-boost"); setLifting(false); };
 
   const finish = useCallback((boost) => {
     clear(); endBody();
@@ -86,8 +91,13 @@ export default function LaunchPad({ cvHref }) {
     if (boost) document.body.classList.add("tl-boost");
     at(1000, () => { setCount(2); setLive("2"); });
     at(2000, () => { setCount(1); setLive("1"); });
-    at(3000, () => { setSeq("lift"); setLive(boost ? "Décollage, poussée maximale !" : "Décollage !"); document.body.classList.add("tl-liftoff"); });
-    at(3000 + (reduced() ? 1400 : LIFT_MS), () => finish(boost));
+    at(IGNITE_MS, () => { setSeq("lift"); setLive(boost ? "Allumage, poussée maximale !" : "Allumage !"); if (reduced()) document.body.classList.add("tl-liftoff"); });
+    if (reduced()) {
+      at(IGNITE_MS + 1400, () => finish(boost));
+    } else {
+      at(LIFTOFF_MS, () => { setLive("Décollage !"); setLifting(true); document.body.classList.add("tl-liftoff"); });
+      at(LIFTOFF_MS + LIFT_MS, () => finish(boost));
+    }
   }, [finish]);
 
   // Le décollage ne se lance jamais seul : il demande un clic sur « Lancer ».
@@ -97,8 +107,7 @@ export default function LaunchPad({ cvHref }) {
   const replay = () => { auto.current = true; start(); };
   const running = seq === "count" || seq === "lift";
   const done = coreDone(m);
-  const lights = [m.explore, m.project, m.cv];
-
+  
   let status;
   if (seq === "done") status = (
     <div className="lp-status is-done">
@@ -125,7 +134,7 @@ export default function LaunchPad({ cvHref }) {
   else status = (
     <div className="lp-status">
       <p className="lp-status-title">{done} étape{done > 1 ? "s" : ""} sur 3</p>
-      <p className="lp-status-txt">Chaque étape allume un feu de la tour. À trois, la fusée décolle.</p>
+      <p className="lp-status-txt">Chaque étape validée rapproche du décollage. À trois, la fusée est prête.</p>
     </div>
   );
 
@@ -135,43 +144,11 @@ export default function LaunchPad({ cvHref }) {
       <h2 className="stit rv" id="lp-title">Pas de tir</h2>
       <div className="lp-grid">
         <div className="lp-stage" ref={stageRef}>
-          <svg className="lp-svg" viewBox="0 0 360 520" aria-hidden="true">
-            <defs>
-              <linearGradient id="lp-tower" x1="0" x2="1"><stop offset="0" stopColor="#171826"/><stop offset="1" stopColor="#282940"/></linearGradient>
-              <radialGradient id="lp-pool" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#F59E0B" stopOpacity=".55"/><stop offset="1" stopColor="#F59E0B" stopOpacity="0"/></radialGradient>
-            </defs>
-            {/* halo d'allumage au sol */}
-            <ellipse className="lp-pool" cx="200" cy="470" rx="150" ry="34" fill="url(#lp-pool)"/>
-            {/* tour de lancement */}
-            <g className="lp-tower">
-              <rect x="64" y="96" width="28" height="372" fill="url(#lp-tower)" stroke="#282940"/>
-              {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M64 ${110 + i * 30} L92 ${128 + i * 30}`} stroke="#282940" strokeWidth="2"/>)}
-              <path className="lp-arm" d="M92 210 L146 210 L146 220 L92 220 Z" fill="#282940"/>
-              <path className="lp-arm" d="M92 330 L146 330 L146 340 L92 340 Z" fill="#282940"/>
-              {lights.map((on, i) => (
-                <circle key={i} className={`lp-light${on ? " on" : ""}`} cx="78" cy={420 - i * 100} r="5"/>
-              ))}
-              <circle className={`lp-light lp-light-boost${m.contact ? " on" : ""}`} cx="78" cy="104" r="5"/>
-            </g>
-            {/* plateforme */}
-            <path d="M40 468 L340 468 L320 492 L60 492 Z" fill="#111220" stroke="#282940"/>
-            <path d="M150 468 L250 468 L240 478 L160 478 Z" fill="#07080F"/>
-            {/* vapeur */}
-            <g className="lp-smoke">
-              {[-110, -70, -30, 30, 70, 110].map((dx, i) => <circle key={i} cx={200 + dx * 0.4} cy="470" r="26" style={{ "--dx": `${dx}px`, "--d": `${i * 40}ms` }}/>)}
-            </g>
-            {/* fusée */}
-            <g className="lp-rocket-pos" transform="translate(140 196)">
-              <g className="lp-rocket"><Rocket idPrefix="lp"/></g>
-            </g>
-          </svg>
+          <RocketScene phase={seq} reduced={reduced()} launched={!!m.launched}/>
           {running && seq === "count" && (
             <div className="lp-num" aria-hidden="true"><span key={count}>{count}</span></div>
           )}
-          {seq === "lift" && <div className="lp-num lp-go" aria-hidden="true"><span>Décollage</span></div>}
-          <svg className="lp-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="47" pathLength="1" style={{ strokeDashoffset: seq === "count" ? (count - 1) / 3 : running || seq === "done" ? 0 : 1 }}/>
-          </svg>
+          {seq === "lift" && !lifting && <div className="lp-num lp-go" aria-hidden="true"><span>Allumage</span></div>}
         </div>
         <div className="lp-side">
           <p className="lp-lead">
@@ -181,7 +158,7 @@ export default function LaunchPad({ cvHref }) {
           {status}
         </div>
       </div>
-      <Warp on={seq === "lift" && !reduced()} boost={boostRun}/>
+      <Warp on={lifting && !reduced()} boost={boostRun}/>
       <div className="lp-sweep" aria-hidden="true"/>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{live}</div>
     </section>
