@@ -11,6 +11,8 @@ import { useExploreTracker, useProjectTracker } from "./mission/trackers";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
+import { applyContent, FEATURED_IDS, OTHER_IDS, EXPERIENCES, EDUCATION, PROOFS } from "./content/portfolioContent";
+import AISection from "./content/AISection";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap";
 
@@ -904,7 +906,7 @@ function ContactSheet({ onTrack }) {
   };
   return (
     <div className="csheet">
-      <p className="csheet-avail"><span className="csheet-dot" aria-hidden="true"/>Disponible · CDI, freelance ou mission</p>
+      <p className="csheet-avail"><span className="csheet-dot" aria-hidden="true"/>Disponible à partir du 24 décembre 2026 · CDI, freelance ou mission</p>
       <p className="csheet-lead">Un mail suffit. Je réponds sous 24 h, en général le jour même.</p>
       <div className="csheet-mail">
         <a href={"mailto:"+mail} onClick={()=>{ if(onTrack) onTrack("contact_click",{label:"email"}); }}>{mail}</a>
@@ -914,7 +916,7 @@ function ContactSheet({ onTrack }) {
       <dl className="csheet-log">
         <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/thomas--leloup/" target="_blank" rel="noopener"
           onClick={()=>{ if(onTrack) onTrack("contact_click",{label:"linkedin"}); }}>thomas--leloup<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span></a></dd></div>
-        <div><dt>Base</dt><dd>Paris · remote possible</dd></div>
+        <div><dt>Base</dt><dd>Niort · installation à Québec prévue (PVT en cours)</dd></div>
         <div><dt>Fuseau</dt><dd>UTC+1, Europe</dd></div>
       </dl>
     </div>
@@ -922,16 +924,6 @@ function ContactSheet({ onTrack }) {
 }
 
 function DoubleHatTree({ visible }) {
-  const skills = [
-    // txt = variante claire pour le % (la couleur de barre passait sous les 4.5:1 AA)
-    { label:"UX Research",   pct:92, color:TOKENS.blue, txt:"#8FB0FF" },
-    { label:"UI / Figma",    pct:95, color:TOKENS.acc, txt:"var(--brand-400)" },
-    { label:"Design System", pct:88, color:"var(--success)" },
-    { label:"Design Ops",    pct:80, color:"var(--brand-400)" },
-    { label:"React / HTML",  pct:72, color:"var(--energy-500)" },
-    { label:"Dev Collab",    pct:90, color:"var(--brand-300)" },
-  ];
-
   const leaves = [
     { x:52, y:74, color:TOKENS.blue, t1:"UX",       t2:"Research",  r:52 },
     { x:170, y:74, color:TOKENS.blue, t1:"UI /",     t2:"Figma",     r:52 },
@@ -1050,24 +1042,6 @@ function DoubleHatTree({ visible }) {
         </svg>
       </div>
 
-      {/* Skill bars */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px 32px", marginTop:28 }}>
-        {skills.map((s) => (
-          <div key={s.label} style={{ display:"flex", flexDirection:"column", gap:7 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:13.5, fontWeight:600, color:"var(--tx2)" }}>
-              <span>{s.label}</span>
-              <span style={{ color:s.txt || s.color, fontFamily:"var(--fd)", fontWeight:700 }}>{s.pct}%</span>
-            </div>
-            <div style={{ height:7, background:"var(--bdr)", borderRadius:4, overflow:"hidden" }}>
-              <div style={{
-                height:"100%", borderRadius:4, background:s.color,
-                width: visible ? s.pct + "%" : "0%",
-                transition: visible ? "width 1.2s 0.6s cubic-bezier(0.4,0,0.2,1)" : "none",
-              }}/>
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -1101,7 +1075,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
     if (onTrack) onTrack("nav_click", { section:id });
   };
 
-  const links = [["presentation","Présentation"],["parcours","Parcours"],["projets","Projets"],["testimonials","Témoignages"],["contact","Contact"]];
+  const links = [["presentation","Présentation"],["parcours","Parcours"],["projets","Projets"],["ia","IA"],["testimonials","Témoignages"],["contact","Contact"]];
 
   // Scrollspy : l'item reste actif tant qu'on est dans sa section (couleur + barre dessous)
   const [active, setActive] = useState(null);
@@ -1172,8 +1146,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
   useReveal();
   useExploreTracker();
   const [scrolled, setScrolled] = useState(false);
-  const [filter, setFilter] = useState("Tous");
-  const [tagFilter, setTagFilter] = useState(null);
   const [goAdmin, setGoAdmin] = useState(false);
   const [dhVisible, setDhVisible] = useState(false);
   const [px, setPx] = useState({ x:0, y:0 });
@@ -1221,19 +1193,30 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [/* onTrack intentionally omitted — stable callback ref */]);
 
+  // Back-office : plus de bouton visible, on l'ouvre avec l'adresse /#admin
+  useEffect(() => {
+    const check = () => { if (window.location.hash === "#admin") setGoAdmin(true); };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+
   // le back-office s'ouvre DANS HomePage : on coupe le soleil (sinon il passe sur l'admin)
   useEffect(() => {
     document.body.classList.toggle("adm-open", goAdmin);
     return () => document.body.classList.remove("adm-open");
   }, [goAdmin]);
-  if (goAdmin) return <Suspense fallback={null}><AdminPage onBack={() => setGoAdmin(false)}/></Suspense>;
+  if (goAdmin) return <Suspense fallback={null}><AdminPage onBack={() => { setGoAdmin(false); if (window.location.hash === "#admin") window.history.replaceState(null, "", window.location.pathname); }}/></Suspense>;
 
-  const categories = ["Tous", ...new Set(projects.map((p) => p.category))];
-  const filtered = projects
-    .filter((p) => filter === "Tous" || p.category === filter)
-    .filter((p) => !tagFilter || p.tags.includes(tagFilter))
-    .sort((a, b) => (a.order || 99) - (b.order || 99));
   const getTag = (id) => tags.find((t) => t.id === id);
+  // Accueil : 3 études de cas mises en avant + la carte IA, le reste dans « Autres projets »
+  const byId = (id) => projects.find((p) => p.id === id);
+  const featured = FEATURED_IDS.map(byId).filter(Boolean);
+  const others = [
+    ...OTHER_IDS.map(byId).filter(Boolean),
+    ...projects.filter((p) => !FEATURED_IDS.includes(p.id) && !OTHER_IDS.includes(p.id)),
+  ];
+  const featuredItems = [...featured.slice(0, 2), { id: "__ia__", isAI: true }, ...featured.slice(2)];
 
   // Gallery layout: alternate row patterns
   const buildGallery = (items) => {
@@ -1256,11 +1239,11 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
     }
     return rows;
   };
-  // Planète décorative au centre de la grille (milieu de la rangée de 3), vue non filtrée uniquement
-  const showPlanet = filter === "Tous" && !tagFilter && filtered.length > 3;
+  // Planète décorative au centre de la grille (milieu de la rangée de 3)
+  const showPlanet = featuredItems.length > 3;
   const galleryItems = showPlanet
-    ? [...filtered.slice(0, 3), { id: "__planet__", isPlanet: true }, ...filtered.slice(3)]
-    : filtered;
+    ? [...featuredItems.slice(0, 3), { id: "__planet__", isPlanet: true }, ...featuredItems.slice(3)]
+    : featuredItems;
   const galleryRows = buildGallery(galleryItems);
 
   // Card width follows the uploaded cover image's aspect ratio (height is fixed per row);
@@ -1308,7 +1291,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
                 </div>
               </div>
               <h1 className="hero-h1c">
-                <span className="hero-name-grad hero-line1" style={{ transform:`translate(${px.x*-7}px, ${px.y*-4}px)`, transition:"transform .18s ease-out" }}>Thomas</span>
+                <span className="hero-name-grad hero-line1" style={{ transform:`translate(${px.x*-7}px, ${px.y*-4}px)`, transition:"transform .18s ease-out" }}>Thomas</span>{" "}
                 <span className="hero-name-grad hero-line2" style={{ transform:`translate(${px.x*-10}px, ${px.y*-6}px)`, transition:"transform .18s ease-out" }}>Leloup</span>
               </h1>
             </div>
@@ -1321,17 +1304,14 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
 
             <div className="hero-scrim" aria-hidden="true"/>
             <p className="hero-desc afu d3">
-              Je conçois des expériences avec la <strong>précision d'un ingénieur</strong> et l'intention d'un designer.
-              Issu d'un background <strong>Full Stack</strong> — je parle le même langage que les équipes tech
-              et je pense aux <em>contraintes techniques pendant que je design</em>.
+              <strong>Product Designer B2B : design systems, accessibilité et code.</strong>{" "}
+              Je conçois des outils métier que les équipes adoptent vraiment, et j'utilise l'IA pour aller plus vite sans perdre en rigueur.
             </p>
+            {/* Un seul bouton CV : celui de la barre de navigation, visible dès le premier écran */}
             <div className="hero-acts afu d4">
               <button className="btn-pri btn-rf" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
                 Voir mes projets →
               </button>
-              <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"hero_cv" }); }}>
-                Mon CV
-              </a>
             </div>
             <div className="hero-scroll-hint afu d5">Scroll pour explorer</div>
           </div>
@@ -1349,10 +1329,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
           </div>
           <div className="about-txt">
             <div className="about-manifesto rv">
-              «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé — et même l'imprévu est calculé.&nbsp;»
+              «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé, et même l'imprévu est calculé.&nbsp;»
             </div>
             <p className="rv">Dès l'âge de 12 ans, la modélisation 3D a été ma première rencontre avec le design. Après un parcours de <span className="hl">développeur Full Stack</span>, j'ai choisi de mettre cette double expertise au service du Product Design.</p>
-            <p className="rv">Je conçois en <span className="hl">anticipant les contraintes techniques</span> et les futurs cas d'usage — je parle le même langage que les équipes dev. Spécialisé en <span className="hl">Design Ops</span>, je structure les process design pour les rendre scalables, reproductibles et alignés avec l'engineering.</p>
+            <p className="rv">J'ai près de 4 ans d'expérience : trois alternances (Cegedim, Formapriv, Air France), un CDD de <span className="hl">consultant en accessibilité</span> chez Urbilog, puis un CDI chez Exalt. Mon <span className="hl">Mastère Lead Designer UX/UI</span> (Digital Campus Paris) était spécialisé en Design Ops : chez Air France, j'ai lancé avec le lead dev le design system Blue Bird, qui a aligné trois applications.</p>
             <div className="about-skill-groups rv">
               {[
                 ["Recherche", "bx-search", ["Audit UX","UX Research","Tests utilisateurs","Design thinking"]],
@@ -1381,26 +1361,29 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
             <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
-            Ma trajectoire atypique — développeur Full Stack devenu Product Designer — me donne un avantage concret : je conçois en anticipant les contraintes techniques, ce qui réduit les frictions avec les équipes de développement.
+            J'ai été développeur full stack (BTS SIO, stage chez MozArtsduWeb) avant de passer au design. Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
           </p>
           <div className="dh-wrap" ref={dhRef}>
             <DoubleHatTree visible={dhVisible}/>
+            {/* Des preuves à la place des barres de compétences en pourcentage */}
             <div className="dh-info">
-              <div className="dh-card rv">
-                <div className="dh-card-ico"><i className="bx bxs-palette" style={{ color:"var(--brand-400)" }}/></div>
-                <div className="dh-card-title">Product Design &amp; Design Ops</div>
-                <div className="dh-card-desc">UX Research, wireframing, prototypage haute fidélité, design systems, tests utilisateurs. Je structure les processus design pour qu'ils soient scalables et partagés.</div>
-              </div>
-              <div className="dh-card rv">
-                <div className="dh-card-ico"><i className="bx bx-code-alt" style={{ color:"var(--brand-400)" }}/></div>
-                <div className="dh-card-title">Expérience Dev Full Stack</div>
-                <div className="dh-card-desc">Background React, HTML/CSS, JavaScript, APIs. Je ne code plus mais je lis, comprends et anticipe les contraintes techniques dès la conception — résultat : moins d'allers-retours, des livrables dev-ready.</div>
-              </div>
-              <div className="dh-card rv" style={{ background:"var(--accd)", borderColor:"rgba(124,58,237,.3)" }}>
-                <div className="dh-card-ico"><i className="bx bx-link" style={{ color:"var(--brand-300)" }}/></div>
-                <div className="dh-card-title">Le pont entre design et tech</div>
-                <div className="dh-card-desc">Je suis le designer que les développeurs apprécient : specs précises, composants bien nommés, edge cases anticipés dès la conception — sans jamais perdre de vue l'expérience utilisateur finale.</div>
-              </div>
+              <h3 className="proofs-title rv">Ce que j'ai fait, compétence par compétence</h3>
+              <dl className="proofs rv">
+                {PROOFS.map((pr) => (
+                  <div className="proof" key={pr.skill}>
+                    <dt>{pr.skill}</dt>
+                    <dd>
+                      {pr.proof}
+                      {pr.project && projects.some((x) => x.id === pr.project) && (
+                        <> <button type="button" className="proof-link" onClick={() => onProject(pr.project)}>Voir l'étude de cas<span className="sr-only"> {projects.find((x) => x.id === pr.project)?.title}</span></button></>
+                      )}
+                      {pr.anchor && (
+                        <> <button type="button" className="proof-link" onClick={() => document.getElementById(pr.anchor)?.scrollIntoView({ behavior:"smooth" })}>Voir la section IA</button></>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </div>
@@ -1410,15 +1393,31 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <section className="sec" id="parcours" style={{ paddingTop:0 }}>
         <div className="seye rv">Parcours</div>
         <h2 className="stit rv">Mon parcours</h2>
+        <p className="xp-lead rv">Trois alternances consécutives, une mission de consultant en accessibilité, puis un CDI. Près de 4 ans d'expérience au total.</p>
+        <ol className="xp-list">
+          {EXPERIENCES.map((x) => (
+            <li className="xp rv" key={x.org + x.period}>
+              <div className="xp-period">{x.period}</div>
+              <div className="xp-body">
+                <h3 className="xp-title">
+                  {x.org}<span className="xp-role">, {x.title}</span>
+                  {x.status && <span className="xp-status">{x.status}</span>}
+                </h3>
+                {x.desc && <p className="xp-desc">{x.desc}</p>}
+                {x.learned && (
+                  <details className="xp-more">
+                    <summary>Ce que j'ai appris chez {x.org}</summary>
+                    <p>{x.learned}</p>
+                  </details>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h3 className="edu-title rv">Formation</h3>
         <div className="tl-grid">
-          {[
-            { year:"2016 — 2019", title:"Bac STI2D", school:"Lycée Jean Monnet · Développeur Arduino et électronique", ico:"bx-ruler" },
-            { year:"2019 — 2021", title:"BTS SIO", school:"Lycée St-Vincent Senlis · Développeur Full Stack React/Node.js", ico:"bx-code-alt" },
-            { year:"2021 — 2022", title:"Bachelor Designer UX/UI", school:"Digital Campus Paris", ico:"bxs-graduation" },
-            { year:"2022 — 2024", title:"Mastère Lead Designer UX/UI", school:"Digital Campus Paris — Spécialisation Design Ops", ico:"bxs-rocket" },
-          ].map((item) => (
-            <div className="tl-card rv" key={item.year}>
-              <div className="tl-ico"><i className={`bx ${item.ico}`} style={{ color:"var(--brand-400)" }}/></div>
+          {EDUCATION.map((item) => (
+            <div className={`tl-card rv${item.main ? " tl-main" : ""}`} key={item.year}>
               <div className="tl-year">{item.year}</div>
               <div className="tl-title">{item.title}</div>
               <div className="tl-school">{item.school}</div>
@@ -1439,54 +1438,80 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
           </div>
           <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
         </div>
-        <div className="pf-bar rv">
-          {categories.map((c) => <button key={c} className={`pf-btn${filter===c?" on":""}`} onClick={() => { setFilter(c); setTagFilter(null); }}>{c}</button>)}
-          <div className="pf-sep"/>
-          {tags.slice(0,6).map((t) => <button key={t.id} className={`pf-btn${tagFilter===t.id?" on":""}`} onClick={() => { setTagFilter(tagFilter===t.id?null:t.id); setFilter("Tous"); }}>{t.name}</button>)}
-        </div>
-        {filtered.length === 0 ? (
-          <div className="pno">Aucun projet pour ce filtre.</div>
-        ) : (
-          <div className="pgallery">
-            {galleryRows.map((row, ri) => (
-              <div key={ri} className={`pgallery-row ${row.cls}`} style={{ "--row-cols": rowGridColumns(row) }}>
-                {row.items.map((p, pi) => p.isPlanet ? (
-                  <PlanetCard key={p.id}/>
-                ) : (
-                  <div key={p.id} className={`pcard ${row.sizes[pi] || "pcard-h-md"}`}
-                    onClick={() => { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); }}>
-                    <div className="pcard-img" style={{ height:"100%" }}>
-                      {p.coverImage ? (
-                        <img src={p.coverImage} alt={p.title} onLoad={handleCoverLoad(p.id)}
-                          style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>
-                      ) : (
-                        <ProjectCoverSVG type={p.coverType||"cabin"} featured={row.cls==="rfull"}/>
-                      )}
-                    </div>
-                    <div className="pcard-ov"/>
-                    {p.confidential && <div className="pcard-lock"><i className="bx bx-lock-alt" style={{ verticalAlign:"-2px" }}/> Confidentiel</div>}
-                    <div className="pcard-arr">→</div>
-                    <div className="pcard-body">
-                      <div className="pcard-cat">{p.category}</div>
-                      <div className="pcard-title">{p.title}</div>
-                      <div className="pcard-sub">{p.subtitle}</div>
-                      {(p.metrics?.[0] || p.role) && (
-                        <div className="pcard-impact">
-                          {p.metrics?.[0] && <span className="pcard-imp"><i className="bx bx-trending-up"/><b>{p.metrics[0].value}</b>{String(p.metrics[0].label || "").split(/[,—]/)[0].trim()}</span>}
-                          {p.role && <span className="pcard-role">{p.role}</span>}
-                        </div>
-                      )}
-                      <div className="pcard-tags">
-                        {p.tags.slice(0,4).map((tid) => { const t=getTag(tid); return t?<span className="ptag" key={tid}>{t.name}</span>:null; })}
+        <p className="proj-lead rv">Trois études de cas sur des applications métier d'Air France, et la façon dont j'utilise l'IA dans mon travail.</p>
+        <div className="pgallery">
+          {galleryRows.map((row, ri) => (
+            <div key={ri} className={`pgallery-row ${row.cls}`} style={{ "--row-cols": rowGridColumns(row) }}>
+              {row.items.map((p, pi) => p.isPlanet ? (
+                <PlanetCard key={p.id}/>
+              ) : p.isAI ? (
+                <a key={p.id} href="#ia" className={`pcard pcard-ai ${row.sizes[pi] || "pcard-h-md"}`}
+                  onClick={(e) => { e.preventDefault(); document.getElementById("ia")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("project_click", { project:"ia" }); }}>
+                  <div className="pcard-ai-bg" aria-hidden="true"><i className="bx bx-git-branch"/></div>
+                  <div className="pcard-body">
+                    <div className="pcard-impact"><span className="pcard-imp"><b>8 à 9</b>designers en test</span></div>
+                    <div className="pcard-cat">IA · Design Ops</div>
+                    <div className="pcard-title">Un plugin Figma pour suivre l'état des maquettes</div>
+                    <div className="pcard-sub">Comment j'utilise l'IA : un cadre, un cas concret, et ce que je ne délègue pas.</div>
+                  </div>
+                </a>
+              ) : (
+                <div key={p.id} className={`pcard ${row.sizes[pi] || "pcard-h-md"}`} role="link" tabIndex={0}
+                  aria-label={`${p.title} : voir l'étude de cas`}
+                  onKeyDown={(e) => { if (e.key === "Enter") { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); } }}
+                  onClick={() => { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); }}>
+                  <div className="pcard-img" style={{ height:"100%" }}>
+                    {p.coverImage ? (
+                      <img src={p.coverImage} alt="" onLoad={handleCoverLoad(p.id)}
+                        style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>
+                    ) : (
+                      <ProjectCoverSVG type={p.coverType||"cabin"} featured={row.cls==="rfull"}/>
+                    )}
+                  </div>
+                  <div className="pcard-ov"/>
+                  {p.confidential && <div className="pcard-lock"><i className="bx bx-lock-alt" style={{ verticalAlign:"-2px" }}/> Confidentiel</div>}
+                  <div className="pcard-arr" aria-hidden="true">→</div>
+                  <div className="pcard-body">
+                    {/* le résultat chiffré passe avant le récit */}
+                    {(p.metrics?.[0] || p.role) && (
+                      <div className="pcard-impact">
+                        {p.metrics?.[0] && <span className="pcard-imp"><i className="bx bx-trending-up" aria-hidden="true"/><b>{p.metrics[0].value}</b>{String(p.metrics[0].label || "").split(/[,—]/)[0].trim()}</span>}
                       </div>
+                    )}
+                    <div className="pcard-cat">{p.category}</div>
+                    <div className="pcard-title">{p.title}</div>
+                    <div className="pcard-sub">{p.subtitle}</div>
+                    <div className="pcard-tags">
+                      {p.tags.slice(0,4).map((tid) => { const t=getTag(tid); return t?<span className="ptag" key={tid}>{t.name}</span>:null; })}
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {others.length > 0 && (<>
+          <h3 className="others-title rv">Autres projets</h3>
+          <ul className="others">
+            {others.map((p) => (
+              <li key={p.id} className="other rv">
+                <button type="button" className="other-btn" onClick={() => { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); }}>
+                  {p.metrics?.[0] && <span className="other-kpi"><b>{p.metrics[0].value}</b> {String(p.metrics[0].label || "").split(/[,—]/)[0].trim()}</span>}
+                  <span className="other-title">{p.title}</span>
+                  <span className="other-meta">
+                    {p.academic ? "Projet académique" : p.client}{p.year ? ` · ${p.year}` : ""}{p.confidential ? " · Confidentiel" : ""}
+                  </span>
+                  <span className="other-sub">{p.subtitle}</span>
+                </button>
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
+        </>)}
       </section>
+
+      {/* ── IA ── */}
+      <AISection/>
 
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials" style={{ paddingTop:0 }}>
@@ -1513,7 +1538,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
                 </div>
               </div>
               <p className={`tcard-quote${i === 0 ? " featured-quote" : ""}`}>{t.text}</p>
-              <div className="tcard-star">{"★".repeat(t.rating??5)}{"☆".repeat(5-(t.rating??5))}</div>
             </div>
           ))}
           {testimonials.length === 0 && <div className="aempty">Aucun témoignage pour le moment.</div>}
@@ -1543,13 +1567,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <footer className="foot">
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ color:"var(--tx3)", fontSize:11 }}>Product Designer · Design Ops · Paris</span>
+          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer B2B · Niort, bientôt Québec</span>
           <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:11, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
-        <button className="foot-admin-btn" onClick={() => setGoAdmin(true)}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          Admin
-        </button>
       </footer>
 
       {/* ── MOBILE CTA FLOTTANT ── */}
@@ -1600,6 +1620,10 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
   const prev = sorted[idx-1], next = sorted[idx+1];
   const pvIcons = ["✦","◈","⬡","◆","✶","◉","⬟","◇"];
 
+  // Numérotation continue des sections affichées (l'ancienne sautait de 05 à 07)
+  let secN = 0;
+  const num = () => String(++secN).padStart(2, "0");
+
   // Témoignages liés à ce projet (mapping project_ids en base)
   const projTesti = testimonials.filter((t) => (t.projects || []).includes(p.id));
 
@@ -1609,9 +1633,12 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
     p.problematique && { id:"problematique", label:"Problématique" },
     p.objectifs?.length && { id:"objectifs", label:"Objectifs" },
     p.processSteps?.length && { id:"processus", label:"Processus" },
-    p.metrics?.length && { id:"resultats", label:"Résultats" },
+    p.designed?.length && { id:"concu", label:"Ce que j'ai conçu" },
+    (p.metrics?.length || p.resultNote) && { id:"resultats", label:"Résultats" },
+    p.changeManagement && { id:"changement", label:"Conduite du changement" },
     p.images?.length && { id:"gallery", label:"Visuels" },
     p.plusValues?.length && { id:"plusvalues", label:"Plus-values" },
+    p.learnings && { id:"apprentissages", label:"Apprentissages" },
     p.tools?.length && { id:"outils", label:"Outils" },
     projTesti.length > 0 && { id:"avis", label:"Ils en parlent" },
   ].filter(Boolean);
@@ -1656,7 +1683,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       </div>
       <div className="pd-cover rv">
         {p.coverImage ? (
-          <img src={p.coverImage} alt={p.title} style={{ width:"100%", maxHeight:480, objectFit:"cover", borderRadius:16, display:"block" }}/>
+          <img src={p.coverImage} alt={`Aperçu de ${p.title}`} style={{ width:"100%", maxHeight:480, objectFit:"cover", borderRadius:16, display:"block" }}/>
         ) : (
           <ProjectCoverSVG type={p.coverType||"cabin"} featured={true}/>
         )}
@@ -1682,7 +1709,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
 
       <div className="pd-content">
         {p.context && (<>
-          <div id="pds-context" className="pd-slbl rv">Contexte <span className="pd-slbl-num">01</span></div>
+          <div id="pds-context" className="pd-slbl rv">Contexte <span className="pd-slbl-num">{num()}</span></div>
           <div className="pd-intro-grid rv">
             <p className="pd-intro-txt">{p.context}</p>
             <div className="pd-intro-sidebar">
@@ -1693,11 +1720,11 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
           </div>
         </>)}
         {p.problematique && (<>
-          <div id="pds-problematique" className="pd-slbl rv">Problématique <span className="pd-slbl-num">02</span></div>
+          <div id="pds-problematique" className="pd-slbl rv">Problématique <span className="pd-slbl-num">{num()}</span></div>
           <div className="pd-problem rv"><p className="pd-problem-q">{p.problematique}</p></div>
         </>)}
         {p.objectifs?.length > 0 && (<>
-          <div id="pds-objectifs" className="pd-slbl rv">Objectifs <span className="pd-slbl-num">03</span></div>
+          <div id="pds-objectifs" className="pd-slbl rv">Objectifs <span className="pd-slbl-num">{num()}</span></div>
           <div className="pd-obj-grid rv">
             {p.objectifs.map((o,i) => (
               <div className="pd-obj-card" key={i}><div className="pd-obj-num">0{i+1}</div><div className="pd-obj-txt">{o}</div></div>
@@ -1705,7 +1732,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
           </div>
         </>)}
         {p.processSteps?.length > 0 && (<>
-          <div id="pds-processus" className="pd-slbl rv">Processus <span className="pd-slbl-num">04</span></div>
+          <div id="pds-processus" className="pd-slbl rv">Processus <span className="pd-slbl-num">{num()}</span></div>
           <div className="pd-process rv">
             {p.processSteps.map((s,i) => (
               <div className="pd-step" key={i}>
@@ -1722,21 +1749,39 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
             ))}
           </div>
         </>)}
-        {p.metrics?.length > 0 && (<>
-          <div id="pds-resultats" className="pd-slbl rv">Résultats <span className="pd-slbl-num">05</span></div>
-          <div className="pd-metrics rv">
-            {p.metrics.map((m,i) => (
-              <div className="pd-metric" key={i}><div className="pd-metric-val">{m.value}</div><div className="pd-metric-lbl">{m.label}</div></div>
+        {p.designed?.length > 0 && (<>
+          <div id="pds-concu" className="pd-slbl rv">Ce que j'ai conçu <span className="pd-slbl-num">{num()}</span></div>
+          <ul className="pd-list rv">
+            {p.designed.map((d,i) => <li key={i}>{d}</li>)}
+          </ul>
+        </>)}
+        {(p.metrics?.length > 0 || p.resultNote) && (<>
+          <div id="pds-resultats" className="pd-slbl rv">Résultats <span className="pd-slbl-num">{num()}</span></div>
+          {p.metrics?.length > 0 && (
+            <div className="pd-metrics rv">
+              {p.metrics.map((m,i) => (
+                <div className="pd-metric" key={i}><div className="pd-metric-val">{m.value}</div><div className="pd-metric-lbl">{m.label}</div></div>
+              ))}
+            </div>
+          )}
+          {p.measureNote && <p className="pd-note rv"><strong>Méthode de mesure.</strong> {p.measureNote}</p>}
+          {p.resultNote && <p className="pd-note rv">{p.resultNote}</p>}
+        </>)}
+        {p.changeManagement && (<>
+          <div id="pds-changement" className="pd-slbl rv">Conduite du changement <span className="pd-slbl-num">{num()}</span></div>
+          <p className="pd-prose rv">{p.changeManagement}</p>
+        </>)}
+        {p.plusValues?.length > 0 && (<>
+          <div id="pds-plusvalues" className="pd-slbl rv">Plus-values <span className="pd-slbl-num">{num()}</span></div>
+          <div className="pd-pv rv">
+            {p.plusValues.map((v,i) => (
+              <div className="pd-pv-item" key={i}><div className="pd-pv-icon" aria-hidden="true">{pvIcons[i%pvIcons.length]}</div><div className="pd-pv-txt">{v}</div></div>
             ))}
           </div>
         </>)}
-        {p.plusValues?.length > 0 && (<>
-          <div id="pds-plusvalues" className="pd-slbl rv">Plus-values <span className="pd-slbl-num">0{p.images?.length?7:6}</span></div>
-          <div className="pd-pv rv">
-            {p.plusValues.map((v,i) => (
-              <div className="pd-pv-item" key={i}><div className="pd-pv-icon">{pvIcons[i%pvIcons.length]}</div><div className="pd-pv-txt">{v}</div></div>
-            ))}
-          </div>
+        {p.learnings && (<>
+          <div id="pds-apprentissages" className="pd-slbl rv">Apprentissages <span className="pd-slbl-num">{num()}</span></div>
+          <p className="pd-prose rv">{p.learnings}</p>
         </>)}
         {p.tools?.length > 0 && (<>
           <div id="pds-outils" className="pd-slbl rv">Outils</div>
@@ -1774,7 +1819,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       {/* Conversion : le recruteur vient de dérouler tout le process — c'est LE moment */}
       <div className="pd-cta rv">
         <div className="pd-cta-t">Ce process vous parle ?</div>
-        <div className="pd-cta-s">Chaque projet suit la même exigence : anticiper les usages, mesurer l'impact, soigner le moindre détail. Parlons de ce que je peux apporter à votre équipe.</div>
+        <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, je réponds sous 24 h.</div>
         <div className="pd-cta-btns">
           <button className="btn-pri btn-rf" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
           <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
@@ -1878,23 +1923,24 @@ function ContactForm({ onTrack }) {
       <div className="cform">
         <div className="cform-row">
           <div className="cform-group">
-            <label className="cform-label">Nom *</label>
-            <input className="cform-input" value={form.name} onChange={(e) => set("name", e.target.value)}
+            <label className="cform-label" htmlFor="cf-name">Nom *</label>
+            <input id="cf-name" autoComplete="name" className="cform-input" value={form.name} onChange={(e) => set("name", e.target.value)}
               placeholder="Jean Dupont" onKeyDown={(e) => e.key === "Enter" && send()}/>
             {errors.name && <span className="cform-error">{errors.name}</span>}
           </div>
           <div className="cform-group">
-            <label className="cform-label">Email *</label>
-            <input className="cform-input" type="email" value={form.email}
+            <label className="cform-label" htmlFor="cf-email">Email *</label>
+            <input id="cf-email" autoComplete="email" className="cform-input" type="email" value={form.email}
               onChange={(e) => set("email", e.target.value)} placeholder="jean@entreprise.com"
               onKeyDown={(e) => e.key === "Enter" && send()}/>
             {errors.email && <span className="cform-error">{errors.email}</span>}
           </div>
         </div>
         <div className="cform-group">
-          <label className="cform-label">Objet</label>
-          <select className="cform-select" value={form.subject} onChange={(e) => set("subject", e.target.value)}>
+          <label className="cform-label" htmlFor="cf-subject">Objet</label>
+          <select id="cf-subject" className="cform-select" value={form.subject} onChange={(e) => set("subject", e.target.value)}>
             <option value="CDI">Opportunité CDI</option>
+            <option value="Québec / PVT">Candidature Québec / PVT</option>
             <option value="Freelance">Mission freelance</option>
             <option value="Conseil">Mission de conseil</option>
             <option value="Collaboration">Collaboration / Partenariat</option>
@@ -1902,8 +1948,8 @@ function ContactForm({ onTrack }) {
           </select>
         </div>
         <div className="cform-group">
-          <label className="cform-label">Message *</label>
-          <textarea className="cform-input cform-textarea" value={form.message}
+          <label className="cform-label" htmlFor="cf-message">Message *</label>
+          <textarea id="cf-message" className="cform-input cform-textarea" value={form.message}
             onChange={(e) => set("message", e.target.value.slice(0, MAX_MESSAGE))}
             placeholder="Décrivez votre projet, poste ou opportunité..."/>
           {errors.message && <span className="cform-error">{errors.message}</span>}
@@ -2077,7 +2123,9 @@ export default function App({ initialData = {}, initialView, initialProjectId })
   const serverProjects = initialData.projets?.length > 0 ? initialData.projets.map(fromDbProject) : null;
   const serverTestimonials = initialData.temoignages?.length > 0 ? initialData.temoignages.map(fromDbTestimonial) : null;
 
-  const [projects] = useStorage("tl_v4_projects", serverProjects || DEFAULT_PROJECTS);
+  const [rawProjects] = useStorage("tl_v4_projects", serverProjects || DEFAULT_PROJECTS);
+  // corrections éditoriales versionnées dans le code (voir content/portfolioContent.js)
+  const projects = React.useMemo(() => applyContent(rawProjects), [rawProjects]);
   const [tags] = useStorage("tl_v4_tags", DEFAULT_TAGS);
   const [testimonials] = useStorage("tl_v4_testimonials", serverTestimonials || DEFAULT_TESTIMONIALS);
   const [cvUrl, setCvUrlApp] = useState("https://www.thomas-leloup.fr/cv_thomas_leloup.pdf");
