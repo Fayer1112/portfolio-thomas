@@ -152,7 +152,8 @@ export const RECOURS = {
     { label: "Personnes dans l'équipe cœur métier", value: "5 à 6" },
     { label: "Designers testeurs du plugin", value: "8 à 9" },
   ],
-  resultNote: "Aucun pourcentage : rien n'a été mesuré sur ce projet à ce stade.",
+  resultNote:
+    "Pas encore de chiffre : le suivi des actions et des données vient d'être branché sur notre outil de data, et la période est trop courte pour avoir des volumes exploitables. Côté qualitatif, les référents métier et les personnes interviewées disent se sentir compris et entendus. Ils voient une vraie évolution et une conduite du changement qui se met en place, plutôt qu'une information qui arrive d'en haut. Le réseau s'alimente de lui-même.",
   tools: ["Figma", "Figma Make", "Jira"],
   plusValues: [
     "Mieux gérer les recours, pour que l'entreprise ne perde pas d'argent et que le sociétaire soit pris en charge plus vite et dans de meilleures conditions.",
