@@ -158,6 +158,7 @@ export const RECOURS = {
   plusValues: [
     "Mieux gérer les recours, pour que l'entreprise ne perde pas d'argent et que le sociétaire soit pris en charge plus vite et dans de meilleures conditions.",
     "J'ai identifié un problème de suivi des écrans et j'ai construit l'outil moi-même, sur mon temps libre.",
+    "De ma propre initiative, j'ai mis en place de petites optimisations dans mon workflow de designer, pour livrer plus vite et garder du temps pour étudier les besoins des utilisateurs.",
   ],
   tags: ["b2e", "web", "ux-research", "agile"],
   images: [],
