@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useImperativeHandle, useRef } from "reac
 const FrameSequence = React.forwardRef(function FrameSequence({ dir, count, className, fit = "cover", lazyMargin = "200% 0px", blend = false }, ref) {
   const canvasRef = useRef(null);
   const st = useRef(null);
-  if (!st.current) st.current = { imgs: new Array(count), want: 0, wantF: 0, drawn: -1, raf: 0 };
+  if (!st.current) st.current = { imgs: new Array(count), want: 0, wantF: 0, drawn: -1, raf: 0, done: 0 };
   const src = (i) => `${dir}/f_${String(i + 1).padStart(4, "0")}.webp`;
   const draw = useCallback(() => {
     const s = st.current, c = canvasRef.current;
@@ -46,6 +46,8 @@ const FrameSequence = React.forwardRef(function FrameSequence({ dir, count, clas
       s.wantF = f; s.want = Math.round(f);
       if (!s.raf) s.raf = requestAnimationFrame(() => { s.raf = 0; draw(); });
     },
+    // part des images téléchargées ET décodées (0 → 1) : le parent attend 1 avant de lancer une lecture
+    loaded() { return st.current.done / count; },
   }), [count, draw]);
   useEffect(() => {
     const c = canvasRef.current; if (!c) return;
@@ -67,9 +69,13 @@ const FrameSequence = React.forwardRef(function FrameSequence({ dir, count, clas
         const i = order[next++];
         const im = new Image();
         im.decoding = "async";
-        im.onload = im.onerror = () => { if (!alive) return; if (Math.abs(i - s.want) <= Math.abs(s.drawn - s.want) || s.drawn < 0) { s.drawn = -1; draw(); } pump(); };
+        const settle = () => { if (!alive) return; s.done++; if (Math.abs(i - s.want) <= Math.abs(s.drawn - s.want) || s.drawn < 0) { s.drawn = -1; draw(); } pump(); };
         im.src = src(i);
         s.imgs[i] = im;
+        // décodage hors du fil principal AVANT le premier dessin : sinon chaque image neuve
+        // se décode pendant la lecture et provoque un à-coup (la cause des saccades).
+        if (im.decode) im.decode().then(settle, settle);
+        else im.onload = im.onerror = settle;
       };
       for (let k = 0; k < 6; k++) pump(); // 6 téléchargements en parallèle
     };
