@@ -6,7 +6,7 @@ import { useMission } from "../mission/store";
 /*
   Scène « Qui suis-je » : une vraie photo, présentée comme une photo (cadre, légende),
   et la planète à anneau du badge en temps réel derrière elle. Plus de détourage
-  ni de logo collé sur la planète. Le badge « 4+ ans » reste fixe et lisible.
+  ni de logo collé sur la planète. Le badge « près de 4 ans » reste fixe et lisible.
   Si la mission a été boostée (message envoyé), la fusée orbite autour de la planète.
 */
 export default function AboutScene() {
@@ -30,8 +30,9 @@ export default function AboutScene() {
         <figcaption>Figma Config 2024 · San Francisco</figcaption>
       </figure>
       <div className="abs-badge">
-        <span className="abs-badge-n">4+</span>
-        <span className="abs-badge-l">ans<br/>d'expérience</span>
+        <span className="abs-badge-l abs-badge-pre">Près de</span>
+        <span className="abs-badge-n">4 ans</span>
+        <span className="abs-badge-l">d'expérience</span>
       </div>
     </div>
   );

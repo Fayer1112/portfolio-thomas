@@ -68,6 +68,13 @@ export default function MissionPanel({ cvHref, alwaysVisible = false }) {
             <span className="mp-count">{m.launched ? "Accomplie" : `${done} / 3`}</span>
           </div>
           <MissionSteps m={m} cvHref={cvHref} compact onNavigate={() => setOpen(false)}/>
+          {/* Raccourci direct, toujours présent, même quand l'étape « projet » est validée */}
+          <button type="button" className="btn-ds btn-ds-ghost mp-projects" onClick={() => {
+            setOpen(false);
+            const el = document.getElementById("projets");
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+            else window.location.href = "/#projets";
+          }}>Voir les projets</button>
           {ready && !m.launched && document.getElementById("launchpad") && (
             <button type="button" className="btn-ds btn-ds-energy mp-launch" onClick={goPad}>Lancer</button>
           )}
