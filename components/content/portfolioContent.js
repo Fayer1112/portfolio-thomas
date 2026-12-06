@@ -18,7 +18,7 @@ const AF_ROLE =
 // Études de cas mises en avant sur l'accueil, dans cet ordre
 export const FEATURED_IDS = ["cabin", "ds-bluebird", "skylib"];
 // Tout le reste passe dans « Autres projets », dans cet ordre
-export const OTHER_IDS = ["crewline", "portfolio", "sncf-connect", "kara"];
+export const OTHER_IDS = ["recours-sinistres", "crewline", "portfolio", "sncf-connect", "kara"];
 export const ACADEMIC_IDS = ["sncf-connect", "kara"];
 
 const replaceIn = (s, from, to) => (typeof s === "string" ? s.split(from).join(to) : s);
@@ -115,15 +115,62 @@ export const CREWLINE = {
   coverImage: null,
   featured: false,
   confidential: true,
+  order: 4.5,
+};
+
+// Mission Exalt. Le nom du client et celui du plugin restent hors du site
+// tant qu'Exalt n'a pas donné son accord. Les champs non confirmés sont laissés vides.
+export const RECOURS = {
+  id: "recours-sinistres",
+  title: "Recours lot 2, outil métier pour gestionnaires de sinistres",
+  subtitle: "Des parcours de recours conçus en agile avec les gestionnaires de sinistres.",
+  category: "Case Study",
+  year: "2026",
+  role: "Product Designer, CDI en période d'essai chez Exalt",
+  duration: "4 mois (25 août – 23 décembre 2026)",
+  platform: "Application web métier",
+  client: "Assureur mutualiste, client d'Exalt",
+  coverType: "ds",
+  context:
+    "Le projet Sinistres, lot 2, volet Recours : les gestionnaires récupèrent auprès d'un tiers ou de son assureur les sommes déjà versées à l'assuré. J'étais designer au sein de l'équipe projet, avec le PO, la BA et les développeurs. La mission s'est arrêtée le 23 décembre 2026, suite à une restructuration chez le client.",
+  problematique: "",
+  objectifs: [
+    "Concevoir les parcours du lot 2 avec les gestionnaires, pas pour eux.",
+    "Livrer par lots, avec des écrans exploitables par les développeurs.",
+    "Garder les écrans et leur statut lisibles pour toute l'équipe.",
+  ],
+  processSteps: [
+    { num: "01", title: "Entretiens et ateliers", desc: "Entretiens et ateliers avec les gestionnaires de sinistres.", tools: ["Entretiens", "Ateliers"] },
+    { num: "02", title: "Conception en agile", desc: "Conception et itération de plusieurs parcours avec l'équipe projet, livrés par lots.", tools: ["Figma", "Agile", "Jira"] },
+    { num: "03", title: "Suivi des écrans", desc: "Un plugin Figma que j'ai créé de ma propre initiative (version 0, octobre 2026) : statut de chaque écran, catégories masquables, lien Jira cliquable, commentaire, designer et date.", tools: ["Plugin Figma", "API Figma", "Jira"] },
+    { num: "04", title: "Plan DesignOps proposé", desc: "J'ai proposé un plan DesignOps : un tableau de bord Figma Make à 3 paliers, 4 ateliers et une comparaison avant/après.", tools: ["Figma Make", "Ateliers"] },
+  ],
+  metrics: [
+    { label: "Mois de mission", value: "4" },
+    { label: "Designers testeurs du plugin", value: "5 à 6" },
+  ],
+  resultNote: "Aucun pourcentage : rien n'a été mesuré sur ce projet à ce stade.",
+  tools: ["Figma", "Figma Make", "Jira"],
+  plusValues: [
+    "J'ai identifié un problème de suivi des écrans et j'ai construit l'outil moi-même, sur mon temps libre.",
+  ],
+  tags: ["b2e", "web", "ux-research", "agile"],
+  images: [],
+  coverImage: null,
+  featured: false,
+  confidential: true,
   order: 4,
 };
+
+// Projets définis dans le code, absents de la base
+export const CODE_PROJECTS = [RECOURS, CREWLINE];
 
 export function applyContent(projects = []) {
   const list = projects.map((p) => {
     const fn = OVERRIDES[p.id];
     return fn ? { ...p, ...fn(p) } : p;
   });
-  if (!list.some((p) => p.id === CREWLINE.id)) list.push(CREWLINE);
+  for (const cp of CODE_PROJECTS) if (!list.some((p) => p.id === cp.id)) list.push(cp);
   return list.sort((a, b) => (a.order || 99) - (b.order || 99));
 }
 
@@ -134,7 +181,7 @@ export const EXPERIENCES = [
     org: "Exalt",
     title: "Product Designer",
     status: "CDI",
-    desc: "Mission de conseil en Product Design à la MAIF, sur une application métier destinée aux gestionnaires de sinistres, notamment le recours : recherche et compréhension des besoins, conception des interfaces, parcours avant et après recours.",
+    desc: "Mission de conseil en Product Design chez un assureur mutualiste, client d'Exalt, sur une application métier destinée aux gestionnaires de sinistres, notamment le recours : recherche et compréhension des besoins, conception des interfaces, parcours avant et après recours.",
   },
   {
     period: "févr. 2026 – août 2026",

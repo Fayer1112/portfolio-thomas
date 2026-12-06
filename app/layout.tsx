@@ -6,7 +6,7 @@ import "../styles/refonte.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer B2B : design systems, accessibilité et code. Applications métier pour Air France et la MAIF, ancien développeur full stack. Basé à Niort, installation à Québec prévue (PVT).";
+  "Thomas Leloup, Product Designer B2B : design systems, accessibilité et code. Applications métier pour Air France et un assureur mutualiste, ancien développeur full stack. Basé à Niort, installation à Québec prévue (PVT).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
