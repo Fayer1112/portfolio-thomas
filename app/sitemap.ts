@@ -15,6 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('sitemap: échec de récupération des projets', err);
   }
 
+  // Crewline est défini dans le code, pas en base
+  if (!projets.some((p) => p.id === 'crewline')) projets.push({ id: 'crewline' });
+
   const projectUrls: MetadataRoute.Sitemap = projets.map((p) => ({
     url: `${BASE}/projets/${p.id}`,
     lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),

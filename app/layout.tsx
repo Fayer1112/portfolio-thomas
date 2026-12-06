@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import "../styles/tokens.css";
 import "../styles/portfolio.css";
 import "../styles/ds.css";
+import "../styles/refonte.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer spécialisé applications métiers B2B & Design Systems (ex-développeur Full Stack). UX Research, Design Ops, accessibilité. Basé à Paris — mobilité nationale.";
+  "Thomas Leloup, Product Designer B2B : design systems, accessibilité et code. Applications métier pour Air France et la MAIF, ancien développeur full stack. Basé à Niort, installation à Québec prévue (PVT).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
   title: {
-    default: "Thomas Leloup — Product Designer B2B & Design Systems",
-    template: "%s — Thomas Leloup",
+    default: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
+    template: "%s · Thomas Leloup",
   },
   description: DESCRIPTION,
   keywords: [
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
     "Applications métiers B2B",
     "Accessibilité",
     "Freelance",
-    "Paris",
+    "Niort",
+    "Québec",
     "Thomas Leloup",
   ],
   authors: [{ name: "Thomas Leloup", url: BASE }],
@@ -39,13 +41,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: BASE,
-    siteName: "Thomas Leloup — Portfolio",
-    title: "Thomas Leloup — Product Designer B2B & Design Systems",
+    siteName: "Thomas Leloup · Portfolio",
+    title: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thomas Leloup — Product Designer B2B & Design Systems",
+    title: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
     description: DESCRIPTION,
   },
   robots: {
@@ -64,7 +66,7 @@ const personJsonLd = {
   url: BASE,
   email: "leloupthomas.pro@gmail.com",
   image: `${BASE}/opengraph-image`,
-  address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
+  address: { "@type": "PostalAddress", addressLocality: "Niort", addressCountry: "FR" },
   sameAs: ["https://www.linkedin.com/in/thomas--leloup/"],
   knowsAbout: [
     "UX Design",
@@ -77,7 +79,6 @@ const personJsonLd = {
     "Prototypage",
     "Figma",
   ],
-  worksFor: { "@type": "Organization", name: "Jauno Studio" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Digital Campus Paris" },
 };
 

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import ClientPage from '../../client-page';
 import sql from '@/lib/db';
+// @ts-ignore module JS sans types
+import { CREWLINE } from '@/components/content/portfolioContent';
 
 const BASE = 'https://www.thomas-leloup.fr';
 export const revalidate = 0;
@@ -21,7 +23,9 @@ type ProjectRow = {
 async function getProject(id: string): Promise<ProjectRow | null> {
   try {
     const rows = (await sql`SELECT * FROM projects WHERE id = ${id} LIMIT 1`) as ProjectRow[];
-    return rows[0] || null;
+    if (rows[0]) return rows[0];
+    // page définie dans le code (Crewline), absente de la base
+    return id === CREWLINE.id ? (CREWLINE as ProjectRow) : null;
   } catch (err) {
     console.error('getProject error:', err);
     return null;
