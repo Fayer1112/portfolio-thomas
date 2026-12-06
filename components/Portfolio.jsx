@@ -1105,7 +1105,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
           <span className="nlogo-txt">Thomas Leloup</span>
         </div>
         <ul className="nlinks">
-          {links.map(([id,lbl]) => <li key={id}><button className={active === id ? "on" : ""} onClick={() => go(id)}>{lbl}</button></li>)}
+          {links.map(([id,lbl]) => <li key={id}><button className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined} onClick={() => go(id)}>{lbl}</button></li>)}
         </ul>
         <a className="ncv btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
         <a className="ncv-mobile" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"mobile_cv" }); }}>CV ↗</a>
