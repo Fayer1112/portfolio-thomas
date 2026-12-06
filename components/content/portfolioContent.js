@@ -118,8 +118,8 @@ export const CREWLINE = {
   order: 4.5,
 };
 
-// Mission Exalt. Le nom du client et celui du plugin restent hors du site
-// tant qu'Exalt n'a pas donné son accord. Les champs non confirmés sont laissés vides.
+// Mission Exalt chez la MAIF (accord d'Exalt confirmé). Le nom du plugin reste hors du site
+// tant que l'accord ne le couvre pas. Les champs non confirmés sont laissés vides.
 export const RECOURS = {
   id: "recours-sinistres",
   title: "Recours lot 2, outil métier pour gestionnaires de sinistres",
@@ -129,7 +129,7 @@ export const RECOURS = {
   role: "Product Designer, CDI en période d'essai chez Exalt",
   duration: "4 mois (25 août – 23 décembre 2026)",
   platform: "Application web métier",
-  client: "Assureur mutualiste, client d'Exalt",
+  client: "MAIF (mission Exalt)",
   coverType: "ds",
   context:
     "Le projet Sinistres, lot 2, volet Recours : les gestionnaires récupèrent auprès d'un tiers ou de son assureur les sommes déjà versées à l'assuré. J'étais designer au sein de l'équipe projet, avec le PO, la BA et les développeurs. La mission s'est arrêtée le 23 décembre 2026, suite à une restructuration chez le client.",
@@ -181,7 +181,7 @@ export const EXPERIENCES = [
     org: "Exalt",
     title: "Product Designer",
     status: "CDI",
-    desc: "Mission de conseil en Product Design chez un assureur mutualiste, client d'Exalt, sur une application métier destinée aux gestionnaires de sinistres, notamment le recours : recherche et compréhension des besoins, conception des interfaces, parcours avant et après recours.",
+    desc: "Mission de conseil en Product Design à la MAIF, sur une application métier destinée aux gestionnaires de sinistres, notamment le recours : recherche et compréhension des besoins, conception des interfaces, parcours avant et après recours.",
   },
   {
     period: "févr. 2026 – août 2026",

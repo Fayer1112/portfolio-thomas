@@ -43,7 +43,7 @@ export default function AISection() {
         <dl className="ai-case-facts">
           <div>
             <dt>Problème</dt>
-            <dd>Sur ma mission chez un assureur, l'état des maquettes et le lien avec les tickets Jira circulaient mal entre designers, produit et développeurs.</dd>
+            <dd>Sur ma mission à la MAIF, l'état des maquettes et le lien avec les tickets Jira circulaient mal entre designers, produit et développeurs.</dd>
           </div>
           <div>
             <dt>Solution</dt>
