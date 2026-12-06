@@ -145,7 +145,7 @@ export const RECOURS = {
     { num: "01", title: "Entretiens, ateliers et équipe cœur", desc: "Entretiens et ateliers avec les gestionnaires de sinistres. Une équipe cœur de 5 à 6 personnes, des représentants métier et un responsable de centre de gestion, donnait les retours métier tout au long du projet.", tools: ["Entretiens", "Ateliers"] },
     { num: "02", title: "Conception en agile", desc: "Conception et itération de plusieurs parcours avec l'équipe projet, livrés par lots.", tools: ["Figma", "Agile", "Jira"] },
     { num: "03", title: "Suivi des écrans", desc: "Un plugin Figma que j'ai créé de ma propre initiative (version 0, octobre 2026) : statut de chaque écran, catégories masquables, lien Jira cliquable, commentaire, designer et date.", tools: ["Plugin Figma", "API Figma", "Jira"] },
-    { num: "04", title: "Plan DesignOps proposé", desc: "J'ai proposé un plan DesignOps : un tableau de bord Figma Make à 3 paliers, 4 ateliers et une comparaison avant/après.", tools: ["Figma Make", "Ateliers"] },
+    { num: "04", title: "Plan DesignOps proposé", desc: "J'ai proposé un plan DesignOps : un tableau de bord Figma Make à 3 paliers, 4 ateliers et une comparaison avant/après, avec Plume, le design system de la DSI, comme référence.", tools: ["Figma Make", "Ateliers", "Plume"] },
   ],
   metrics: [
     { label: "Mois de mission", value: "4" },
@@ -159,7 +159,7 @@ export const RECOURS = {
     "Mieux gérer les recours, pour que l'entreprise ne perde pas d'argent et que le sociétaire soit pris en charge plus vite et dans de meilleures conditions.",
     "J'ai identifié un problème de suivi des écrans et j'ai construit l'outil moi-même, sur mon temps libre.",
     "De ma propre initiative, j'ai mis en place de petites optimisations dans mon workflow de designer, pour livrer plus vite et garder du temps pour étudier les besoins des utilisateurs.",
-    "J'ai enrichi le design system de la DSI.",
+    "J'ai enrichi Plume, le design system de la DSI.",
   ],
   tags: ["b2e", "web", "ux-research", "agile"],
   images: [],
