@@ -1449,7 +1449,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
                   onClick={(e) => { e.preventDefault(); document.getElementById("ia")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("project_click", { project:"ia" }); }}>
                   <div className="pcard-ai-bg" aria-hidden="true"><i className="bx bx-git-branch"/></div>
                   <div className="pcard-body">
-                    <div className="pcard-impact"><span className="pcard-imp"><b>5 à 6</b>designers en test</span></div>
+                    <div className="pcard-impact"><span className="pcard-imp"><b>8 à 9</b>designers en test</span></div>
                     <div className="pcard-cat">IA · Design Ops</div>
                     <div className="pcard-title">Un plugin Figma pour suivre l'état des maquettes</div>
                     <div className="pcard-sub">Comment j'utilise l'IA : un cadre, un cas concret, et ce que je ne délègue pas.</div>

@@ -150,7 +150,7 @@ export const RECOURS = {
   metrics: [
     { label: "Mois de mission", value: "4" },
     { label: "Personnes dans l'équipe cœur métier", value: "5 à 6" },
-    { label: "Designers testeurs du plugin", value: "5 à 6" },
+    { label: "Designers testeurs du plugin", value: "8 à 9" },
   ],
   resultNote: "Aucun pourcentage : rien n'a été mesuré sur ce projet à ce stade.",
   tools: ["Figma", "Figma Make", "Jira"],
@@ -252,6 +252,6 @@ export const PROOFS = [
   { skill: "Design system", proof: "Blue Bird, chez Air France : plus de 120 composants documentés, -30 % de temps d'intégration côté développement (tests chronométrés).", project: "ds-bluebird" },
   { skill: "Accessibilité", proof: "3 audits RGAA et WCAG chez Urbilog : un site de musée, un site e-commerce, une application mobile retail.", project: null },
   { skill: "Recherche terrain", proof: "Cabin : 18 PNC en entretiens, observations en cabine et shadowing sur vols réels.", project: "cabin" },
-  { skill: "Design Ops", proof: "Un plugin Figma qui relie l'état des maquettes à Jira, utilisé par mon équipe projet et testé par 5 à 6 designers.", project: null, anchor: "ia" },
+  { skill: "Design Ops", proof: "Un plugin Figma qui relie l'état des maquettes à Jira, utilisé par mon équipe projet et testé par 8 à 9 designers.", project: null, anchor: "ia" },
   { skill: "Code", proof: "Kara, développé seul de la recherche au lancement. Ce site, en Next.js, développé avec Claude.", project: "kara" },
 ];

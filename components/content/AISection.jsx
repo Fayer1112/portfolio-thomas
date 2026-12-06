@@ -51,7 +51,7 @@ export default function AISection() {
           </div>
           <div>
             <dt>Adoption</dt>
-            <dd>Utilisé par mon équipe projet et testé par 5 à 6 designers. Un déploiement plus large est prévu.</dd>
+            <dd>Utilisé par mon équipe projet et testé par 8 à 9 designers. Un déploiement plus large est prévu.</dd>
           </div>
         </dl>
       </article>
