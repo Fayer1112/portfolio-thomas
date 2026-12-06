@@ -69,13 +69,13 @@ export default function PadVideo({ seq, onDocked, children }) {
 
   return (
     <div className={`lp-pad is-${show}`} ref={wrapRef}>
-      <img className="lp-pad-still lp-pad-open" src={`${BASE}/pad-open.webp`} alt="" width="720" height="1040" decoding="async" loading="lazy"/>
+      <img className="lp-pad-still lp-pad-open" src={`${BASE}/pad-open.webp`} alt="" width="720" height="1040" decoding="async"/>
       <video ref={dockRef} className="lp-pad-v lp-pad-dock" src={`${BASE}/arrimage.mp4`} muted playsInline preload={preload}
         onEnded={() => setDock("docked")} aria-hidden="true"/>
-      <img className="lp-pad-still lp-pad-docked" src={`${BASE}/pad-docked.webp`} alt="" width="720" height="1040" decoding="async" loading="lazy"/>
+      <img className="lp-pad-still lp-pad-docked" src={`${BASE}/pad-docked.webp`} alt="" width="720" height="1040" decoding="async"/>
       <video ref={liftRef} className="lp-pad-v lp-pad-lift" src={`${BASE}/decollage.mp4`} muted playsInline preload={preload}
         poster={`${BASE}/pad-docked.webp`} aria-hidden="true"/>
-      <img className="lp-pad-still lp-pad-empty" src={`${BASE}/pad-empty.webp`} alt="" width="720" height="1040" decoding="async" loading="lazy"/>
+      <img className="lp-pad-still lp-pad-empty" src={`${BASE}/pad-empty.webp`} alt="" width="720" height="1040" decoding="async"/>
       {children}
     </div>
   );

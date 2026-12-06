@@ -88,6 +88,9 @@ body.tl-loading .afu{animation-play-state:paused}
 .lp-ring{position:absolute;left:59.5%;top:56%;width:74%;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;pointer-events:none}
 .lp-ring circle{fill:none;stroke:var(--energy-500);stroke-width:.6;stroke-linecap:round;stroke-dasharray:1 1;opacity:.6;transition:stroke-dashoffset 900ms var(--ease-out),opacity var(--dur-4)}
 .lp-idle .lp-ring circle,.lp-done .lp-ring circle{opacity:0}
+/* le cercle passe derrière la tour et la fusée (silhouette tirée du rendu) ; il s'efface quand la fusée quitte le pas de tir */
+.lp-ring-wrap{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;transition:opacity 500ms var(--ease-out)}
+.lp-lift .lp-ring-wrap{opacity:0}
 .lp-light{fill:var(--line-2);transition:fill var(--dur-4) var(--ease-standard),filter var(--dur-4)}
 .lp-light.on{fill:var(--energy-500);filter:drop-shadow(0 0 6px var(--energy-500))}
 .lp-count .lp-light:not(.lp-light-boost),.lp-lift .lp-light:not(.lp-light-boost){fill:var(--energy-500);filter:drop-shadow(0 0 6px var(--energy-500))}

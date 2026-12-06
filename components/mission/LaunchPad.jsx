@@ -178,9 +178,12 @@ export default function LaunchPad({ cvHref }) {
             <div className="lp-num" aria-hidden="true"><span key={count}>{count}</span></div>
           )}
           {seq === "lift" && <div className="lp-num lp-go" aria-hidden="true"><span>Décollage</span></div>}
-          <svg className="lp-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="47" pathLength="1" style={{ strokeDashoffset: seq === "count" ? (count - 1) / 3 : running || seq === "done" ? 0 : 1 }}/>
-          </svg>
+          {/* cercle du décompte, masqué par la silhouette de la tour et de la fusée : il passe derrière */}
+          <div className="lp-ring-wrap" aria-hidden="true">
+            <svg className="lp-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="47" pathLength="1" style={{ strokeDashoffset: seq === "count" ? (count - 1) / 3 : running || seq === "done" ? 0 : 1 }}/>
+            </svg>
+          </div>
         </div>
         <div className="lp-side">
           <p className="lp-lead">
