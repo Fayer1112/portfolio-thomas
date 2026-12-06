@@ -234,8 +234,6 @@ body.tl-countdown .mp{opacity:0;pointer-events:none}
 .bh-rocket::after{content:"";position:absolute;left:50%;top:91%;width:46%;height:52%;margin-left:-23%;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse 50% 60% at 50% 8%,#fff 0%,#ffe0b0 18%,#ff9a4a 40%,rgba(167,139,250,.45) 66%,transparent 78%);transform-origin:50% 0;animation:bhFlame .14s ease-in-out infinite alternate;z-index:-1}
 @keyframes bhFlame{from{transform:scaleY(.82) scaleX(.94);opacity:.85}to{transform:scaleY(1.08) scaleX(1);opacity:1}}
 .bh-stage.is-rev .bh-rocket,.bh-stage:not(.is-playing) .bh-rocket{visibility:hidden}
-/* lecture du trou noir : menu inactif le temps de l'animation */
-html.bh-lock .nav,html.bh-lock .nmob{pointer-events:none}
 @media (prefers-reduced-motion: reduce){.bh-rocket{display:none}}
 
 /* ── Soleil (rendu Blender) : lointain, discret, ne passe plus sur le texte ─ */
@@ -278,3 +276,13 @@ body.tl-countdown .sun-layer{opacity:0}
 .csheet-log a:hover{border-color:var(--brand-400);color:var(--brand-200)}
 /* le soleil s'efface sous la barre de navigation : les liens restent lisibles quand il passe derrière */
 .sun-behind{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 56px,#000 120px);mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 56px,#000 120px)}
+
+/* ── Menu : l'élément actif ne se repère pas qu'à la couleur ─────────────
+   barre pleine sous l'élément actif (forme), texte plus gras (graisse), couleur en plus.
+   Survol : barre courte, pour ne pas se confondre avec l'actif. Mode contraste élevé géré. */
+.nlinks button{text-shadow:none}
+.nlinks button::after{bottom:-6px;height:3px;background:var(--brand-400);box-shadow:none}
+.nlinks button:hover::after,.nlinks button:focus-visible::after{transform:scaleX(.35)}
+.nlinks button.on{color:var(--ink-1,#fff);text-shadow:0 0 .01px currentColor,.35px 0 0 currentColor}
+.nlinks button.on::after{transform:scaleX(1)}
+@media (forced-colors: active){.nlinks button::after{background:CanvasText;forced-color-adjust:none}}

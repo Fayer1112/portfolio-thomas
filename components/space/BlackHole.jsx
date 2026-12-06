@@ -7,12 +7,14 @@ import { rocketPose, rocketTransform } from "./blackHoleRocket";
   Trou noir — transition de chapitre avant Projets (rendu Blender, 120 images).
   1. Approche : tant qu'il entre dans l'écran, il vient vers nous (échelle 0,6 → 1),
      halo violet diffus qui respire. Rien n'est piloté image par image par le scroll.
-  2. Déclenché : quand sa section est bien à l'écran, on la cadre, on bloque le scroll et
-     le menu, on attend que toutes les images soient décodées, puis la séquence COMPLÈTE
-     se joue seule (4,4 s). La fusée arrive par la gauche, plonge dans le trou noir,
+  2. Déclenché (en descendant seulement) : quand sa section est bien à l'écran, on la cadre,
+     on retient la descente, on attend que toutes les images soient décodées, puis la séquence
+     COMPLÈTE se joue seule (4,4 s). La fusée arrive par la gauche, plonge dans le trou noir,
      traverse le tunnel et ressort vers le bas de l'écran.
+     Le visiteur n'est jamais enfermé : remonter ou cliquer dans le menu annule la lecture.
   3. Fin de lecture : le scroll est rendu, glissement doux vers la section suivante.
-  4. Retour : si on remonte, sens inverse plus court (1,1 s, sans blocage), puis l'approche reprend.
+  4. Retour : si on remonte, sens inverse plus court (1,1 s), sans blocage ni glissement imposé.
+     Un saut demandé par le menu traverse la section sans relancer l'animation.
   Mouvement réduit : image fixe, pas de lecture automatique, rien n'est bloqué.
 */
 const COUNT = 120;
@@ -22,36 +24,48 @@ const READY_TIMEOUT_MS = 3000; // au-delà, on lance quand même avec les images
 const easeInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
 
-// Blocage du scroll et du menu pendant la lecture, sans toucher à overflow
-// (pas de saut de mise en page quand la barre de défilement disparaît).
-function createScrollLock() {
-  let on = false;
-  const block = (e) => { if (e.cancelable) e.preventDefault(); };
-  const blockKey = (e) => {
-    if (!SCROLL_KEYS.has(e.key)) return;
-    if (e.target?.closest?.("input,textarea,select,[contenteditable]")) return;
+const UP_KEYS = new Set(["PageUp", "ArrowUp", "Home"]);
+
+// Pendant la lecture, la descente est retenue (sans toucher à overflow : pas de saut de mise
+// en page). Mais rien n'enferme le visiteur : remonter (molette, tactile, clavier) ou cliquer
+// dans le menu annule l'animation tout de suite, via onEscape(raison).
+function createScrollLock(onEscape) {
+  let on = false, touchY = 0;
+  const editable = (e) => e.target?.closest?.("input,textarea,select,[contenteditable]");
+  const onWheel = (e) => {
+    if (e.deltaY < 0) return onEscape("up");
+    if (e.cancelable) e.preventDefault();
+  };
+  const onTouchStart = (e) => { touchY = e.touches[0]?.clientY ?? 0; };
+  const onTouchMove = (e) => {
+    const y = e.touches[0]?.clientY ?? touchY;
+    if (y > touchY + 4) return onEscape("up"); // doigt vers le bas = on remonte la page
+    if (e.cancelable) e.preventDefault();
+  };
+  const onKey = (e) => {
+    if (!SCROLL_KEYS.has(e.key) || editable(e)) return;
+    if (UP_KEYS.has(e.key) || (e.key === " " && e.shiftKey)) return onEscape("up");
     e.preventDefault();
   };
-  const blockNav = (e) => {
-    if (!e.target?.closest?.(".nav,.nmob")) return;
-    e.preventDefault(); e.stopPropagation();
-  };
+  const onNav = (e) => { if (e.target?.closest?.(".nav,.nmob")) onEscape("nav"); };
   return {
     lock() {
       if (on) return; on = true;
       document.documentElement.classList.add("bh-lock");
-      window.addEventListener("wheel", block, { passive: false });
-      window.addEventListener("touchmove", block, { passive: false });
-      window.addEventListener("keydown", blockKey, true);
-      document.addEventListener("click", blockNav, true);
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("keydown", onKey, true);
+      document.addEventListener("click", onNav, true);
     },
     unlock() {
       if (!on) return; on = false;
       document.documentElement.classList.remove("bh-lock");
-      window.removeEventListener("wheel", block);
-      window.removeEventListener("touchmove", block);
-      window.removeEventListener("keydown", blockKey, true);
-      document.removeEventListener("click", blockNav, true);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("click", onNav, true);
     },
     get on() { return on; },
   };
@@ -69,9 +83,22 @@ export default function BlackHole() {
     const wrap = wrapRef.current, stage = stageRef.current, rocket = rocketRef.current;
     if (!wrap || !stage) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const lock = createScrollLock();
     let phase = "approach"; // approach | arm | fwd | done | rev
     let p = 0, raf = 0, from = 0, to = 0, t0 = 0, dur = 0;
+    // Saut demandé par le menu : on laisse passer le défilement sans redéclencher l'animation
+    let navJumpUntil = 0;
+    const NAV_JUMP_MS = 1800;
+    // Le visiteur reprend la main (remonte ou clique dans le menu) : on arrête tout, sans glissement
+    const escape = (why) => {
+      cancelAnimationFrame(raf); raf = 0;
+      lock.unlock();
+      stage.classList.remove("is-playing", "is-rev");
+      if (why === "up") { phase = "approach"; stage.classList.remove("is-done"); setP(0); }
+      else { phase = "done"; stage.classList.add("is-done"); setP(1); }
+    };
+    const lock = createScrollLock(escape);
+    const onNavClick = (e) => { if (e.target?.closest?.(".nav,.nmob")) navJumpUntil = performance.now() + NAV_JUMP_MS; };
+    document.addEventListener("click", onNavClick, true);
     let size = { w: stage.clientWidth, h: stage.clientHeight };
 
     const placeRocket = (v) => {
@@ -105,7 +132,8 @@ export default function BlackHole() {
       raf = 0;
       lock.unlock();
       if (phase === "fwd") { phase = "done"; stage.classList.remove("is-playing"); stage.classList.add("is-done"); if (!skipGlide) glide(true); }
-      else { phase = "approach"; stage.classList.remove("is-playing", "is-rev", "is-done"); setP(0); if (!skipGlide) glide(false); onScroll(); }
+      // retour (on remonte) : jamais de glissement imposé, le visiteur garde la main
+      else { phase = "approach"; stage.classList.remove("is-playing", "is-rev", "is-done"); setP(0); onScroll(); }
     };
     const step = (now) => {
       const t = Math.min(1, (now - t0) / dur);
@@ -162,7 +190,9 @@ export default function BlackHole() {
       if (away) return;
       // section bien cadrée → lecture complète ; on remonte au-dessus → retour allégé
       // depuis le retour, on ne relance l'aller que si l'on redescend vraiment
-      if ((phase === "approach" || (phase === "rev" && goingDown)) && r.top < vh * 0.2 && r.bottom > vh * 0.6) arm();
+      // L'aller ne se déclenche qu'en descendant, et jamais pendant un saut demandé par le menu
+      const navJump = performance.now() < navJumpUntil;
+      if (!navJump && goingDown && (phase === "approach" || phase === "rev") && r.top < vh * 0.2 && r.bottom > vh * 0.6) arm();
       else if ((phase === "done" || phase === "fwd") && (r.top > vh * 0.45 || (goingUp && r.top < 0 && r.bottom > vh * 0.5))) play("rev");
     }
     const onResize = () => { size = { w: stage.clientWidth, h: stage.clientHeight }; placeRocket(p); onScroll(); };
@@ -172,6 +202,7 @@ export default function BlackHole() {
     return () => {
       cancelAnimationFrame(raf);
       lock.unlock();
+      document.removeEventListener("click", onNavClick, true);
       window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onResize);
     };
   }, [mobile]);
