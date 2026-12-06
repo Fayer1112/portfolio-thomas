@@ -124,7 +124,7 @@ export const RECOURS = {
   id: "recours-sinistres",
   title: "MAIF - Recours (sinistre)",
   subtitle: "Des parcours de recours conçus en agile avec les gestionnaires de sinistres.",
-  category: "Case Study",
+  category: "Assurance",
   year: "2026",
   role: "Product Designer chez Exalt (CDI)",
   duration: "4 mois (25 août – 23 décembre 2026)",
