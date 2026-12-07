@@ -72,11 +72,12 @@ export async function generateMetadata({
   }
   // Titre court (Google coupe vers 60 caractères, suffixe « · Thomas Leloup » compris)
   const long = clean(`${p.title} : ${(p.subtitle || '').replace(/\.$/, '')}`);
-  const title = p.subtitle && long.length <= 44 ? long : clean(`${p.title} : étude de cas`);
-  const base = p.context
-    ? clean(p.context)
-    : `${p.role || 'Product Designer'}${p.client ? ` pour ${p.client}` : ''}. Étude de cas UX/UI de Thomas Leloup.`;
-  const description = base.length > 158 ? base.slice(0, 155).replace(/\s+\S*$/, '') + '…' : base;
+  const title = p.subtitle && long.length <= 24 ? long : p.title.length <= 24 ? clean(`${p.title} : étude de cas`) : clean(p.title);
+  // Description unique : le contexte du projet, puis l'auteur, son métier et sa ville
+  const signature = ' Étude de cas de Thomas Leloup, Product Designer à Niort.';
+  const ctx = p.context ? clean(p.context) : `${p.role || 'Product Designer'}${p.client ? ` pour ${p.client}` : ''}.`;
+  const room = 158 - signature.length;
+  const description = (ctx.length > room ? ctx.slice(0, room - 1).replace(/\s+\S*$/, '') + '…' : ctx) + signature;
   const url = `${BASE}/projets/${p.id}`;
   // Image de partage : la couverture du projet, sauf s'il est confidentiel
   const image = p.cover_image && !p.confidential && /^https?:\/\//.test(p.cover_image) ? p.cover_image : `${BASE}/opengraph-image`;

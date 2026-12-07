@@ -6,15 +6,16 @@ import "../styles/refonte.css";
 import "../styles/grid.css";
 
 const BASE = "https://www.thomas-leloup.fr";
+const HOME_TITLE = "Thomas Leloup · Product Designer B2B à Niort, bientôt Québec";
 const IS_PROD = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer B2B : design systems, accessibilité et code. Applications métier pour Air France et la MAIF, ancien développeur full stack. Basé à Niort, installation à Québec prévue (PVT).";
+  "Thomas Leloup, Product Designer B2B à Niort : design systems, accessibilité et code. Applications métier pour Air France et la MAIF. Bientôt à Québec (PVT).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
   title: {
-    default: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
-    template: "%s · Thomas Leloup",
+    default: HOME_TITLE,
+    template: "%s · Thomas Leloup, Product Designer",
   },
   description: DESCRIPTION,
   keywords: [
@@ -44,12 +45,12 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: BASE,
     siteName: "Thomas Leloup · Portfolio",
-    title: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
+    title: HOME_TITLE,
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
+    title: HOME_TITLE,
     description: DESCRIPTION,
   },
   // Les previews Vercel ne doivent jamais apparaître dans Google
