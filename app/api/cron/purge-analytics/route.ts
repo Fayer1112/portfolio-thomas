@@ -10,6 +10,7 @@ export async function GET(req: NextRequest) {
   }
   try {
     const r = await sql`DELETE FROM analytics_events WHERE created_at < NOW() - INTERVAL '13 months' RETURNING id`;
+    await sql`DELETE FROM analytics_sessions WHERE started_at < NOW() - INTERVAL '13 months'`.catch(() => {});
     return NextResponse.json({ deleted: r.length });
   } catch (err) {
     console.error('Cron purge-analytics error:', err);
