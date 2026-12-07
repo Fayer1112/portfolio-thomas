@@ -390,3 +390,28 @@
 #launchpad.sec{padding-top:160px;padding-bottom:160px}
 @media (min-width:1600px){#launchpad.sec{padding-top:180px;padding-bottom:180px}}
 @media (max-width:768px){#launchpad.sec{padding-top:72px;padding-bottom:72px}}
+
+/* Frise : la ligne et la flèche passent exactement par le centre des points.
+   Centre du point = hauteur de la date (20px) + écart (sp-2) + marge du point (4px) + demi-point (5.5px) */
+.traj{--traj-y:calc(20px + var(--sp-2) + 4px + 5.5px)}
+.traj-years{white-space:nowrap;height:20px}
+.traj::before{top:calc(var(--traj-y) - 1px);margin-top:0}
+.traj::after{top:calc(var(--traj-y) - 5px);margin-top:0}
+@media (max-width:1024px){
+  .traj-years{white-space:normal;height:auto}
+  .traj::before{left:4.5px;top:9.5px;margin:0}
+  .traj::after{left:.5px;top:auto}
+}
+
+/* Hero : tout le premier écran tient dans la hauteur d'un laptop (nom, accroche, bouton) */
+@media (min-width:1025px){
+  .hero-c{padding-top:clamp(104px,15vh,186px);padding-bottom:clamp(32px,5vh,70px)}
+  .hero-h1c{font-size:clamp(64px,min(11.5vw,19vh),190px)}
+  .hero-castro{width:min(29vw,520px,50vh)}
+  .hero-h1-sub{margin-top:clamp(8px,1.5vh,16px);font-size:clamp(24px,min(2.4vw,4.4vh),46px)}
+  .hero-c .hero-spec{margin-top:clamp(12px,2.4vh,28px)}
+  .hero-desc{margin-top:clamp(12px,2.6vh,30px);line-height:1.7}
+  .hero-acts{margin-top:clamp(14px,2.6vh,28px)}
+  .hero-scroll-hint{margin-top:clamp(14px,2.6vh,30px)}
+}
+@media (min-width:1025px) and (max-height:760px){ .hero-scroll-hint{display:none} }
