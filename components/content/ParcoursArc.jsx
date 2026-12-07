@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { yearsLabel } from "./experiences";
 
 /*
@@ -36,11 +36,10 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
   const listRef = useRef(null);
   const pathRef = useRef(null);
   const chevRef = useRef(null);
-  const maskRef = useRef(null);
+  const trailRef = useRef(null);    // traînée : tirets qui s'élargissent vers la fusée
   const rocketRef = useRef(null);
   const geo = useRef(null);          // longueur de la courbe et place finale de la fusée
   const anim = useRef("idle");       // idle → run → done
-  const maskId = `arcmask${useId().replace(/:/g, "")}`;
   const n = items.length;
 
   useEffect(() => {
@@ -54,6 +53,7 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       cards.forEach((c) => { c.style.minHeight = ""; });
       if (!mq.matches || cards.length < 2) {
         pathRef.current?.setAttribute("d", "");
+        if (trailRef.current) trailRef.current.innerHTML = "";
         if (chevRef.current) chevRef.current.innerHTML = "";
         return;
       }
@@ -84,8 +84,17 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       }
       const path = pathRef.current;
       const len = path.getTotalLength();
-      maskRef.current?.setAttribute("d", path.getAttribute("d"));
-      maskRef.current?.setAttribute("stroke-dasharray", `${len} ${len}`);
+      // tirets de plus en plus larges et longs : 1,5 px sur l'expérience la plus ancienne, 9 px à la fusée
+      if (trailRef.current) {
+        const out = [];
+        for (let at = 0; at < len; ) {
+          const k = at / len, w = 1.5 + 7.5 * k * k, dash = 5 + 9 * k, gap = 7 + 5 * k;
+          const a = path.getPointAtLength(at), b = path.getPointAtLength(Math.min(len, at + dash));
+          out.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke-width="${w.toFixed(2)}" stroke-opacity="${(0.55 + 0.45 * k).toFixed(2)}" data-s="${(at / len).toFixed(4)}"/>`);
+          at += dash + gap;
+        }
+        trailRef.current.innerHTML = out.join("");
+      }
       const lr = rect(cards[cards.length - 1]);
       const rh = rocketRef.current?.offsetHeight || 100, rw = rocketRef.current?.offsetWidth || 44;
       // fusée posée sur le bord haut de la dernière carte, côté droit
@@ -97,7 +106,7 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
     const paint = (t, k) => {
       const g = geo.current, rk = rocketRef.current, path = pathRef.current;
       if (!g || !rk || !path) return;
-      maskRef.current?.setAttribute("stroke-dashoffset", String(g.len * (1 - t)));
+      if (trailRef.current) for (const l of trailRef.current.children) l.style.visibility = +l.dataset.s <= t ? "visible" : "hidden";
       wrap.style.setProperty("--chev", t >= 1 ? "1" : "0");
       if (t <= 0) { rk.style.opacity = "0"; return; }
       const at = (l) => path.getPointAtLength(Math.max(0, Math.min(g.len, l)));
@@ -144,12 +153,8 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
   return (
     <div ref={listRef} className="arc-wrap rv" style={{ "--arc-n": n }}>
       <svg className="arc-line" aria-hidden="true" focusable="false">
-        <defs>
-          <mask id={maskId} maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="4000">
-            <path ref={maskRef} fill="none" stroke="#fff" strokeWidth="8"/>
-          </mask>
-        </defs>
-        <path ref={pathRef} className="arc-path" mask={`url(#${maskId})`}/>
+        <path ref={pathRef} className="arc-path"/>
+        <g ref={trailRef} className="arc-trail"/>
         <g ref={chevRef} className="arc-chev"/>
       </svg>
       <div ref={rocketRef} className="arc-fly" aria-hidden="true">
