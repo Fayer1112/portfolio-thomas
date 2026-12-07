@@ -2,74 +2,116 @@
 import React from "react";
 
 /*
-  Section « Comment j'utilise l'IA » : un bloc sous Projets.
+  Section IA : peu de texte, trois schémas.
+  1. Jusqu'où je la pousse (trois paliers)
+  2. Ma boucle d'expérimentation + ce que je ne délègue pas
+  3. Le plugin Figma, en flux
   Le plugin n'est pas nommé publiquement tant qu'Exalt n'a pas donné son accord.
 */
-const STEPS = ["Contexte cadré", "Plan d'action", "Test", "Mesure du retour", "Décision"];
+
+const LEVELS = [
+  { n: "01", title: "Accélérer mon workflow", text: "Delivery, specs, passage d'information vers le PO, la BA et les développeurs." },
+  { n: "02", title: "Outiller l'équipe", text: "Un plugin Figma relié à Jira. Des tokens et de la doc de design system." },
+  { n: "03", title: "Livrer du code", text: "Ce portfolio, développé en Next.js avec Claude, de la maquette à la mise en ligne." },
+];
+
+const LOOP = ["Contexte cadré", "Plan d'action", "Test", "Mesure", "Décision"];
+const KEEP = ["Les arbitrages de design", "Les décisions produit", "Les données confidentielles"];
+
+const FLOW = [
+  { k: "figma", title: "Maquette Figma", text: "Chaque écran" },
+  { k: "plugin", title: "Plugin", text: "Statut, catégorie, lien Jira, commentaire, designer, date" },
+  { k: "jira", title: "Ticket Jira", text: "Ouvert en un clic depuis l'écran" },
+  { k: "team", title: "Équipe projet", text: "Designers, PO, BA, développeurs" },
+];
+
+function Loop() {
+  const R = 92, cx = 150, cy = 130;
+  const pts = LOOP.map((_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / LOOP.length;
+    return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+  });
+  return (
+    <svg className="ai-loop" viewBox="0 0 300 260" role="img" aria-labelledby="ai-loop-t">
+      <title id="ai-loop-t">Boucle en cinq étapes : contexte cadré, plan d'action, test, mesure, décision, puis on recommence.</title>
+      <defs>
+        <marker id="ai-arr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0L8 4L0 8z" className="ai-arr"/>
+        </marker>
+      </defs>
+      <circle cx={cx} cy={cy} r={R} className="ai-loop-ring"/>
+      {pts.map(([x, y], i) => {
+        const [x2, y2] = pts[(i + 1) % pts.length];
+        // flèche sur l'arc, entre deux étapes
+        const a1 = Math.atan2(y - cy, x - cx), a2 = Math.atan2(y2 - cy, x2 - cx);
+        let am = (a1 + a2) / 2; if (a2 < a1) am += Math.PI;
+        const mx = cx + R * Math.cos(am), my = cy + R * Math.sin(am);
+        return <path key={"a" + i} d={`M${mx - 0.01 * Math.sin(am)} ${my + 0.01 * Math.cos(am)} L${mx - 2 * Math.sin(am)} ${my + 2 * Math.cos(am)}`} className="ai-loop-tick" markerEnd="url(#ai-arr)"/>;
+      })}
+      {pts.map(([x, y], i) => (
+        <g key={LOOP[i]}>
+          <circle cx={x} cy={y} r="14" className={`ai-loop-node${i === 2 ? " on" : ""}`}/>
+          <text x={x} y={y + 4} textAnchor="middle" className="ai-loop-n">{i + 1}</text>
+          <text x={x} y={y + (y < cy - 10 ? -22 : 32)} textAnchor="middle" className="ai-loop-lbl">{LOOP[i]}</text>
+        </g>
+      ))}
+      <text x={cx} y={cy - 4} textAnchor="middle" className="ai-loop-c">On garde</text>
+      <text x={cx} y={cy + 14} textAnchor="middle" className="ai-loop-c">ou on jette</text>
+    </svg>
+  );
+}
 
 export default function AISection() {
   return (
     <section className="sec ai" id="ia" aria-labelledby="ia-title" style={{ paddingTop: 0 }}>
-      <div className="seye rv">Comment j'utilise l'IA</div>
-      <h2 className="stit rv" id="ia-title">L'IA dans mon process : un cadre, pas du générateur.</h2>
+      <div className="seye rv">IA</div>
+      <h2 className="stit rv" id="ia-title">Jusqu'où je pousse l'IA.</h2>
       <p className="ai-lead rv">
-        J'utilise l'IA pour optimiser le workflow du designer et le passage d'information entre designers, équipe produit (PO, BA) et développeurs.
-        Chaque usage a un contexte bien cadré, un plan d'action, des tests, une mesure des retours et une décision documentée.
+        Je la teste sur des cas réels de designer, je mesure, et je ne garde que ce qui fait gagner du temps sans baisser la qualité. Je me forme en continu, en pratiquant.
       </p>
 
-      <div className="ai-grid">
-        <div className="ai-block rv">
-          <h3>Mon cadre, en cinq étapes</h3>
-          <ol className="ai-steps">
-            {STEPS.map((s, i) => (
-              <li key={s}><span className="ai-step-n" aria-hidden="true">{i + 1}</span>{s}</li>
-            ))}
-          </ol>
-        </div>
+      {/* 1. Paliers */}
+      <ol className="ai-levels rv" aria-label="Jusqu'où je pousse l'IA">
+        {LEVELS.map((l, i) => (
+          <li key={l.n} className="ai-level" style={{ "--lvl": i }}>
+            <span className="ai-level-bar" aria-hidden="true"/>
+            <span className="ai-level-n">{l.n}</span>
+            <h3 className="ai-level-t">{l.title}</h3>
+            <p className="ai-level-x">{l.text}</p>
+          </li>
+        ))}
+      </ol>
 
-        <div className="ai-block rv">
-          <h3>Ce que je délègue, ce que je garde</h3>
-          <p>
-            Je m'en sers sur le delivery et le design ops (design system, tokens), pour chercher jusqu'où elle peut aider.
-            Je ne lui délègue pas les arbitrages de design, les décisions produit, ni rien de ce qui est confidentiel.
-            Chaque proposition de l'IA est validée par des tests avant d'être retenue.
-          </p>
+      {/* 2. Boucle + ce que je garde */}
+      <div className="ai-row rv">
+        <figure className="ai-panel ai-panel-loop">
+          <figcaption className="ai-panel-t">Chaque usage passe par la même boucle</figcaption>
+          <Loop/>
+        </figure>
+        <div className="ai-panel ai-panel-keep">
+          <h3 className="ai-panel-t">Ce que je ne délègue pas</h3>
+          <ul className="ai-keep">
+            {KEEP.map((k) => <li key={k}><i className="bx bx-lock-alt" aria-hidden="true"/>{k}</li>)}
+          </ul>
+          <p className="ai-keep-note">Une proposition de l'IA n'est retenue qu'après avoir été testée.</p>
         </div>
       </div>
 
-      <article className="ai-case rv" aria-labelledby="ia-case-title">
-        <div className="ai-case-eyebrow">Étude de cas</div>
-        <h3 id="ia-case-title">Un plugin Figma pour suivre l'état des maquettes</h3>
-        <dl className="ai-case-facts">
-          <div>
-            <dt>Problème</dt>
-            <dd>Sur ma mission à la MAIF, l'état des maquettes et le lien avec les tickets Jira circulaient mal entre designers, produit et développeurs.</dd>
-          </div>
-          <div>
-            <dt>Solution</dt>
-            <dd>Un plugin qui s'utilise directement dans Figma : il affiche l'état de chaque maquette et son lien Jira. Je l'ai lancé de ma propre initiative, sur mon temps personnel. J'ai travaillé avec Claude sur l'étude du besoin, le plan d'action et les pistes d'amélioration.</dd>
-          </div>
-          <div>
-            <dt>Adoption</dt>
-            <dd>Utilisé par mon équipe projet et testé par 8 à 9 designers. Un déploiement plus large est prévu.</dd>
-          </div>
-        </dl>
-      </article>
-
-      <div className="ai-grid">
-        <div className="ai-block rv">
-          <h3>Mes limites</h3>
-          <p>
-            Je continue d'expérimenter pour mesurer jusqu'où l'IA peut aider. Ce qui touche à un arbitrage, à une décision produit ou à une donnée confidentielle reste de mon côté.
-          </p>
-        </div>
-        <div className="ai-block rv">
-          <h3>Preuve sous vos yeux</h3>
-          <p>
-            Ce portfolio (v2.5) a été développé avec Claude. Ses statistiques de visite n'utilisent aucun cookie tiers et sont conformes au RGPD.
-          </p>
-        </div>
-      </div>
+      {/* 3. Le plugin, en flux */}
+      <figure className="ai-flow-wrap rv" aria-labelledby="ia-flow-t">
+        <figcaption>
+          <h3 className="ai-panel-t" id="ia-flow-t">Cas concret : un plugin Figma pour suivre l'état des écrans</h3>
+          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Utilisé par mon équipe projet et testé par 8 à 9 designers.</p>
+        </figcaption>
+        <ol className="ai-flow">
+          {FLOW.map((f) => (
+            <li key={f.k} className={`ai-flow-step${f.k === "plugin" ? " on" : ""}`}>
+              <span className="ai-flow-t">{f.title}</span>
+              <span className="ai-flow-x">{f.text}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>
     </section>
   );
 }

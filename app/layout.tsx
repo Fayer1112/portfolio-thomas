@@ -3,6 +3,7 @@ import "../styles/tokens.css";
 import "../styles/portfolio.css";
 import "../styles/ds.css";
 import "../styles/refonte.css";
+import "../styles/grid.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const DESCRIPTION =
