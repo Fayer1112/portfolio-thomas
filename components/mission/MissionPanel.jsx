@@ -4,7 +4,7 @@ import MissionSteps from "./MissionSteps";
 import { mission, useMission, coreDone, isReady, STEP_META, installCvTracker } from "./store";
 
 /*
-  Panneau mission — pastille discrète en bas à gauche, n'apparaît qu'après le hero.
+  Panneau mission : pastille en bas à droite, n'apparaît qu'après le hero.
   Repliée : une fusée entourée de 3 segments. Dépliée : les étapes, chacune cliquable.
   À chaque étape validée : un toast court qui propose la suivante (jamais de modale,
   jamais de focus volé).

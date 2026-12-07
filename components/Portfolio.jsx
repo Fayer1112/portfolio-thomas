@@ -12,8 +12,12 @@ import * as tracker from "./analytics/tracker";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
-import { applyContent, FEATURED_IDS, OTHER_IDS, EXPERIENCES, EDUCATION, PROOFS } from "./content/portfolioContent";
+import { applyContent, EDUCATION, PROOFS } from "./content/portfolioContent";
+import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences, yearsLabel } from "./content/experiences";
 import AISection from "./content/AISection";
+import ProjectsSection from "./content/ProjectsSection";
+import TestimonialsSection from "./content/TestimonialsSection";
+import { ContactBar, Terminal } from "./content/ContactTerminal";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap";
 
@@ -508,6 +512,11 @@ function FeedbackModal({ active }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const armed = useRef(false);
+  // la carte d'avis s'ouvre en bas à droite : le badge mission s'efface le temps qu'elle est là
+  useEffect(() => {
+    document.body.classList.toggle("fbk-open", show);
+    return () => document.body.classList.remove("fbk-open");
+  }, [show]);
 
   useEffect(() => {
     if (!active) return;
@@ -826,14 +835,10 @@ function SunSweep() {
 
 
 // Tuile décorative de la grille projets — orbe planète, anneaux, satellite en orbite
-function PlanetCard() {
-  return (
-    <div className="planet-cell" aria-hidden="true">
-      <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.4} period={90} parallax={6} scrollParallax={0}/>
-    </div>
-  );
+// Planète au centre de la mosaïque des projets (WebGL, se met en pause hors écran)
+function MosaicPlanet() {
+  return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.4} period={90} parallax={6} scrollParallax={0}/>;
 }
-
 
 function ProjectCoverSVG({ type = "cabin", featured = false }) {
   const d = COVER_DEFS[type] || COVER_DEFS.cabin;
@@ -868,32 +873,6 @@ function ProjectCoverSVG({ type = "cabin", featured = false }) {
 // ── COMPETENCE DIAGRAM ───────────────────────────────────────────────────────
 /* Contact : une fiche éditoriale (mail en grand, puis un registre ligne à ligne)
    au lieu de cartes à pastille d'icône. */
-function ContactSheet({ onTrack }) {
-  const [copied, setCopied] = useState(false);
-  const mail = "leloupthomas.pro@gmail.com";
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(mail); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch {}
-    if (onTrack) onTrack("contact_click", { label:"email_copy" });
-  };
-  return (
-    <div className="csheet">
-      <p className="csheet-avail"><span className="csheet-dot" aria-hidden="true"/>Disponible à partir du 24 décembre 2026 · CDI, freelance ou mission</p>
-      <p className="csheet-lead">Un mail suffit. Je réponds sous 24 h, en général le jour même.</p>
-      <div className="csheet-mail">
-        <a href={"mailto:"+mail} onClick={()=>{ if(onTrack) onTrack("contact_click",{label:"email"}); }}>{mail}</a>
-        <button type="button" className="csheet-copy" onClick={copy}>{copied ? "Copié" : "Copier"}</button>
-        <span className="sr-only" aria-live="polite">{copied ? "Adresse copiée" : ""}</span>
-      </div>
-      <dl className="csheet-log">
-        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/thomas--leloup/" target="_blank" rel="noopener"
-          onClick={()=>{ if(onTrack) onTrack("contact_click",{label:"linkedin"}); }}>thomas--leloup<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span></a></dd></div>
-        <div><dt>Base</dt><dd>Niort · installation à Québec prévue (PVT en cours)</dd></div>
-        <div><dt>Fuseau</dt><dd>UTC+1, Europe</dd></div>
-      </dl>
-    </div>
-  );
-}
-
 function DoubleHatTree({ visible }) {
   const leaves = [
     { x:52, y:74, color:TOKENS.blue, t1:"UX",       t2:"Research",  r:52 },
@@ -1046,7 +1025,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
     if (onTrack) onTrack("nav_click", { section:id });
   };
 
-  const links = [["presentation","Présentation"],["parcours","Parcours"],["projets","Projets"],["ia","IA"],["testimonials","Témoignages"],["contact","Contact"]];
+  const links = [["presentation","Présentation"],["projets","Projets"],["ia","IA"],["parcours","Parcours"],["testimonials","Témoignages"],["contact","Contact"]];
 
   // Scrollspy : l'item reste actif tant qu'on est dans sa section (couleur + barre dessous)
   const [active, setActive] = useState(null);
@@ -1113,7 +1092,9 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
 }
 
 // ── HOME PAGE ─────────────────────────────────────────────────────────────────
-function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
+function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, experiences = DEFAULT_EXPERIENCES }) {
+  const xpYears = experienceYears(experiences);
+  const xpShown = latestExperiences(experiences);
   useReveal();
   useExploreTracker();
   const [scrolled, setScrolled] = useState(false);
@@ -1122,8 +1103,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
   const [px, setPx] = useState({ x:0, y:0 });
   const [mobCtaMode, setMobCtaMode] = useState("projects"); // "projects" | "contact"
   const [mobCtaVisible, setMobCtaVisible] = useState(false);
-  const [showAllTsti, setShowAllTsti] = useState(false); // mobile : avis repliés derrière un fondu + bouton Voir plus
-  const [coverRatios, setCoverRatios] = useState({}); // project id -> natural width/height of uploaded cover image
   const heroRef = useRef(null);
   const dhRef = useRef(null);
   useReveal();
@@ -1164,7 +1143,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [/* onTrack intentionally omitted — stable callback ref */]);
 
-  // Back-office : plus de bouton visible, on l'ouvre avec l'adresse /#admin
+  // Back-office : bouton « Admin » du pied de page, ou directement l'adresse /#admin
   useEffect(() => {
     const check = () => { if (window.location.hash === "#admin") setGoAdmin(true); };
     check();
@@ -1179,61 +1158,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
   }, [goAdmin]);
   if (goAdmin) return <Suspense fallback={null}><AdminPage onBack={() => { setGoAdmin(false); if (window.location.hash === "#admin") window.history.replaceState(null, "", window.location.pathname); }}/></Suspense>;
 
-  const getTag = (id) => tags.find((t) => t.id === id);
-  // Accueil : 3 études de cas mises en avant + la carte IA, le reste dans « Autres projets »
-  const byId = (id) => projects.find((p) => p.id === id);
-  const featured = FEATURED_IDS.map(byId).filter(Boolean);
-  const others = [
-    ...OTHER_IDS.map(byId).filter(Boolean),
-    ...projects.filter((p) => !FEATURED_IDS.includes(p.id) && !OTHER_IDS.includes(p.id)),
-  ];
-  const featuredItems = [...featured.slice(0, 2), { id: "__ia__", isAI: true }, ...featured.slice(2)];
-
-  // Gallery layout: alternate row patterns
-  const buildGallery = (items) => {
-    const rows = [];
-    let i = 0;
-    const patterns = [
-      { cls:"r1", sizes:["pcard-h-md","pcard-h-md"], count:2 },
-      { cls:"r3", sizes:["pcard-h-sm","pcard-h-sm","pcard-h-sm"], count:3 },
-      { cls:"r2", sizes:["pcard-h-md","pcard-h-md"], count:2 },
-      { cls:"rfull", sizes:["pcard-h-md"], count:1 },
-    ];
-    let pi = 0;
-    while (i < items.length) {
-      const pat = patterns[pi % patterns.length];
-      const slice = items.slice(i, i + pat.count);
-      if (slice.length === 0) break;
-      rows.push({ ...pat, items: slice });
-      i += slice.length;
-      pi++;
-    }
-    return rows;
-  };
-  // Planète décorative au centre de la grille (milieu de la rangée de 3)
-  const showPlanet = featuredItems.length > 3;
-  const galleryItems = showPlanet
-    ? [...featuredItems.slice(0, 3), { id: "__planet__", isPlanet: true }, ...featuredItems.slice(3)]
-    : featuredItems;
-  const galleryRows = buildGallery(galleryItems);
-
-  // Card width follows the uploaded cover image's aspect ratio (height is fixed per row);
-  // falls back to the curated fr proportions until the image loads or when there's no upload.
-  const MIN_CARD_PX = 240;
-  const DEFAULT_FR = { r1:[2,1], r2:[1,2], r3:[1,1,1], rfull:[1] };
-  const rowGridColumns = (row) => row.items
-    .map((p, pi) => coverRatios[p.id] || DEFAULT_FR[row.cls]?.[pi] || 1)
-    .map((fr) => `minmax(${MIN_CARD_PX}px, ${fr}fr)`)
-    .join(" ");
-  const handleCoverLoad = (id) => (e) => {
-    const ratio = e.target.naturalWidth / e.target.naturalHeight;
-    if (!ratio || !isFinite(ratio)) return;
-    setCoverRatios((prev) => (prev[id] === ratio ? prev : { ...prev, [id]: ratio }));
-  };
-
-  const sortedTesti = [...testimonials].sort((a,b) => (a.order||99)-(b.order||99));
-  const featuredTesti = sortedTesti[0];
-  const restTesti = sortedTesti.slice(1);
 
   return (
     <div>
@@ -1296,19 +1220,19 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
         <h2 className="stit rv">Qui suis-je ?</h2>
         <div className="about-grid">
           <div className="about-img-wrap rv">
-            <AboutScene/>
+            <AboutScene years={xpYears}/>
           </div>
           <div className="about-txt">
             <div className="about-manifesto rv">
               «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé, et même l'imprévu est calculé.&nbsp;»
             </div>
-            <p className="rv">Dès l'âge de 12 ans, la modélisation 3D a été ma première rencontre avec le design. Après un parcours de <span className="hl">développeur Full Stack</span>, j'ai choisi de mettre cette double expertise au service du Product Design.</p>
-            <p className="rv">J'ai près de 4 ans d'expérience : trois alternances (Cegedim, Formapriv, Air France), un CDD de <span className="hl">consultant en accessibilité</span> chez Urbilog, puis un CDI chez Exalt. Mon <span className="hl">Mastère Lead Designer UX/UI</span> (Digital Campus Paris) était spécialisé en Design Ops : chez Air France, j'ai lancé avec le lead dev le design system Blue Bird, qui a aligné trois applications.</p>
+            <p className="rv">J'ai commencé par la modélisation 3D à 12 ans, puis le <span className="hl">développement full stack</span>, avant de choisir le Product Design.</p>
+            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
             <div className="about-skill-groups rv">
               {[
                 ["Recherche", "bx-search", ["Audit UX","UX Research","Tests utilisateurs","Design thinking"]],
                 ["Design", "bxs-palette", ["Design System","Maquettage","Prototypage","UX Writing"]],
-                ["Ops & Dev", "bx-code-alt", ["Design Ops","React / HTML","Dev Handoff"]],
+                ["Ops, IA & code", "bx-code-alt", ["Design Ops","Workflows IA","React / Next.js","Dev Handoff"]],
               ].map(([lab, ic, items]) => (
                 <div className="askill-row" key={lab}>
                   <span className="askill-lab"><i className={`bx ${ic}`}/>{lab}</span>
@@ -1318,11 +1242,31 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
             </div>
           </div>
         </div>
-
+        <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>
       </section>
 
+      {/* ── TRANSITION TROU NOIR — aspiration au scroll, ouvre le chapitre Projets ── */}
+      <BlackHole/>
+
+      {/* ── PROJETS ── */}
+      <section className="sec" id="projets" style={{ paddingTop:0 }}>
+        <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
+          <div>
+            <div className="seye rv">Portfolio</div>
+            <h2 className="stit rv">Projets</h2>
+          </div>
+          <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
+        </div>
+        <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite. Filtrez par tag ou cherchez un mot-clé.</p>
+        <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
+          Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
+      </section>
+
+      {/* ── IA ── */}
+      <AISection/>
+
       {/* ── DESIGN × ENGINEERING ── */}
-      <section className="sec" id="expertise" style={{ paddingTop:40 }}>
+      <section className="sec" id="expertise">
         <div>
           <div style={{ display:"flex", alignItems:"center", gap:32, marginBottom:0 }}>
             <div style={{ flex:1 }}>
@@ -1332,7 +1276,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
             <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
-            J'ai été développeur full stack (BTS SIO, stage chez MozArtsduWeb) avant de passer au design. Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
+            Derrière ces projets, il y a un passé de développeur full stack (BTS SIO, stage chez MozArtsduWeb). Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
           </p>
           <div className="dh-wrap" ref={dhRef}>
             <DoubleHatTree visible={dhVisible}/>
@@ -1361,27 +1305,40 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       </section>
 
       {/* ── PARCOURS ── */}
-      <section className="sec" id="parcours" style={{ paddingTop:0 }}>
+      <section className="sec" id="parcours">
         <div className="seye rv">Parcours</div>
         <h2 className="stit rv">Mon parcours</h2>
-        <p className="xp-lead rv">Trois alternances consécutives, une mission de consultant en accessibilité, puis un CDI. Près de 4 ans d'expérience au total.</p>
-        <ol className="xp-list">
-          {EXPERIENCES.map((x) => (
-            <li className="xp rv" key={x.org + x.period}>
-              <div className="xp-period">{x.period}</div>
-              <div className="xp-body">
-                <h3 className="xp-title">
-                  {x.org}<span className="xp-role">, {x.title}</span>
-                  {x.status && <span className="xp-status">{x.status}</span>}
-                </h3>
-                {x.desc && <p className="xp-desc">{x.desc}</p>}
-                {x.learned && (
-                  <details className="xp-more">
-                    <summary>Ce que j'ai appris chez {x.org}</summary>
-                    <p>{x.learned}</p>
-                  </details>
-                )}
-              </div>
+        <div className="xp-head rv">
+          <p className="xp-total">
+            <span className="xp-total-n">{xpYears} ans</span>
+            <span className="xp-total-l">d'expérience en entreprise</span>
+          </p>
+          <p className="xp-lead">
+            Mes {xpShown.length} dernières expériences, et ce que chacune m'a apporté. Le détail des missions est dans mon CV.{" "}
+            <a className="xp-cv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"parcours_cv" }); }}>
+              Ouvrir le CV<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          </p>
+        </div>
+        <p className="traj-dir rv" aria-hidden="true">
+          <span>Du plus ancien</span>
+          <svg className="traj-dir-arrow traj-dir-h" viewBox="0 0 40 12" width="40" height="12"><path d="M0 6h37M32 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <span>au plus récent</span>
+          <svg className="traj-dir-arrow traj-dir-v" viewBox="0 0 12 16" width="12" height="16"><path d="M6 0v13M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </p>
+        <ol className="traj rv" aria-label="Parcours, du plus ancien au plus récent" style={{ "--traj-n": xpShown.length }}>
+          {xpShown.map((x) => (
+            <li className="traj-step" key={x.id}>
+              <span className="traj-years">{yearsLabel(x)}</span>
+              <span className="traj-dot" aria-hidden="true"/>
+              <h3 className="traj-org">{x.org}</h3>
+              <p className="traj-role">{x.role} {x.status && <span className="xp-status">{x.status}</span>}</p>
+              {x.takeaway && <p className="traj-take">{x.takeaway}</p>}
+              {x.project && projects.some((pp) => pp.id === x.project) && (
+                <button type="button" className="proof-link traj-link" onClick={() => onProject(x.project)}>
+                  Voir le projet<span className="sr-only"> {projects.find((pp) => pp.id === x.project)?.title}</span>
+                </button>
+              )}
             </li>
           ))}
         </ol>
@@ -1397,125 +1354,11 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
         </div>
       </section>
 
-      {/* ── TRANSITION TROU NOIR — aspiration au scroll, ouvre le chapitre Projets ── */}
-      <BlackHole/>
-
-      {/* ── PROJETS ── */}
-      <section className="sec" id="projets" style={{ paddingTop:0 }}>
-        <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
-          <div>
-            <div className="seye rv">Portfolio</div>
-            <h2 className="stit rv">Projets</h2>
-          </div>
-          <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
-        </div>
-        <p className="proj-lead rv">Trois études de cas sur des applications métier d'Air France, et la façon dont j'utilise l'IA dans mon travail.</p>
-        <div className="pgallery">
-          {galleryRows.map((row, ri) => (
-            <div key={ri} className={`pgallery-row ${row.cls}`} style={{ "--row-cols": rowGridColumns(row) }}>
-              {row.items.map((p, pi) => p.isPlanet ? (
-                <PlanetCard key={p.id}/>
-              ) : p.isAI ? (
-                <a key={p.id} href="#ia" className={`pcard pcard-ai ${row.sizes[pi] || "pcard-h-md"}`}
-                  onClick={(e) => { e.preventDefault(); document.getElementById("ia")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("project_click", { project:"ia" }); }}>
-                  <div className="pcard-ai-bg" aria-hidden="true"><i className="bx bx-git-branch"/></div>
-                  <div className="pcard-body">
-                    <div className="pcard-impact"><span className="pcard-imp"><b>8 à 9</b>designers en test</span></div>
-                    <div className="pcard-cat">IA · Design Ops</div>
-                    <div className="pcard-title">Un plugin Figma pour suivre l'état des maquettes</div>
-                    <div className="pcard-sub">Comment j'utilise l'IA : un cadre, un cas concret, et ce que je ne délègue pas.</div>
-                  </div>
-                </a>
-              ) : (
-                <div key={p.id} className={`pcard ${row.sizes[pi] || "pcard-h-md"}`} role="link" tabIndex={0}
-                  aria-label={`${p.title} : voir l'étude de cas`}
-                  onKeyDown={(e) => { if (e.key === "Enter") { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); } }}
-                  onClick={() => { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); }}>
-                  <div className="pcard-img" style={{ height:"100%" }}>
-                    {p.coverImage ? (
-                      <img src={p.coverImage} alt="" onLoad={handleCoverLoad(p.id)}
-                        style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>
-                    ) : (
-                      <ProjectCoverSVG type={p.coverType||"cabin"} featured={row.cls==="rfull"}/>
-                    )}
-                  </div>
-                  <div className="pcard-ov"/>
-                  {p.confidential && <div className="pcard-lock"><i className="bx bx-lock-alt" style={{ verticalAlign:"-2px" }}/> Confidentiel</div>}
-                  <div className="pcard-arr" aria-hidden="true">→</div>
-                  <div className="pcard-body">
-                    {/* le résultat chiffré passe avant le récit */}
-                    {(p.metrics?.[0] || p.role) && (
-                      <div className="pcard-impact">
-                        {p.metrics?.[0] && <span className="pcard-imp"><i className="bx bx-trending-up" aria-hidden="true"/><b>{p.metrics[0].value}</b>{String(p.metrics[0].label || "").split(/[,—]/)[0].trim()}</span>}
-                      </div>
-                    )}
-                    <div className="pcard-cat">{p.category}</div>
-                    <div className="pcard-title">{p.title}</div>
-                    <div className="pcard-sub">{p.subtitle}</div>
-                    <div className="pcard-tags">
-                      {p.tags.slice(0,4).map((tid) => { const t=getTag(tid); return t?<span className="ptag" key={tid}>{t.name}</span>:null; })}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {others.length > 0 && (<>
-          <h3 className="others-title rv">Autres projets</h3>
-          <ul className="others">
-            {others.map((p) => (
-              <li key={p.id} className="other rv">
-                <button type="button" className="other-btn" onClick={() => { onProject(p.id); if (onTrack) onTrack("project_click", { project:p.id }); }}>
-                  {p.metrics?.[0] && <span className="other-kpi"><b>{p.metrics[0].value}</b> {String(p.metrics[0].label || "").split(/[,—]/)[0].trim()}</span>}
-                  <span className="other-title">{p.title}</span>
-                  <span className="other-meta">
-                    {p.academic ? "Projet académique" : p.client}{p.year ? ` · ${p.year}` : ""}{p.confidential ? " · Confidentiel" : ""}
-                  </span>
-                  <span className="other-sub">{p.subtitle}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>)}
-      </section>
-
-      {/* ── IA ── */}
-      <AISection/>
-
       {/* ── TÉMOIGNAGES ── */}
-      <section className="sec" id="testimonials" style={{ paddingTop:0 }}>
+      <section className="sec" id="testimonials">
         <div className="seye rv">Recommandations</div>
         <h2 className="stit rv">Ce qu'on dit de moi</h2>
-        <div className={`testi-wrap${showAllTsti ? "" : " testi-collapsed"}`}>
-          {[...testimonials].sort((a,b)=>(a.order||99)-(b.order||99)).map((t, i) => (
-            <div className={`tcard rv`} key={t.id}>
-              <div className="tcard-header">
-                <div className="tcard-author">
-                  <div className="tcard-avt">{t.init}</div>
-                  <div>
-                    <div className="tcard-name">{t.name}</div>
-                    <div className="tcard-role">{t.role}{t.role && t.company ? " · " : ""}{t.company}</div>
-                  </div>
-                </div>
-                <div className="tcard-company">
-                  {t.companyLogo
-                    ? t.companyLogo.split(",").filter(Boolean).map((u, li) => <img key={li} src={u} className="tcard-co-img" alt={t.company}/>)
-                    : t.company
-                      ? <span className="tcard-co-badge">{t.company}</span>
-                      : null
-                  }
-                </div>
-              </div>
-              <p className={`tcard-quote${i === 0 ? " featured-quote" : ""}`}>{t.text}</p>
-            </div>
-          ))}
-          {testimonials.length === 0 && <div className="aempty">Aucun témoignage pour le moment.</div>}
-        </div>
-        {!showAllTsti && testimonials.length > 2 && (
-          <button className="testi-more" onClick={() => setShowAllTsti(true)}>Voir plus d'avis ↓</button>
-        )}
+        <TestimonialsSection testimonials={testimonials}/>
       </section>
 
       {/* ── PAS DE TIR — fin de la mission ── */}
@@ -1525,10 +1368,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <section className="sec" id="contact" style={{ paddingTop:0 }}>
         <div className="seye rv">Contact</div>
         <h2 className="stit rv">Travaillons ensemble.</h2>
+        <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
-          {/* Left — info : une fiche, pas des cartes */}
-          <ContactSheet onTrack={onTrack}/>
-          {/* Right — form */}
+          {/* Gauche : le terminal (toutes les coordonnées) ; droite : le formulaire */}
+          <Terminal onTrack={onTrack}/>
           <ContactForm onTrack={onTrack}/>
         </div>
       </section>
@@ -1539,8 +1382,12 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
           <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer B2B · Niort, bientôt Québec</span>
-          <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:11, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
+          <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
+        <button type="button" className="foot-admin-btn" onClick={() => setGoAdmin(true)}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Admin
+        </button>
       </footer>
 
       {/* ── MOBILE CTA FLOTTANT ── */}
@@ -1790,7 +1637,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       {/* Conversion : le recruteur vient de dérouler tout le process — c'est LE moment */}
       <div className="pd-cta rv">
         <div className="pd-cta-t">Ce process vous parle ?</div>
-        <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, je réponds sous 24 h.</div>
+        <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, ou passez par LinkedIn.</div>
         <div className="pd-cta-btns">
           <button className="btn-pri btn-rf" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
           <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
@@ -1813,7 +1660,10 @@ function ContactForm({ onTrack }) {
   const MAX_MESSAGE = 1500; // limite alignée sur le schéma Zod côté API
   const [form, setForm] = useState({ name:"", email:"", subject:"CDI", message:"" });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error | limited
+  // Anti-bots : un champ piège invisible et le temps passé sur le formulaire (vérifiés côté serveur)
+  const [hp, setHp] = useState("");
+  const startedAt = useRef(Date.now());
 
   const set = (k, v) => { setForm((f) => ({ ...f, [k]:v })); setErrors((e) => ({ ...e, [k]:"" })); };
 
@@ -1836,8 +1686,9 @@ function ContactForm({ onTrack }) {
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name:form.name, email:form.email, subject:form.subject, message:form.message }),
+        body: JSON.stringify({ name:form.name, email:form.email, subject:form.subject, message:form.message, website:hp, elapsed:Date.now() - startedAt.current }),
       });
+      if (r.status === 429) { setStatus("limited"); return; }
       if (!r.ok) { setStatus("error"); return; }
       if (onTrack) onTrack("contact_form_send", { subject:form.subject });
       setStatus("success");
@@ -1845,15 +1696,16 @@ function ContactForm({ onTrack }) {
     } catch { setStatus("error"); }
   };
 
-  if (status === "error") {
+  if (status === "error" || status === "limited") {
+    const limited = status === "limited";
     return (
       <div className="cform-wrap">
         <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
           <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-400)" }}/></div>
-          <div className="cform-success-title" style={{ color:"var(--danger)" }}>Problème de transmission !</div>
+          <div className="cform-success-title" style={{ color:"var(--danger)" }}>{limited ? "Plusieurs messages viennent d'être envoyés" : "Problème de transmission"}</div>
           <div className="cform-success-txt">
-            Une anomalie a perturbé le signal. Pas de panique —<br/>
-            écrivez-moi directement à{" "}
+            {limited ? "Pour limiter le spam, le formulaire se met en pause quelques minutes. " : "Le message n'est pas parti. "}
+            Vous pouvez m'écrire directement à{" "}
             <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
@@ -1872,11 +1724,10 @@ function ContactForm({ onTrack }) {
       <div className="cform-wrap">
         <div className="cform-success">
           <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-400)" }}/></div>
-          <div className="cform-success-title">Message envoyé avec succès !</div>
+          <div className="cform-success-title">Message bien reçu.</div>
           <div className="cform-success-txt">
-            Je vous répondrai sous 24h à<br/>
-            <strong style={{ color:"var(--acc)" }}>leloupthomas.pro@gmail.com</strong><br/>
-            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:8, display:"block" }}>Je réponds sous 24h — promis, même depuis l'espace 🛸</span>
+            Je vous réponds à l'adresse<br/>
+            <strong style={{ color:"var(--ink-1)" }}>{form.email}</strong>
           </div>
           <button className="btn-sec" style={{ margin:"16px auto 0", display:"block" }}
             onClick={() => { setStatus("idle"); setForm({ name:"", email:"", subject:"CDI", message:"" }); }}>
@@ -1890,8 +1741,12 @@ function ContactForm({ onTrack }) {
   return (
     <div className="cform-wrap">
       <div className="cform-title">Envoyez-moi un message</div>
-      <div className="cform-sub">Réponse sous 24h · Aucune donnée stockée côté serveur</div>
+      <div className="cform-sub">Il m'arrive directement par e-mail et n'est pas conservé sur le site.</div>
       <div className="cform">
+        <div className="cform-hp" aria-hidden="true">
+          <label htmlFor="cf-website">Laissez ce champ vide</label>
+          <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)}/>
+        </div>
         <div className="cform-row">
           <div className="cform-group">
             <label className="cform-label" htmlFor="cf-name">Nom *</label>
@@ -1934,10 +1789,6 @@ function ContactForm({ onTrack }) {
         <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
           {status === "sending" ? <><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Envoi en cours…</> : "Envoyer le message →"}
         </button>
-        <p style={{ fontSize:11, color:"var(--tx3)", textAlign:"center", lineHeight:1.6 }}>
-          Votre message m'arrive directement par e-mail — je réponds sous 24h.<br/>
-          Aucune donnée n'est conservée en base.
-        </p>
       </div>
     </div>
   );
@@ -2101,10 +1952,11 @@ export default function App({ initialData = {}, initialView, initialProjectId })
   const [tags] = useStorage("tl_v4_tags", DEFAULT_TAGS);
   const [testimonials] = useStorage("tl_v4_testimonials", serverTestimonials || DEFAULT_TESTIMONIALS);
   const [cvUrl, setCvUrlApp] = useState("https://www.thomas-leloup.fr/cv_thomas_leloup.pdf");
+  const [experiences, setExperiences] = useState(DEFAULT_EXPERIENCES);
   const { track } = useAnalytics();
 
   useEffect(() => {
-    fetch('/api/settings').then(r=>r.json()).then(s=>{ if(s?.cv_url) setCvUrlApp(s.cv_url.replace('/image/upload/', '/raw/upload/')); }).catch(()=>{});
+    fetch('/api/settings').then(r=>r.json()).then(s=>{ if(s?.cv_url) setCvUrlApp(s.cv_url.replace('/image/upload/', '/raw/upload/')); const xp = parseStoredExperiences(s?.experiences); if (xp) setExperiences(xp); }).catch(()=>{});
   }, []);
 
   // Sync server data into local storage on each render so fresh BDD data is always used
@@ -2226,7 +2078,7 @@ export default function App({ initialData = {}, initialView, initialProjectId })
     <ErrorBoundary onHome={goHome}>
       <>
         <AppStyles/>
-        <HomePage projects={projects} tags={tags} testimonials={testimonials} onProject={goProject} onTrack={track} cvUrl={cvUrl}/>
+        <HomePage projects={projects} tags={tags} testimonials={testimonials} onProject={goProject} onTrack={track} cvUrl={cvUrl} experiences={experiences}/>
         <SunSweep/>
         {/* Loader en overlay au-dessus du contenu déjà monté : le hero se peint (LCP)
             et les images/fonts se chargent pendant l'intro au lieu d'attendre sa fin */}

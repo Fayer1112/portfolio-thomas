@@ -7,3 +7,4 @@ npm-debug.log*
 
 # généré par Next.js
 next-env.d.ts
+tsconfig.tsbuildinfo

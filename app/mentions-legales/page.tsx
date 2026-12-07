@@ -88,7 +88,9 @@ export default function MentionsLegales() {
         <p>
           <strong style={{ color: '#F0EDFF' }}>Formulaire de contact</strong> — les informations
           transmises (nom, e-mail, message) servent uniquement à répondre à votre demande. Elles sont
-          envoyées par e-mail et ne sont pas conservées en base de données.
+          envoyées par e-mail et ne sont pas conservées en base de données. Pour limiter le spam,
+          une empreinte irréversible de votre adresse IP (un hachage, pas l'adresse elle-même) est
+          gardée 24 heures, puis supprimée.
         </p>
         <p>
           <strong style={{ color: '#F0EDFF' }}>Mesure d'audience</strong> — ce site utilise une mesure

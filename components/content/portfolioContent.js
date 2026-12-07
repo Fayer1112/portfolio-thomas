@@ -182,67 +182,7 @@ export function applyContent(projects = []) {
 }
 
 // ── Parcours ─────────────────────────────────────────────────────────────────
-export const EXPERIENCES = [
-  {
-    period: "août 2026 – déc. 2026",
-    org: "Exalt",
-    title: "Product Designer",
-    status: "CDI",
-    desc: "Mission de conseil en Product Design à la MAIF, sur une application métier destinée aux gestionnaires de sinistres, notamment le recours : recherche et compréhension des besoins, conception des interfaces, parcours avant et après recours.",
-  },
-  {
-    period: "févr. 2026 – août 2026",
-    org: "Jauno",
-    title: "Associé, avec un développeur",
-    status: "Freelance",
-    desc: "Agence digitale 360, en parallèle de ma recherche d'emploi : construction de l'agence (identité visuelle, positionnement) et un premier client. L'agence reste active ; je n'y travaille plus depuis mon arrivée chez Exalt.",
-  },
-  {
-    period: "oct. 2025 – févr. 2026",
-    org: "Urbilog",
-    title: "Consultant en accessibilité numérique",
-    status: "CDD",
-    desc: "3 audits d'accessibilité RGAA et WCAG : un site de musée, un site e-commerce et une application mobile retail. Livrables : rapports avec captures d'écran, scoring de conformité et recommandations.",
-  },
-  {
-    period: "nov. 2024 – oct. 2025",
-    org: "Recherche d'emploi",
-    title: "Portfolio v1",
-    status: null,
-    desc: "Recherche d'emploi et conception de la première version de ce portfolio. La version 2.5 a été publiée en juillet 2026.",
-  },
-  {
-    period: "août 2023 – nov. 2024",
-    org: "Air France",
-    title: "Product Designer",
-    status: "Alternance",
-    desc: "Conception de Cabin et Skylib, création du design system Blue Bird, puis responsabilité design de trois applications (Cabin, Crewline, Skylib) après le départ du lead externe.",
-    learned:
-      "J'y ai appris à travailler dans un environnement très exigeant et sécuritaire, à la hiérarchie très structurée. Comme je maîtrisais mon environnement, on m'a confié la responsabilité design de trois applications. J'ai créé une relation de confiance entre l'équipe produit (PO, BA) et les développeurs, et une grande proximité avec le lead dev, ce qui m'a permis de lancer un design system commun de ma propre initiative. J'ai aussi organisé un design sprint, fait du macro-chiffrage et accompagné la conduite du changement auprès d'une population sensible au changement.",
-  },
-  {
-    period: "sept. 2022 – août 2023",
-    org: "Formapriv",
-    title: "Designer web et print",
-    status: "Alternance",
-    desc: "22 sites vitrines conçus.",
-  },
-  {
-    period: "sept. 2021 – sept. 2022",
-    org: "Cegedim",
-    title: "Designer UX/UI",
-    status: "Alternance",
-    desc: "Maquettes de web apps B2B, design system, suivi sur Jira.",
-  },
-  {
-    period: "févr. 2021 – avr. 2021",
-    org: "MozArtsduWeb",
-    title: "Développeur full stack",
-    status: "Stage",
-    desc: null,
-  },
-];
-
+// Le CV donne le détail daté ; ici, une trajectoire courte et ce que chaque étape m'a apporté.
 export const EDUCATION = [
   { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris, spécialisation Design Ops", main: true },
   { year: "2021 – 2022", title: "Bachelor Designer UX/UI", school: "Digital Campus Paris" },
@@ -252,9 +192,9 @@ export const EDUCATION = [
 
 // Preuves qui remplacent les barres de compétences en pourcentage
 export const PROOFS = [
-  { skill: "Design system", proof: "Blue Bird, chez Air France : plus de 120 composants documentés, -30 % de temps d'intégration côté développement (tests chronométrés).", project: "ds-bluebird" },
-  { skill: "Accessibilité", proof: "3 audits RGAA et WCAG chez Urbilog : un site de musée, un site e-commerce, une application mobile retail.", project: null },
-  { skill: "Recherche terrain", proof: "Cabin : 18 PNC en entretiens, observations en cabine et shadowing sur vols réels.", project: "cabin" },
-  { skill: "Design Ops", proof: "Un plugin Figma qui relie l'état des maquettes à Jira, utilisé par mon équipe projet et testé par 8 à 9 designers.", project: null, anchor: "ia" },
-  { skill: "Code", proof: "Kara, développé seul de la recherche au lancement. Ce site, en Next.js, développé avec Claude.", project: "kara" },
+  { skill: "Design system et Design Ops", proof: "Blue Bird, chez Air France : plus de 120 composants documentés, -30 % de temps d'intégration côté développement (tests chronométrés). Chez Exalt, j'ai enrichi Plume, le design system de la DSI de la MAIF, et proposé un plan DesignOps.", project: "ds-bluebird" },
+  { skill: "Accessibilité", proof: "Audits RGAA et WCAG chez Urbilog, sur des sites et des applications mobiles : rapports, scoring de conformité, recommandations priorisées.", project: null },
+  { skill: "Recherche terrain", proof: "Cabin : 18 PNC en entretiens, observations en cabine et shadowing sur vols réels. MAIF : entretiens et ateliers avec les gestionnaires de sinistres.", project: "cabin" },
+  { skill: "IA appliquée au design", proof: "Un plugin Figma relié à Jira, utilisé par mon équipe projet. En parallèle, je teste l'IA sur mes propres workflows de designer et je me forme en continu.", project: null, anchor: "ia" },
+  { skill: "Code", proof: "Product Designer avant tout, avec un passé de développeur full stack. Je code quand ça sert le produit : Kara, et ce portfolio, que j'ai développé moi-même en Next.js.", project: "kara" },
 ];

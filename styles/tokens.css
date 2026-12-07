@@ -14,6 +14,7 @@
   --space-3: #171826;
   --line-1: #1C1D2E;           /* séparateurs discrets */
   --line-2: #282940;           /* bordures de surface */
+  --color-border-control: #63628F; /* bordure des champs, 3:1 sur space-1 */
 
   /* ── Encre (texte) — contrastes mesurés sur --space-3 ── */
   --ink-1: #F0EDFF;            /* titres, texte fort      ~15:1 */

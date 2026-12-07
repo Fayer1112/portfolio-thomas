@@ -9,7 +9,7 @@ import { useMission } from "../mission/store";
   ni de logo collé sur la planète. Le badge « près de 4 ans » reste fixe et lisible.
   Si la mission a été boostée (message envoyé), la fusée orbite autour de la planète.
 */
-export default function AboutScene() {
+export default function AboutScene({ years = 4 }) {
   const m = useMission();
   const orbit = m.launched && m.contact;
   return (
@@ -30,8 +30,7 @@ export default function AboutScene() {
         <figcaption>Figma Config 2024 · San Francisco</figcaption>
       </figure>
       <div className="abs-badge">
-        <span className="abs-badge-l abs-badge-pre">Près de</span>
-        <span className="abs-badge-n">4 ans</span>
+        <span className="abs-badge-n">{years} ans</span>
         <span className="abs-badge-l">d'expérience</span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Thomas Leloup — Product Designer · Design Ops';
+export const alt = 'Thomas Leloup, Product Designer B2B : design systems, Design Ops et accessibilité';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -32,7 +32,7 @@ export default function OgImage() {
         >
           <div style={{ width: 12, height: 12, borderRadius: 999, background: '#06D6A0' }} />
           <div style={{ fontSize: 24, color: '#7E7EA8', fontWeight: 600, letterSpacing: 1 }}>
-            Product Designer · Design Ops · Paris
+            Product Designer · Design Ops · Niort → Québec
           </div>
         </div>
 
@@ -54,7 +54,7 @@ export default function OgImage() {
 
         {/* Sous-titre */}
         <div style={{ display: 'flex', fontSize: 34, color: '#C8C4E8', marginTop: 24, maxWidth: 900 }}>
-          Applications métiers B2B & Design Systems — la précision d'un ingénieur, l'intention d'un designer.
+          Applications métier B2B, design systems et accessibilité. Air France, MAIF.
         </div>
 
         {/* Pied : domaine */}
