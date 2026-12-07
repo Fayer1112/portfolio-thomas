@@ -72,7 +72,7 @@ const ROWS = [
   { k: "E-mail", v: MAIL, href: "mailto:" + MAIL, track: "email_terminal" },
   { k: "Base", v: "Niort (FR) → Québec (CA), PVT" },
   { k: "Fuseau", v: "UTC+1" },
-  { k: "Statut", v: "Prêt au décollage · 24.12.2026", hot: true },
+  { k: "Statut", v: "Prêt au décollage le 24.12.2026", hot: true },
 ];
 
 export function Terminal({ onTrack }) {
