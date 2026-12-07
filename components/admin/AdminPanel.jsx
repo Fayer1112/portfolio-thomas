@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import ExperiencesAdmin from "./ExperiencesAdmin";
 import {
   useStorage, toApiProject, fromDbProject, toApiTestimonial, fromDbTestimonial,
   TAG_COLORS, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS,
@@ -800,7 +801,7 @@ export default function AdminPage({ onBack }) {
     <div className="aly">
       <div className="asb">
         <div className="asblo"><div className="asbdot"/>Admin</div>
-        {[["dashboard","📊","Dashboard"],["projects","📁","Projets"],["testimonials","💬","Avis"],["tags","🏷️","Tags"],["cv","📄","Mon CV"]].map(([id,ico,lbl]) => (
+        {[["dashboard","📊","Dashboard"],["projects","📁","Projets"],["testimonials","💬","Avis"],["tags","🏷️","Tags"],["experiences","🧭","Parcours"],["cv","📄","Mon CV"]].map(([id,ico,lbl]) => (
           <button key={id} className={`ani${tab===id?" on":""}`} onClick={()=>setTab(id)}><span>{ico}</span>{lbl}</button>
         ))}
         <div className="asbbt">
@@ -858,6 +859,8 @@ export default function AdminPage({ onBack }) {
             {tags.map((t)=>{ const count=projects.filter((p)=>p.tags?.includes(t.id)).length; return <div key={t.id} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}><div style={{ width:7, height:7, borderRadius:"50%", background:t.color, flexShrink:0 }}/><span style={{ fontSize:12.5, color:"var(--tx2)", flex:1, fontWeight:500 }}>{t.name}</span><div style={{ height:4, borderRadius:2, background:t.color+"22", flex:2 }}><div style={{ height:"100%", borderRadius:2, background:t.color, width:`${Math.min(100,(count/Math.max(1,projects.length))*100)}%`, transition:"width .5s" }}/></div><span style={{ fontSize:11, color:"var(--tx3)", minWidth:52, textAlign:"right" }}>{count} projet{count>1?"s":""}</span></div>; })}
           </div>
         </>)}
+
+        {tab==="experiences" && <ExperiencesAdmin token={token} projects={sorted} notify={notify}/>}
 
         {tab==="cv" && (<>
           <div className="ahd"><div><div className="atit">Mon CV</div><div className="asub">Gérez le PDF affiché sur votre portfolio</div></div></div>

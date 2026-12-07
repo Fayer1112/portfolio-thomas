@@ -183,46 +183,6 @@ export function applyContent(projects = []) {
 
 // ── Parcours ─────────────────────────────────────────────────────────────────
 // Le CV donne le détail daté ; ici, une trajectoire courte et ce que chaque étape m'a apporté.
-export const TRAJECTORY = [
-  {
-    years: "2021",
-    org: "MozArtsduWeb",
-    role: "Développeur full stack",
-    status: "Stage",
-    takeaway: "Le code, vu de l'intérieur : React, Node.js, la réalité d'une mise en production.",
-  },
-  {
-    years: "2021 – 2023",
-    org: "Cegedim, puis Formapriv",
-    role: "Designer UX/UI, puis web et print",
-    status: "Alternance",
-    takeaway: "Des web apps B2B et 22 sites vitrines livrés : le rythme et la rigueur de la production.",
-  },
-  {
-    years: "2023 – 2024",
-    org: "Air France",
-    role: "Product Designer",
-    status: "Alternance",
-    takeaway: "Responsable design de trois applications métier, et Blue Bird, le design system qui les relie.",
-    project: "cabin",
-  },
-  {
-    years: "2025 – 2026",
-    org: "Urbilog",
-    role: "Consultant en accessibilité",
-    status: "CDD",
-    takeaway: "Des audits RGAA et WCAG : l'accessibilité devient un réflexe dans chaque maquette.",
-  },
-  {
-    years: "2026",
-    org: "Jauno, puis Exalt",
-    role: "Associé, puis Product Designer",
-    status: "Freelance, puis CDI",
-    takeaway: "Mission MAIF : recherche avec les gestionnaires de sinistres, Design Ops et IA au quotidien.",
-    project: "recours-sinistres",
-  },
-];
-
 export const EDUCATION = [
   { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris, spécialisation Design Ops", main: true },
   { year: "2021 – 2022", title: "Bachelor Designer UX/UI", school: "Digital Campus Paris" },

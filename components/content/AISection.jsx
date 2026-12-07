@@ -16,7 +16,7 @@ const LEVELS = [
 ];
 
 const LOOP = ["Contexte cadré", "Plan d'action", "Test", "Mesure", "Décision"];
-const KEEP = ["Les arbitrages de design", "Les décisions produit", "Les données confidentielles"];
+const KEEP = ["La stratégie produit", "La stratégie UX", "Les arbitrages de design", "Les décisions produit", "Les données confidentielles"];
 
 const FLOW = [
   { k: "figma", title: "Maquette Figma", text: "Chaque écran" },

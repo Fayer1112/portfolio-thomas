@@ -11,7 +11,8 @@ import { useExploreTracker, useProjectTracker } from "./mission/trackers";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
-import { applyContent, TRAJECTORY, EDUCATION, PROOFS } from "./content/portfolioContent";
+import { applyContent, EDUCATION, PROOFS } from "./content/portfolioContent";
+import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences, yearsLabel } from "./content/experiences";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
@@ -1120,7 +1121,9 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
 }
 
 // ── HOME PAGE ─────────────────────────────────────────────────────────────────
-function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
+function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, experiences = DEFAULT_EXPERIENCES }) {
+  const xpYears = experienceYears(experiences);
+  const xpShown = latestExperiences(experiences);
   useReveal();
   useExploreTracker();
   const [scrolled, setScrolled] = useState(false);
@@ -1253,7 +1256,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
               «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé, et même l'imprévu est calculé.&nbsp;»
             </div>
             <p className="rv">J'ai commencé par la modélisation 3D à 12 ans, puis le <span className="hl">développement full stack</span>, avant de choisir le Product Design.</p>
-            <p className="rv">J'ai près de 4 ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
+            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
             <div className="about-skill-groups rv">
               {[
                 ["Recherche", "bx-search", ["Audit UX","UX Research","Tests utilisateurs","Design thinking"]],
@@ -1314,20 +1317,32 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl }) {
       <section className="sec" id="parcours" style={{ paddingTop:0 }}>
         <div className="seye rv">Parcours</div>
         <h2 className="stit rv">Mon parcours</h2>
-        <p className="xp-lead rv">
-          Cinq étapes, et ce que chacune m'a apporté. Les dates et le détail des missions sont dans mon CV.{" "}
-          <a className="xp-cv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"parcours_cv" }); }}>
-            Ouvrir le CV<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span>
-          </a>
+        <div className="xp-head rv">
+          <p className="xp-total">
+            <span className="xp-total-n">{xpYears} ans</span>
+            <span className="xp-total-l">d'expérience en entreprise</span>
+          </p>
+          <p className="xp-lead">
+            Mes {xpShown.length} dernières expériences, et ce que chacune m'a apporté. Le détail des missions est dans mon CV.{" "}
+            <a className="xp-cv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"parcours_cv" }); }}>
+              Ouvrir le CV<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          </p>
+        </div>
+        <p className="traj-dir rv" aria-hidden="true">
+          <span>Du plus ancien</span>
+          <svg className="traj-dir-arrow traj-dir-h" viewBox="0 0 40 12" width="40" height="12"><path d="M0 6h37M32 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <span>au plus récent</span>
+          <svg className="traj-dir-arrow traj-dir-v" viewBox="0 0 12 16" width="12" height="16"><path d="M6 0v13M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </p>
-        <ol className="traj rv">
-          {TRAJECTORY.map((x) => (
-            <li className="traj-step" key={x.org}>
-              <span className="traj-years">{x.years}</span>
+        <ol className="traj rv" aria-label="Parcours, du plus ancien au plus récent" style={{ "--traj-n": xpShown.length }}>
+          {xpShown.map((x) => (
+            <li className="traj-step" key={x.id}>
+              <span className="traj-years">{yearsLabel(x)}</span>
               <span className="traj-dot" aria-hidden="true"/>
               <h3 className="traj-org">{x.org}</h3>
-              <p className="traj-role">{x.role} <span className="xp-status">{x.status}</span></p>
-              <p className="traj-take">{x.takeaway}</p>
+              <p className="traj-role">{x.role} {x.status && <span className="xp-status">{x.status}</span>}</p>
+              {x.takeaway && <p className="traj-take">{x.takeaway}</p>}
               {x.project && projects.some((pp) => pp.id === x.project) && (
                 <button type="button" className="proof-link traj-link" onClick={() => onProject(x.project)}>
                   Voir le projet<span className="sr-only"> {projects.find((pp) => pp.id === x.project)?.title}</span>
@@ -1956,10 +1971,11 @@ export default function App({ initialData = {}, initialView, initialProjectId })
   const [tags] = useStorage("tl_v4_tags", DEFAULT_TAGS);
   const [testimonials] = useStorage("tl_v4_testimonials", serverTestimonials || DEFAULT_TESTIMONIALS);
   const [cvUrl, setCvUrlApp] = useState("https://www.thomas-leloup.fr/cv_thomas_leloup.pdf");
+  const [experiences, setExperiences] = useState(DEFAULT_EXPERIENCES);
   const { track } = useAnalytics(cookieState === "accepted");
 
   useEffect(() => {
-    fetch('/api/settings').then(r=>r.json()).then(s=>{ if(s?.cv_url) setCvUrlApp(s.cv_url.replace('/image/upload/', '/raw/upload/')); }).catch(()=>{});
+    fetch('/api/settings').then(r=>r.json()).then(s=>{ if(s?.cv_url) setCvUrlApp(s.cv_url.replace('/image/upload/', '/raw/upload/')); const xp = parseStoredExperiences(s?.experiences); if (xp) setExperiences(xp); }).catch(()=>{});
   }, []);
 
   // Sync server data into local storage on each render so fresh BDD data is always used
@@ -2081,7 +2097,7 @@ export default function App({ initialData = {}, initialView, initialProjectId })
     <ErrorBoundary onHome={goHome}>
       <>
         <AppStyles/>
-        <HomePage projects={projects} tags={tags} testimonials={testimonials} onProject={goProject} onTrack={track} cvUrl={cvUrl}/>
+        <HomePage projects={projects} tags={tags} testimonials={testimonials} onProject={goProject} onTrack={track} cvUrl={cvUrl} experiences={experiences}/>
         <SunSweep/>
         {/* Loader en overlay au-dessus du contenu déjà monté : le hero se peint (LCP)
             et les images/fonts se chargent pendant l'intro au lieu d'attendre sa fin */}
