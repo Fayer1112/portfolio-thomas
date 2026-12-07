@@ -1054,7 +1054,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
     if (onTrack) onTrack("nav_click", { section:id });
   };
 
-  const links = [["presentation","Présentation"],["parcours","Parcours"],["projets","Projets"],["ia","IA"],["testimonials","Témoignages"],["contact","Contact"]];
+  const links = [["presentation","Présentation"],["projets","Projets"],["ia","IA"],["parcours","Parcours"],["testimonials","Témoignages"],["contact","Contact"]];
 
   // Scrollspy : l'item reste actif tant qu'on est dans sa section (couleur + barre dessous)
   const [active, setActive] = useState(null);
@@ -1249,7 +1249,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <h2 className="stit rv">Qui suis-je ?</h2>
         <div className="about-grid">
           <div className="about-img-wrap rv">
-            <AboutScene/>
+            <AboutScene years={xpYears}/>
           </div>
           <div className="about-txt">
             <div className="about-manifesto rv">
@@ -1271,8 +1271,28 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             </div>
           </div>
         </div>
-
+        <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>
       </section>
+
+      {/* ── TRANSITION TROU NOIR — aspiration au scroll, ouvre le chapitre Projets ── */}
+      <BlackHole/>
+
+      {/* ── PROJETS ── */}
+      <section className="sec" id="projets" style={{ paddingTop:0 }}>
+        <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
+          <div>
+            <div className="seye rv">Portfolio</div>
+            <h2 className="stit rv">Projets</h2>
+          </div>
+          <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
+        </div>
+        <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite. Filtrez par tag ou cherchez un mot-clé.</p>
+        <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
+          Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
+      </section>
+
+      {/* ── IA ── */}
+      <AISection/>
 
       {/* ── DESIGN × ENGINEERING ── */}
       <section className="sec" id="expertise" style={{ paddingTop:40 }}>
@@ -1285,7 +1305,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
-            J'ai été développeur full stack (BTS SIO, stage chez MozArtsduWeb) avant de passer au design. Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
+            Derrière ces projets, il y a un passé de développeur full stack (BTS SIO, stage chez MozArtsduWeb). Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
           </p>
           <div className="dh-wrap" ref={dhRef}>
             <DoubleHatTree visible={dhVisible}/>
@@ -1362,26 +1382,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           ))}
         </div>
       </section>
-
-      {/* ── TRANSITION TROU NOIR — aspiration au scroll, ouvre le chapitre Projets ── */}
-      <BlackHole/>
-
-      {/* ── PROJETS ── */}
-      <section className="sec" id="projets" style={{ paddingTop:0 }}>
-        <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
-          <div>
-            <div className="seye rv">Portfolio</div>
-            <h2 className="stit rv">Projets</h2>
-          </div>
-          <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
-        </div>
-        <p className="proj-lead rv">Des outils métier pour Air France et la MAIF, et mes expérimentations avec l'IA. Filtrez par tag ou cherchez un mot-clé.</p>
-        <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
-          Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
-      </section>
-
-      {/* ── IA ── */}
-      <AISection/>
 
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials" style={{ paddingTop:0 }}>

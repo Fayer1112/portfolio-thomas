@@ -313,3 +313,6 @@
 .foot-admin-btn{font-size:var(--fs-1)}
 @media (max-width:768px){ .foot{padding-bottom:150px} }
 .pm-lock{margin-left:var(--sp-3);color:var(--ink-2)}
+
+/* ── Transitions entre sections (fil de lecture) ── */
+.bridge{max-width:640px;margin:var(--sp-8) 0 0;padding-left:var(--sp-4);border-left:2px solid var(--brand-400);font:500 var(--fs-3)/1.6 var(--font-text);color:var(--ink-1)}
