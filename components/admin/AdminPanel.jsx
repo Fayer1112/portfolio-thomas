@@ -86,11 +86,11 @@ function ImageUploader({ value = [], onChange, maxFiles = 10, accept = "image/*"
             ) : (
               <div style={{ width:"100%", height:"100%", background:"var(--bg3)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>📄</div>
             )}
-            <button onClick={()=>remove(i)} style={{ position:"absolute", top:2, right:2, background:"rgba(0,0,0,.7)", border:"none", borderRadius:"50%", width:18, height:18, color:"#fff", fontSize:10, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", lineHeight:1 }}>✕</button>
+            <button onClick={()=>remove(i)} style={{ position:"absolute", top:2, right:2, background:"rgba(0,0,0,.7)", border:"none", borderRadius:"50%", width:18, height:18, color:"#fff", fontSize:12, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", lineHeight:1 }}>✕</button>
           </div>
         ))}
         {value.length < maxFiles && (
-          <label style={{ width:80, height:60, borderRadius:6, border:"1px dashed var(--bdr)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"var(--tx3)", fontSize:10, gap:3, transition:"border-color .2s" }}
+          <label style={{ width:80, height:60, borderRadius:6, border:"1px dashed var(--bdr)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"var(--tx3)", fontSize:12, gap:3, transition:"border-color .2s" }}
             onMouseEnter={e=>e.currentTarget.style.borderColor="var(--acc)"}
             onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bdr)"}>
             <span style={{ fontSize:20 }}>{uploading ? "⏳" : "+"}</span>
@@ -100,7 +100,7 @@ function ImageUploader({ value = [], onChange, maxFiles = 10, accept = "image/*"
         )}
       </div>
       {!cloudName && (
-        <div style={{ fontSize:11, color:"#f87171", padding:"6px 10px", background:"rgba(239,68,68,.08)", borderRadius:6, marginTop:4 }}>
+        <div style={{ fontSize:12, color:"var(--danger)", padding:"6px 10px", background:"rgba(239,68,68,.08)", borderRadius:6, marginTop:4 }}>
           ⚠️ Configure ton cloud Cloudinary dans .env.local pour activer l'upload
         </div>
       )}
@@ -169,11 +169,11 @@ function ArrayField({ label, items, onChange, placeholder = "", multiline = fals
         <div key={i} style={{ background:"var(--bg3)", border:"1px solid var(--bdr)", borderRadius:8, padding:12, marginBottom:9, position:"relative" }}>
           <button type="button" className="del-row-btn" style={{ position:"absolute", top:9, right:9, border:"none", padding:"1px 8px" }} onClick={() => remove(i)}>×</button>
           <div className="frow" style={{ marginBottom:8 }}>
-            <div className="fgrp"><label className="flbl" style={{ fontSize:9.5 }}>N°</label><input className="finp" value={s.num||""} onChange={(e) => update(i,{...s,num:e.target.value})} style={{ fontSize:12 }}/></div>
-            <div className="fgrp"><label className="flbl" style={{ fontSize:9.5 }}>Titre</label><input className="finp" value={s.title||""} onChange={(e) => update(i,{...s,title:e.target.value})}/></div>
+            <div className="fgrp"><label className="flbl" style={{ fontSize:12 }}>N°</label><input className="finp" value={s.num||""} onChange={(e) => update(i,{...s,num:e.target.value})} style={{ fontSize:12 }}/></div>
+            <div className="fgrp"><label className="flbl" style={{ fontSize:12 }}>Titre</label><input className="finp" value={s.title||""} onChange={(e) => update(i,{...s,title:e.target.value})}/></div>
           </div>
-          <div className="fgrp"><label className="flbl" style={{ fontSize:9.5 }}>Description</label><textarea className="finp ftxa" style={{ minHeight:65 }} value={s.desc||""} onChange={(e) => update(i,{...s,desc:e.target.value})}/></div>
-          <div className="fgrp"><label className="flbl" style={{ fontSize:9.5 }}>Méthodes (virgule)</label><input className="finp" value={(s.tools||[]).join(", ")} onChange={(e) => update(i,{...s,tools:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})}/></div>
+          <div className="fgrp"><label className="flbl" style={{ fontSize:12 }}>Description</label><textarea className="finp ftxa" style={{ minHeight:65 }} value={s.desc||""} onChange={(e) => update(i,{...s,desc:e.target.value})}/></div>
+          <div className="fgrp"><label className="flbl" style={{ fontSize:12 }}>Méthodes (virgule)</label><input className="finp" value={(s.tools||[]).join(", ")} onChange={(e) => update(i,{...s,tools:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})}/></div>
         </div>
       ))}
       <button type="button" className="add-row-btn" onClick={add}>+ Ajouter une étape</button>
@@ -228,7 +228,7 @@ function ProjectModal({ project, tags, onSave, onClose, notify }) {
     onSave({ ...f, id:f.id.trim().toLowerCase().replace(/\s+/g,"-"), objectifs:f.objectifs.filter(Boolean), tools:f.tools.filter(Boolean), plusValues:f.plusValues.filter(Boolean), processSteps:f.processSteps.filter(s=>s.title), metrics:f.metrics.filter(m=>m.value) });
   };
   const tabs = [["info","📋 Infos"],["content","📝 Contenu"],["process","⚙️ Processus"],["results","📊 Résultats"]];
-  const tabSt = (id) => ({ padding:"5px 11px", borderRadius:6, fontSize:11.5, fontWeight:600, cursor:"pointer", border:"1px solid", borderColor:tab===id?"var(--acc)":"var(--bdr)", background:tab===id?"var(--accd)":"transparent", color:tab===id?"var(--acc)":"var(--tx2)", fontFamily:"var(--fb)" });
+  const tabSt = (id) => ({ padding:"5px 11px", borderRadius:6, fontSize:12, fontWeight:600, cursor:"pointer", border:"1px solid", borderColor:tab===id?"var(--acc)":"var(--bdr)", background:tab===id?"var(--accd)":"transparent", color:tab===id?"var(--brand-300)":"var(--tx2)", fontFamily:"var(--fb)" });
   return (
     <div className="movl" onClick={(e) => e.target===e.currentTarget&&onClose()}>
       <div className="mod">
@@ -242,7 +242,7 @@ function ProjectModal({ project, tags, onSave, onClose, notify }) {
               <div className="fgrp"><label className="flbl">Titre *</label><input className="finp" value={f.title} onChange={(e)=>{const t=e.target.value;set("title",t);if(!isEdit){const slug=t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");set("id",slug);}}}/>{err.title&&<span className="ferr">{err.title}</span>}</div>
               <div className="fgrp"><label className="flbl">Catégorie</label><select className="fslt" value={f.category} onChange={(e)=>set("category",e.target.value)}>{["Case Study","UI Design","UX Audit","Product Design","Branding"].map((c)=><option key={c}>{c}</option>)}</select></div>
             </div>
-            {!isEdit && <div className="fgrp"><label className="flbl">ID slug <span style={{fontWeight:400,color:"var(--tx3)",fontSize:11}}>— auto-généré, modifiable</span></label><input className="finp" value={f.id} onChange={(e)=>set("id",e.target.value)} placeholder="ex: mon-projet"/>{err.id&&<span className="ferr">{err.id}</span>}</div>}
+            {!isEdit && <div className="fgrp"><label className="flbl">ID slug <span style={{fontWeight:400,color:"var(--tx3)",fontSize:12}}>— auto-généré, modifiable</span></label><input className="finp" value={f.id} onChange={(e)=>set("id",e.target.value)} placeholder="ex: mon-projet"/>{err.id&&<span className="ferr">{err.id}</span>}</div>}
             <div className="fgrp"><label className="flbl">Sous-titre *</label><input className="finp" value={f.subtitle} onChange={(e)=>set("subtitle",e.target.value)}/>{err.subtitle&&<span className="ferr">{err.subtitle}</span>}</div>
             <div className="frow">
               <div className="fgrp"><label className="flbl">Rôle</label><input className="finp" value={f.role||""} onChange={(e)=>set("role",e.target.value)}/></div>
@@ -257,13 +257,13 @@ function ProjectModal({ project, tags, onSave, onClose, notify }) {
               <div className="fgrp"><label className="flbl">Cover SVG</label><select className="fslt" value={f.coverType} onChange={(e)=>set("coverType",e.target.value)}>{["cabin","skylib","ds","sncf","kara"].map((c)=><option key={c}>{c}</option>)}</select></div>
             </div>
             <div className="fgrp">
-              <label className="flbl">Image de couverture <span style={{fontWeight:400,color:"var(--tx3)",fontSize:11}}>— remplace le SVG si uploadé</span></label>
+              <label className="flbl">Image de couverture <span style={{fontWeight:400,color:"var(--tx3)",fontSize:12}}>— remplace le SVG si uploadé</span></label>
               <ImageUploader value={f.coverImage?[f.coverImage]:[]} onChange={(v)=>set("coverImage",v[0]||"")} maxFiles={1} accept="image/*" label="Cover" notify={notify}/>
             </div>
             <div className="fgrp">
               <label className="flbl">Tags</label>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:5 }}>
-                {tags.map((t) => { const sel=f.tags.includes(t.id); return <button key={t.id} type="button" style={{ padding:"4px 12px", borderRadius:5, fontSize:11.5, fontWeight:600, cursor:"pointer", border:"1px solid", borderColor:sel?t.color:"var(--bdr)", background:sel?t.color+"22":"transparent", color:sel?t.color:"var(--tx2)", fontFamily:"var(--fb)" }} onClick={()=>set("tags",sel?f.tags.filter((x)=>x!==t.id):[...f.tags,t.id])}>{t.name}</button>; })}
+                {tags.map((t) => { const sel=f.tags.includes(t.id); return <button key={t.id} type="button" style={{ padding:"4px 12px", borderRadius:5, fontSize:12, fontWeight:600, cursor:"pointer", border:"1px solid", borderColor:sel?t.color:"var(--bdr)", background:sel?t.color+"22":"transparent", color:sel?t.color:"var(--tx2)", fontFamily:"var(--fb)" }} onClick={()=>set("tags",sel?f.tags.filter((x)=>x!==t.id):[...f.tags,t.id])}>{t.name}</button>; })}
               </div>
             </div>
             <div className="frow">
@@ -283,7 +283,7 @@ function ProjectModal({ project, tags, onSave, onClose, notify }) {
             <MetricsField items={f.metrics} onChange={(v)=>set("metrics",v)}/>
             <ArrayField label="Plus-values" items={f.plusValues} onChange={(v)=>set("plusValues",v)} placeholder="Plus-value"/>
             <div className="fgrp">
-              <label className="flbl">Photos du projet <span style={{fontWeight:400,color:"var(--tx3)",fontSize:11}}>— upload direct (PNG, JPG)</span></label>
+              <label className="flbl">Photos du projet <span style={{fontWeight:400,color:"var(--tx3)",fontSize:12}}>— upload direct (PNG, JPG)</span></label>
               <ImageUploader value={f.images||[]} onChange={(v)=>set("images",v)} maxFiles={12} accept="image/*" label="Photo" notify={notify}/>
             </div>
           </>)}
@@ -340,7 +340,7 @@ function TestimonialModal({ testimonial, onSave, onClose }) {
             <div className="fgrp"><label className="flbl">Nom complet *</label><input className="finp" value={f.name} onChange={(e)=>{const n=e.target.value;set("name",n);if(!isEdit){const slug=n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");set("id",slug);}}}/>{err.name&&<span className="ferr">{err.name}</span>}</div>
             <div className="fgrp"><label className="flbl">Initiales (auto si vide)</label><input className="finp" value={f.init} onChange={(e)=>set("init",e.target.value)} placeholder="JD"/></div>
           </div>
-          {!isEdit && <div className="fgrp"><label className="flbl">ID slug <span style={{fontWeight:400,color:"var(--tx3)",fontSize:11}}>— auto-généré, modifiable</span></label><input className="finp" value={f.id} onChange={(e)=>set("id",e.target.value)} placeholder="ex: jean-dupont"/>{err.id&&<span className="ferr">{err.id}</span>}</div>}
+          {!isEdit && <div className="fgrp"><label className="flbl">ID slug <span style={{fontWeight:400,color:"var(--tx3)",fontSize:12}}>— auto-généré, modifiable</span></label><input className="finp" value={f.id} onChange={(e)=>set("id",e.target.value)} placeholder="ex: jean-dupont"/>{err.id&&<span className="ferr">{err.id}</span>}</div>}
           <div className="frow">
             <div className="fgrp"><label className="flbl">Rôle / Poste</label><input className="finp" value={f.role||""} onChange={(e)=>set("role",e.target.value)} placeholder="Lead Designer"/></div>
             <div className="fgrp"><label className="flbl">Entreprise</label><input className="finp" value={f.company||""} onChange={(e)=>set("company",e.target.value)} placeholder="Air France"/></div>
@@ -348,13 +348,13 @@ function TestimonialModal({ testimonial, onSave, onClose }) {
           <div className="fgrp">
             <label className="flbl">Logo entreprise (URL image)</label>
             <input className="finp" value={f.companyLogo||""} onChange={(e)=>set("companyLogo",e.target.value)} placeholder="https://... (PNG/SVG transparent recommandé)"/>
-            <span style={{ fontSize:10.5, color:"var(--tx3)", marginTop:4 }}>Laissez vide pour afficher le nom en texte. Préférez un logo blanc ou transparent.</span>
+            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:4 }}>Laissez vide pour afficher le nom en texte. Préférez un logo blanc ou transparent.</span>
           </div>
           <div className="fgrp">
             <label className="flbl">Témoignage *</label>
             <textarea className="finp ftxa" style={{ minHeight:120 }} value={f.text} onChange={(e)=>set("text",e.target.value)}/>
             {err.text && <span className="ferr">{err.text}</span>}
-            <span style={{ fontSize:10.5, color:"var(--tx3)", marginTop:3 }}>{f.text.length} caractères</span>
+            <span style={{ fontSize:12, color:"var(--tx3)", marginTop:3 }}>{f.text.length} caractères</span>
           </div>
           <div className="frow">
             <div className="fgrp"><label className="flbl">Ordre d'affichage (1 = premier et mis en vedette)</label><input className="finp" type="number" min="1" value={f.order} onChange={(e)=>set("order",parseInt(e.target.value)||99)} style={{ width:80 }}/></div>
@@ -362,18 +362,18 @@ function TestimonialModal({ testimonial, onSave, onClose }) {
           </div>
           {f.name && (
             <div style={{ background:"var(--bg3)", border:"1px solid var(--bdr)", borderRadius:10, padding:"18px 20px" }}>
-              <div style={{ fontSize:9.5, color:"var(--tx3)", fontWeight:700, letterSpacing:"1.5px", textTransform:"uppercase", marginBottom:10 }}>Aperçu</div>
-              <div style={{ fontSize:38, color:"var(--acc)", fontFamily:"Georgia,serif", lineHeight:1, marginBottom:10, opacity:.9 }}>"</div>
+              <div style={{ fontSize:12, color:"var(--tx3)", fontWeight:700, letterSpacing:"1.5px", textTransform:"uppercase", marginBottom:10 }}>Aperçu</div>
+              <div style={{ fontSize:38, color:"var(--brand-300)", fontFamily:"Georgia,serif", lineHeight:1, marginBottom:10, opacity:.9 }}>"</div>
               <p style={{ fontSize:13, color:"var(--tx2)", lineHeight:1.75, marginBottom:14 }}>{f.text||"Le témoignage apparaîtra ici..."}</p>
               <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-                <div style={{ width:34, height:34, borderRadius:"50%", background:"var(--accd)", border:"1px solid rgba(124,58,237,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--fd)", fontWeight:800, fontSize:12, color:"var(--acc)" }}>
+                <div style={{ width:34, height:34, borderRadius:"50%", background:"var(--accd)", border:"1px solid rgba(124,58,237,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--fd)", fontWeight:800, fontSize:12, color:"var(--brand-300)" }}>
                   {f.init||(f.name?f.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2):"?")}
                 </div>
                 <div>
                   <div style={{ fontFamily:"var(--fd)", fontSize:13, fontWeight:700 }}>{f.name}</div>
                   <div style={{ display:"flex", gap:6, marginTop:2 }}>
-                    {f.role&&<span style={{ fontSize:11, color:"var(--tx2)" }}>{f.role}</span>}
-                    {f.company&&<span style={{ background:"rgba(124,58,237,.08)", border:"1px solid rgba(124,58,237,.2)", borderRadius:4, padding:"1px 7px", fontSize:10.5, fontWeight:600, color:"var(--acc)" }}>{f.company}</span>}
+                    {f.role&&<span style={{ fontSize:12, color:"var(--tx2)" }}>{f.role}</span>}
+                    {f.company&&<span style={{ background:"rgba(124,58,237,.08)", border:"1px solid rgba(124,58,237,.2)", borderRadius:4, padding:"1px 7px", fontSize:12, fontWeight:600, color:"var(--brand-300)" }}>{f.company}</span>}
                   </div>
                 </div>
               </div>
@@ -477,7 +477,7 @@ export default function AdminPage({ onBack }) {
           <button className="ani" onClick={() => {
             try { sessionStorage.removeItem("tl_admin_session"); sessionStorage.removeItem("tl_admin_token"); } catch {}
             setToken(""); setAuthed(false);
-          }} style={{ color:"#f87171", marginBottom:4 }}>🔒 Déconnexion</button>
+          }} style={{ color:"var(--danger)", marginBottom:4 }}>🔒 Déconnexion</button>
           <button className="ani" onClick={onBack} style={{ color:"var(--tx3)" }}>← Retour au site</button>
         </div>
       </div>
@@ -490,9 +490,9 @@ export default function AdminPage({ onBack }) {
             <thead><tr><th>Projet</th><th>Catégorie</th><th>Tags</th><th>Options</th><th>Actions</th></tr></thead>
             <tbody>{sorted.map((p) => (
               <tr key={p.id}>
-                <td><div style={{ fontFamily:"var(--fd)", fontWeight:700, letterSpacing:"-.3px" }}>{p.title}</div><div style={{ fontSize:11.5, color:"var(--tx3)", marginTop:2 }}>{p.year} · {p.client||"—"}</div></td>
+                <td><div style={{ fontFamily:"var(--fd)", fontWeight:700, letterSpacing:"-.3px" }}>{p.title}</div><div style={{ fontSize:12, color:"var(--tx3)", marginTop:2 }}>{p.year} · {p.client||"—"}</div></td>
                 <td><span style={{ fontSize:12, color:"var(--tx2)" }}>{p.category}</span></td>
-                <td><div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>{p.tags?.slice(0,3).map((tid)=>{const t=tags.find((x)=>x.id===tid);return t?<span key={tid} style={{ padding:"2px 7px", borderRadius:4, fontSize:10.5, background:t.color+"1A", color:t.color, fontWeight:600 }}>{t.name}</span>:null;})} {p.tags?.length>3&&<span style={{ fontSize:10.5, color:"var(--tx3)" }}>+{p.tags.length-3}</span>}</div></td>
+                <td><div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>{p.tags?.slice(0,3).map((tid)=>{const t=tags.find((x)=>x.id===tid);return t?<span key={tid} style={{ padding:"2px 7px", borderRadius:4, fontSize:12, background:t.color+"1A", color:t.color, fontWeight:600 }}>{t.name}</span>:null;})} {p.tags?.length>3&&<span style={{ fontSize:12, color:"var(--tx3)" }}>+{p.tags.length-3}</span>}</div></td>
                 <td><div style={{ display:"flex", gap:4 }}>{p.featured&&<span className="abadge abfeat">Vedette</span>}{p.confidential&&<span className="abadge abconf">🔒</span>}</div></td>
                 <td><div className="aacts"><button className="absm abed" onClick={()=>setEditProject(p)}>Modifier</button><button className="absm abdl" onClick={()=>setConfirm(p.id)}>Supprimer</button></div></td>
               </tr>
@@ -507,11 +507,11 @@ export default function AdminPage({ onBack }) {
             <thead><tr><th>Auteur</th><th>Entreprise</th><th>Logo</th><th>Extrait</th><th>Ordre</th><th>Actions</th></tr></thead>
             <tbody>{[...testimonials].sort((a,b)=>(a.order||99)-(b.order||99)).map((t) => (
               <tr key={t.id}>
-                <td><div style={{ display:"flex", alignItems:"center", gap:9 }}><div style={{ width:32, height:32, borderRadius:"50%", background:"var(--accd)", border:"1px solid rgba(124,58,237,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--fd)", fontWeight:800, fontSize:12, color:"var(--acc)", flexShrink:0 }}>{t.init}</div><div><div style={{ fontWeight:700, fontFamily:"var(--fd)", letterSpacing:"-.2px" }}>{t.name}</div>{t.role&&<div style={{ fontSize:11, color:"var(--tx3)", marginTop:1 }}>{t.role}</div>}</div></div></td>
-                <td><span style={{ background:"rgba(124,58,237,.08)", border:"1px solid rgba(124,58,237,.15)", borderRadius:4, padding:"2px 8px", fontSize:10.5, fontWeight:600, color:"var(--acc)" }}>{t.company||"—"}</span></td>
-                <td>{t.companyLogo?<img src={t.companyLogo} style={{ height:18, opacity:.6, filter:"brightness(0) invert(.6)" }} alt=""/>:<span style={{ fontSize:11, color:"var(--tx3)" }}>—</span>}</td>
+                <td><div style={{ display:"flex", alignItems:"center", gap:9 }}><div style={{ width:32, height:32, borderRadius:"50%", background:"var(--accd)", border:"1px solid rgba(124,58,237,.2)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--fd)", fontWeight:800, fontSize:12, color:"var(--brand-300)", flexShrink:0 }}>{t.init}</div><div><div style={{ fontWeight:700, fontFamily:"var(--fd)", letterSpacing:"-.2px" }}>{t.name}</div>{t.role&&<div style={{ fontSize:12, color:"var(--tx3)", marginTop:1 }}>{t.role}</div>}</div></div></td>
+                <td><span style={{ background:"rgba(124,58,237,.08)", border:"1px solid rgba(124,58,237,.15)", borderRadius:4, padding:"2px 8px", fontSize:12, fontWeight:600, color:"var(--brand-300)" }}>{t.company||"—"}</span></td>
+                <td>{t.companyLogo?<img src={t.companyLogo} style={{ height:18, opacity:.6, filter:"brightness(0) invert(.6)" }} alt=""/>:<span style={{ fontSize:12, color:"var(--tx3)" }}>—</span>}</td>
                 <td><span style={{ fontSize:12, color:"var(--tx2)" }}>{t.text?.slice(0,55)}…</span></td>
-                <td><span style={{ fontFamily:"var(--fd)", fontSize:14, fontWeight:700, color:"var(--acc)" }}>{t.order}</span></td>
+                <td><span style={{ fontFamily:"var(--fd)", fontSize:14, fontWeight:700, color:"var(--brand-300)" }}>{t.order}</span></td>
                 <td><div className="aacts"><button className="absm abed" onClick={()=>setEditTesti(t)}>Modifier</button><button className="absm abdl" onClick={()=>setConfirmTesti(t.id)}>Supprimer</button></div></td>
               </tr>
             ))}</tbody>
@@ -525,7 +525,7 @@ export default function AdminPage({ onBack }) {
           {tags.length===0&&<div className="aempty">Aucun tag.</div>}
           <div className="tusage" style={{ marginTop:24 }}>
             <div style={{ fontSize:13, fontWeight:700, marginBottom:12, fontFamily:"var(--fd)" }}>Utilisation des tags</div>
-            {tags.map((t)=>{ const count=projects.filter((p)=>p.tags?.includes(t.id)).length; return <div key={t.id} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}><div style={{ width:7, height:7, borderRadius:"50%", background:t.color, flexShrink:0 }}/><span style={{ fontSize:12.5, color:"var(--tx2)", flex:1, fontWeight:500 }}>{t.name}</span><div style={{ height:4, borderRadius:2, background:t.color+"22", flex:2 }}><div style={{ height:"100%", borderRadius:2, background:t.color, width:`${Math.min(100,(count/Math.max(1,projects.length))*100)}%`, transition:"width .5s" }}/></div><span style={{ fontSize:11, color:"var(--tx3)", minWidth:52, textAlign:"right" }}>{count} projet{count>1?"s":""}</span></div>; })}
+            {tags.map((t)=>{ const count=projects.filter((p)=>p.tags?.includes(t.id)).length; return <div key={t.id} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}><div style={{ width:7, height:7, borderRadius:"50%", background:t.color, flexShrink:0 }}/><span style={{ fontSize:12.5, color:"var(--tx2)", flex:1, fontWeight:500 }}>{t.name}</span><div style={{ height:4, borderRadius:2, background:t.color+"22", flex:2 }}><div style={{ height:"100%", borderRadius:2, background:t.color, width:`${Math.min(100,(count/Math.max(1,projects.length))*100)}%`, transition:"width .5s" }}/></div><span style={{ fontSize:12, color:"var(--tx3)", minWidth:52, textAlign:"right" }}>{count} projet{count>1?"s":""}</span></div>; })}
           </div>
         </>)}
 
@@ -541,9 +541,9 @@ export default function AdminPage({ onBack }) {
                   <span style={{ fontSize:24 }}>📄</span>
                   <div style={{ flex:1 }}>
                     <div style={{ fontSize:13, fontWeight:600, color:"#06D6A0" }}>CV en ligne</div>
-                    <a href={cvUrl} target="_blank" rel="noopener" style={{ fontSize:11.5, color:"var(--tx3)", wordBreak:"break-all" }}>{cvUrl.slice(0,60)}…</a>
+                    <a href={cvUrl} target="_blank" rel="noopener" style={{ fontSize:12, color:"var(--tx3)", wordBreak:"break-all" }}>{cvUrl.slice(0,60)}…</a>
                   </div>
-                  <button onClick={()=>saveCv("")} style={{ padding:"6px 14px", borderRadius:7, background:"rgba(239,68,68,.1)", border:"1px solid rgba(239,68,68,.2)", color:"#f87171", fontSize:12, fontWeight:600, cursor:"pointer" }}>Retirer</button>
+                  <button onClick={()=>saveCv("")} style={{ padding:"6px 14px", borderRadius:7, background:"rgba(239,68,68,.1)", border:"1px solid rgba(239,68,68,.2)", color:"var(--danger)", fontSize:12, fontWeight:600, cursor:"pointer" }}>Retirer</button>
                 </div>
               ) : (
                 <div style={{ padding:"12px 16px", background:"rgba(255,255,255,.03)", border:"1px dashed var(--bdr)", borderRadius:9, marginBottom:16, fontSize:13, color:"var(--tx3)" }}>

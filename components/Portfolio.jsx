@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
 import PlanetGL from "./space/PlanetGL";
+import ParcoursArc from "./content/ParcoursArc";
 import SunActive from "./space/SunActive";
 import BlackHole from "./space/BlackHole";
 import AboutScene from "./space/AboutScene";
@@ -13,7 +14,7 @@ import * as tracker from "./analytics/tracker";
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
 import { applyContent, EDUCATION, PROOFS } from "./content/portfolioContent";
-import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences, yearsLabel } from "./content/experiences";
+import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences } from "./content/experiences";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
@@ -840,6 +841,11 @@ function MosaicPlanet() {
   return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.4} period={90} parallax={6} scrollParallax={0}/>;
 }
 
+// Planète sous l'arc du parcours (WebGL, en pause hors écran)
+function ParcoursPlanet() {
+  return <PlanetGL palette="dusk" tilt={-0.2} view={0.18} scale={0.82} period={140} parallax={6} scrollParallax={0} fallback="/3d/ring-planet/planet.webp"/>;
+}
+
 function ProjectCoverSVG({ type = "cabin", featured = false }) {
   const d = COVER_DEFS[type] || COVER_DEFS.cabin;
   const W = 800, H = featured ? 340 : 480;
@@ -891,7 +897,7 @@ function DoubleHatTree({ visible }) {
     { x1:570, y1:126, x2:570, y2:162, color:"var(--brand-300)", delay:0.1, len:36.0 },
     { x1:674, y1:126, x2:592, y2:162, color:"var(--brand-300)", delay:0.15, len:89.6 },
     { x1:244, y1:258, x2:294, y2:418, color:TOKENS.blue, delay:0.3, len:167.6 },
-    { x1:496, y1:258, x2:446, y2:418, color:"var(--brand-400)", delay:0.3, len:167.6 },
+    { x1:496, y1:258, x2:446, y2:418, color:"var(--brand-300)", delay:0.3, len:167.6 },
     { x1:370, y1:530, x2:370, y2:562, color:TOKENS.blue, delay:0.46, len:32.0 },
   ];
 
@@ -1190,7 +1196,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
                 <span className="hero-name-grad hero-line2" style={{ transform:`translate(${px.x*-10}px, ${px.y*-6}px)`, transition:"transform .18s ease-out" }}>Leloup</span>
               </h1>
             </div>
-            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design &amp; Engineering</span>
+            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>
 
             {/* Spécialisations */}
             <p className="hero-spec afu d2">
@@ -1326,22 +1332,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           <span>au plus récent</span>
           <svg className="traj-dir-arrow traj-dir-v" viewBox="0 0 12 16" width="12" height="16"><path d="M6 0v13M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </p>
-        <ol className="traj rv" aria-label="Parcours, du plus ancien au plus récent" style={{ "--traj-n": xpShown.length }}>
-          {xpShown.map((x) => (
-            <li className="traj-step" key={x.id}>
-              <span className="traj-years">{yearsLabel(x)}</span>
-              <span className="traj-dot" aria-hidden="true"/>
-              <h3 className="traj-org">{x.org}</h3>
-              <p className="traj-role">{x.role} {x.status && <span className="xp-status">{x.status}</span>}</p>
-              {x.takeaway && <p className="traj-take">{x.takeaway}</p>}
-              {x.project && projects.some((pp) => pp.id === x.project) && (
-                <button type="button" className="proof-link traj-link" onClick={() => onProject(x.project)}>
-                  Voir le projet<span className="sr-only"> {projects.find((pp) => pp.id === x.project)?.title}</span>
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
+        <ParcoursArc items={xpShown} projects={projects} onProject={onProject} Planet={ParcoursPlanet}/>
         <h3 className="edu-title rv">Formation</h3>
         <div className="tl-grid">
           {EDUCATION.map((item) => (
@@ -1701,12 +1692,12 @@ function ContactForm({ onTrack }) {
     return (
       <div className="cform-wrap">
         <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
-          <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-400)" }}/></div>
+          <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-300)" }}/></div>
           <div className="cform-success-title" style={{ color:"var(--danger)" }}>{limited ? "Plusieurs messages viennent d'être envoyés" : "Problème de transmission"}</div>
           <div className="cform-success-txt">
             {limited ? "Pour limiter le spam, le formulaire se met en pause quelques minutes. " : "Le message n'est pas parti. "}
             Vous pouvez m'écrire directement à{" "}
-            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
+            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--brand-300)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
           </div>
@@ -1723,7 +1714,7 @@ function ContactForm({ onTrack }) {
     return (
       <div className="cform-wrap">
         <div className="cform-success">
-          <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-400)" }}/></div>
+          <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-300)" }}/></div>
           <div className="cform-success-title">Message bien reçu.</div>
           <div className="cform-success-txt">
             Je vous réponds à l'adresse<br/>
@@ -1780,10 +1771,10 @@ function ContactForm({ onTrack }) {
             placeholder="Décrivez votre projet, poste ou opportunité..."/>
           {errors.message && <span className="cform-error">{errors.message}</span>}
           <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
-            <span style={{ fontSize:11, color: form.message.length < 20 ? "var(--acc)" : "var(--success)" }}>
+            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--brand-300)" : "var(--success)" }}>
               {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "✓ Longueur OK"}
             </span>
-            <span style={{ fontSize:11, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
+            <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
           </div>
         </div>
         <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
@@ -1906,7 +1897,7 @@ function ToolLogo({ name }) {
   const cfg = TOOL_ICONS[key];
   if (!cfg) {
     const initials = name.split(/[\s/]+/).map(w=>w[0]).join("").toUpperCase().slice(0,2);
-    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--acc)", fontSize:10 }}>{initials}</div>;
+    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--brand-300)", fontSize:12 }}>{initials}</div>;
   }
   if (cfg.bx) return <div className="pd-tool-logo" style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", display:"flex", alignItems:"center", justifyContent:"center" }}><i className={`bx ${cfg.bx}`} style={{ color:"#fff", fontSize:13 }}/></div>;
   return <img className="pd-tool-logo" src={`https://cdn.simpleicons.org/${cfg.slug}/ffffff`} alt={name} onError={e=>{ e.target.style.display="none"; }} style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", padding:3, borderRadius:"var(--radius-s)" }}/>;

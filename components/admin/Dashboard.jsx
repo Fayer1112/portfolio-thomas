@@ -22,7 +22,7 @@ const BENCH = {
 const LEVEL = {
   good: { label: "Bon",          color: "#06D6A0", bg: "rgba(6,214,160,.12)",  ico: "✓" },
   ok:   { label: "Correct",      color: "#FBBF24", bg: "rgba(251,191,36,.12)", ico: "≈" },
-  bad:  { label: "À travailler", color: "#f87171", bg: "rgba(248,113,113,.12)", ico: "!" },
+  bad:  { label: "À travailler", color:"var(--danger)", bg: "rgba(248,113,113,.12)", ico: "!" },
 };
 const levelOf = (key, v) => { const b = BENCH[key]; if (!b) return null; return v >= b.good ? "good" : v >= b.ok ? "ok" : "bad"; };
 
@@ -36,8 +36,8 @@ const MIN_SAMPLE = 30;
 
 const card = { background: "var(--bg3)", border: "1px solid var(--bdr)", borderRadius: 12, padding: "18px 20px" };
 const h3 = { fontSize: 13, fontWeight: 700, fontFamily: "var(--fd)", marginBottom: 4 };
-const help = { fontSize: 11, color: "var(--tx3)", lineHeight: 1.55, marginBottom: 12 };
-const th = { textAlign: "left", fontSize: 10.5, fontWeight: 600, color: "var(--tx3)", padding: "6px 8px", borderBottom: "1px solid var(--bdr)", whiteSpace: "nowrap" };
+const help = { fontSize:12, color: "var(--tx3)", lineHeight: 1.55, marginBottom: 12 };
+const th = { textAlign: "left", fontSize:12, fontWeight: 600, color: "var(--tx3)", padding: "6px 8px", borderBottom: "1px solid var(--bdr)", whiteSpace: "nowrap" };
 const td = { fontSize: 12.5, color: "var(--tx2)", padding: "7px 8px", borderBottom: "1px solid rgba(255,255,255,.04)", whiteSpace: "nowrap" };
 
 const fmtDur = (s) => {
@@ -59,10 +59,10 @@ function Delta({ cur, prev, isRate, invert }) {
   if (prev === null || prev === undefined) return null;
   if (!isRate && !prev) return null;
   const d = isRate ? Math.round((cur - prev) * 10) / 10 : Math.round(((cur - prev) / prev) * 100);
-  if (!d) return <span style={{ fontSize: 11, color: "var(--tx3)", marginLeft: 6 }}>= </span>;
+  if (!d) return <span style={{ fontSize:12, color: "var(--tx3)", marginLeft: 6 }}>= </span>;
   const good = invert ? d < 0 : d > 0;
   return (
-    <span title="vs période précédente" style={{ fontSize: 11, fontWeight: 700, color: good ? "#06D6A0" : "#f87171", marginLeft: 6 }}>
+    <span title="vs période précédente" style={{ fontSize:12, fontWeight: 700, color: good ? "#06D6A0" : "#f87171", marginLeft: 6 }}>
       {d > 0 ? "↑" : "↓"}{Math.abs(d)}{isRate ? " pt" : " %"}
     </span>
   );
@@ -71,7 +71,7 @@ function Delta({ cur, prev, isRate, invert }) {
 function Badge({ level }) {
   if (!level) return null;
   const L = LEVEL[level];
-  return <span style={{ fontSize: 10, fontWeight: 700, color: L.color, background: L.bg, borderRadius: 20, padding: "2px 8px", whiteSpace: "nowrap" }}>{L.ico} {L.label}</span>;
+  return <span style={{ fontSize:12, fontWeight: 700, color: L.color, background: L.bg, borderRadius: 20, padding: "2px 8px", whiteSpace: "nowrap" }}>{L.ico} {L.label}</span>;
 }
 
 function Kpi({ label, value, sub, delta, bench, info }) {
@@ -79,9 +79,9 @@ function Kpi({ label, value, sub, delta, bench, info }) {
   return (
     <div style={{ ...card, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-        <span style={{ fontSize: 10.5, fontWeight: 600, color: "var(--tx3)", letterSpacing: ".8px", textTransform: "uppercase" }}>{label}</span>
+        <span style={{ fontSize:12, fontWeight: 600, color: "var(--tx3)", letterSpacing: ".8px", textTransform: "uppercase" }}>{label}</span>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Comment lire : ${label}`}
-          style={{ background: "none", border: "1px solid var(--bdr)", borderRadius: "50%", width: 18, height: 18, fontSize: 10, color: "var(--tx3)", cursor: "pointer", lineHeight: 1, padding: 0, flexShrink: 0 }}>?</button>
+          style={{ background: "none", border: "1px solid var(--bdr)", borderRadius: "50%", width: 18, height: 18, fontSize:12, color: "var(--tx3)", cursor: "pointer", lineHeight: 1, padding: 0, flexShrink: 0 }}>?</button>
       </div>
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap" }}>
         <span style={{ fontFamily: "var(--fd)", fontSize: 28, fontWeight: 800, color: "var(--tx1, #F0EDFF)", letterSpacing: "-1px", lineHeight: 1 }}>{value}</span>
@@ -89,9 +89,9 @@ function Kpi({ label, value, sub, delta, bench, info }) {
       </div>
       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
         {bench}
-        {sub && <span style={{ fontSize: 11, color: "var(--tx3)" }}>{sub}</span>}
+        {sub && <span style={{ fontSize:12, color: "var(--tx3)" }}>{sub}</span>}
       </div>
-      {open && <div style={{ fontSize: 11.5, color: "var(--tx2)", lineHeight: 1.55, borderTop: "1px solid var(--bdr)", paddingTop: 8, marginTop: 2 }}>{info}</div>}
+      {open && <div style={{ fontSize:12, color: "var(--tx2)", lineHeight: 1.55, borderTop: "1px solid var(--bdr)", paddingTop: 8, marginTop: 2 }}>{info}</div>}
     </div>
   );
 }
@@ -138,13 +138,13 @@ function AreaChart({ data, h = 130 }) {
         ))}
       </svg>
       {hp && (
-        <div style={{ position: "absolute", top: 0, left: `${(hover / (data.length - 1)) * 100}%`, transform: `translateX(${hover > data.length / 2 ? "-105%" : "5%"})`, background: "var(--bg2)", border: "1px solid var(--bdr)", borderRadius: 8, padding: "6px 10px", fontSize: 11.5, color: "var(--tx2)", pointerEvents: "none", whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", top: 0, left: `${(hover / (data.length - 1)) * 100}%`, transform: `translateX(${hover > data.length / 2 ? "-105%" : "5%"})`, background: "var(--bg2)", border: "1px solid var(--bdr)", borderRadius: 8, padding: "6px 10px", fontSize:12, color: "var(--tx2)", pointerEvents: "none", whiteSpace: "nowrap" }}>
           <div style={{ fontWeight: 700, marginBottom: 2 }}>{hp.l}</div>
           <div>Visites : <b>{hp.v}</b></div>
           <div>Engagées : <b>{hp.e}</b></div>
         </div>
       )}
-      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "var(--tx3)", marginTop: 6 }}>
+      <div style={{ display: "flex", gap: 14, fontSize:12, color: "var(--tx3)", marginTop: 6 }}>
         <span><span style={{ display: "inline-block", width: 14, height: 2, background: "#8B5CF6", verticalAlign: "middle", marginRight: 5 }} />Visites</span>
         <span><span style={{ display: "inline-block", width: 14, height: 0, borderTop: "2px dashed #34D399", verticalAlign: "middle", marginRight: 5 }} />Visites engagées</span>
       </div>
@@ -158,9 +158,9 @@ function Heatmap({ heat }) {
     <div style={{ overflowX: "auto" }}>
       <div style={{ display: "grid", gridTemplateColumns: "32px repeat(24, minmax(14px, 1fr))", gap: 2, minWidth: 420 }}>
         <span />
-        {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontSize: 9, color: "var(--tx3)", textAlign: "center" }}>{h % 3 === 0 ? `${h}h` : ""}</span>)}
+        {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontSize:12, color: "var(--tx3)", textAlign: "center" }}>{h % 3 === 0 ? `${h}h` : ""}</span>)}
         {heat.map((row, d) => [
-          <span key={`d${d}`} style={{ fontSize: 10, color: "var(--tx3)", alignSelf: "center" }}>{DAYS[d]}</span>,
+          <span key={`d${d}`} style={{ fontSize:12, color: "var(--tx3)", alignSelf: "center" }}>{DAYS[d]}</span>,
           ...row.map((v, h) => (
             <span key={`${d}-${h}`} title={`${DAYS[d]} ${h}h–${h + 1}h : ${v} visite${v > 1 ? "s" : ""}`}
               style={{ height: 16, borderRadius: 3, background: v ? `rgba(139,92,246,${0.15 + 0.85 * (v / max)})` : "rgba(255,255,255,.035)" }} />
@@ -258,7 +258,7 @@ function LinkBuilder() {
         <input value={campaign} onChange={(e) => setCampaign(e.target.value)} placeholder="Campagne (ex. nom de l'entreprise)" style={{ ...input, flex: 1, minWidth: 160 }} aria-label="Campagne" />
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <code style={{ ...input, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontFamily: "monospace", fontSize: 11 }}>{url}</code>
+        <code style={{ ...input, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontFamily: "monospace", fontSize:12 }}>{url}</code>
         <button type="button" className="btn-sec" style={{ padding: "6px 12px", fontSize: 12 }}
           onClick={() => { navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }); }}>
           {copied ? "Copié ✓" : "Copier"}
@@ -318,7 +318,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
   };
   const btn = (on) => ({
     padding: "5px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid",
-    borderColor: on ? "var(--acc)" : "var(--bdr)", background: on ? "var(--accd)" : "transparent", color: on ? "var(--acc)" : "var(--tx2)", fontFamily: "var(--fb)",
+    borderColor: on ? "var(--acc)" : "var(--bdr)", background: on ? "var(--accd)" : "transparent", color: on ? "var(--brand-300)" : "var(--tx2)", fontFamily: "var(--fb)",
   });
 
   const k = data?.kpis || {};
@@ -361,10 +361,10 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
       )}
 
       {/* Fiabilité de la donnée */}
-      <div style={{ ...card, padding: "12px 16px", marginBottom: 16, display: "flex", gap: 18, flexWrap: "wrap", fontSize: 11.5, color: "var(--tx3)", lineHeight: 1.5 }}>
+      <div style={{ ...card, padding: "12px 16px", marginBottom: 16, display: "flex", gap: 18, flexWrap: "wrap", fontSize:12, color: "var(--tx3)", lineHeight: 1.5 }}>
         <span>🛡️ <b style={{ color: "var(--tx2)" }}>Données filtrées</b> : {q.bots ?? 0} robot{q.bots > 1 ? "s" : ""} écarté{q.bots > 1 ? "s" : ""}{env === "production" ? `, ${q.non_prod ?? 0} visite${q.non_prod > 1 ? "s" : ""} de test (preview/local) exclue${q.non_prod > 1 ? "s" : ""}` : ""}.</span>
         {!demo && <span>{ignored ? "🙈 Tes visites depuis ce navigateur ne sont pas comptées." : "⚠️ Ce navigateur est compté."}{" "}
-          <button type="button" onClick={() => { setIgnored(!ignored); setIgn(!ignored); }} style={{ background: "none", border: "none", color: "var(--acc)", cursor: "pointer", padding: 0, fontSize: 11.5, textDecoration: "underline" }}>
+          <button type="button" onClick={() => { setIgnored(!ignored); setIgn(!ignored); }} style={{ background: "none", border: "none", color:"var(--brand-300)", cursor: "pointer", padding: 0, fontSize:12, textDecoration: "underline" }}>
             {ignored ? "Le compter à nouveau" : "Ne plus le compter"}
           </button>
           {" "}Connecte-toi une fois au back-office sur ton téléphone pour l'exclure aussi.
@@ -427,7 +427,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
 
         {/* Évolution */}
         <div style={{ ...card, marginBottom: 16 }}>
-          <div style={h3}>Évolution <span style={{ fontSize: 11, color: "var(--tx3)", fontWeight: 400, marginLeft: 6 }}>par {PERIOD_CFG[period].unit}</span></div>
+          <div style={h3}>Évolution <span style={{ fontSize:12, color: "var(--tx3)", fontWeight: 400, marginLeft: 6 }}>par {PERIOD_CFG[period].unit}</span></div>
           <div style={help}>Un pic correspond souvent à une action de ta part (candidature, post, relance) : note-les pour relier cause et effet.</div>
           <AreaChart data={chart} />
         </div>
@@ -443,7 +443,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               const pass = prevN ? Math.round((f.n / prevN) * 100) : null;
               return (
                 <div key={f.key} style={{ marginBottom: 8 }}>
-                  {i > 0 && <div style={{ fontSize: 10, color: pass !== null && pass < 50 ? "#f87171" : "var(--tx3)", margin: "0 0 3px 2px" }}>↓ {pass ?? 0} % passent</div>}
+                  {i > 0 && <div style={{ fontSize:12, color: pass !== null && pass < 50 ? "#f87171" : "var(--tx3)", margin: "0 0 3px 2px" }}>↓ {pass ?? 0} % passent</div>}
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
                     <span style={{ fontSize: 12, color: "var(--tx2)" }}>{f.label}</span>
                     <span style={{ fontSize: 12, fontWeight: 700, color: "var(--tx2)" }}>{f.n} <span style={{ color: "var(--tx3)", fontWeight: 400 }}>· {fmtPct(Math.round((f.n / base) * 1000) / 10)}</span></span>
@@ -476,7 +476,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
             </div>
             {data.campaigns.length > 0 && (
               <div style={{ marginTop: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--tx3)", marginBottom: 6 }}>Campagnes (liens tracés)</div>
+                <div style={{ fontSize:12, fontWeight: 600, color: "var(--tx3)", marginBottom: 6 }}>Campagnes (liens tracés)</div>
                 <BarList rows={data.campaigns.slice(0, 6)} valueKey="visitors" extra={(r) => <span style={{ color: "var(--tx3)", fontWeight: 400 }}> · CV {fmtPct(r.cvRate)}</span>} />
               </div>
             )}
@@ -594,13 +594,13 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
                   <b>{j.source || "Direct / inconnu"}</b>{j.campaign ? ` · ${j.campaign}` : ""} · {{ mobile: "mobile", desktop: "ordinateur", tablet: "tablette" }[j.device] || "?"}{j.country ? ` · ${j.country}` : ""}
                   {j.returning ? <span style={{ color: "#06D6A0" }}> · revenu{j.days !== null && j.days !== undefined ? ` (${j.days ? `${j.days} j après` : "le même jour"})` : ""}</span> : ""}
                 </div>
-                <div style={{ fontSize: 11.5, color: "var(--tx3)", lineHeight: 1.5 }}>
+                <div style={{ fontSize:12, color: "var(--tx3)", lineHeight: 1.5 }}>
                   {fmtDur(j.active)} actif · {j.pages} page{j.pages > 1 ? "s" : ""}
                   {j.projects.length ? ` · ${j.projects.map(projName).join(", ")}` : ""}{j.read ? " · lu en entier" : ""}
                   {j.cv ? " · 📄 CV" : ""}{j.form ? " · ✉️ formulaire" : ""}{j.linkedin ? " · LinkedIn" : ""}{j.email ? " · e-mail" : ""}
                 </div>
               </div>
-              <span style={{ fontSize: 11, color: "var(--tx3)", flexShrink: 0 }}>{timeAgo(j.at)}</span>
+              <span style={{ fontSize:12, color: "var(--tx3)", flexShrink: 0 }}>{timeAgo(j.at)}</span>
             </div>
           ))}
         </div>
@@ -611,11 +611,11 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, flexWrap: "wrap", gap: 8 }}>
           <div style={h3}>
             <i className="bx bxs-star" style={{ color: "#F5B301", marginRight: 6 }} />Avis visiteurs du portfolio
-            {fb && fb.total > 0 && <span style={{ fontSize: 11, color: "var(--tx3)", fontWeight: 400, marginLeft: 8 }}>{fb.total} avis anonyme{fb.total > 1 ? "s" : ""}</span>}
+            {fb && fb.total > 0 && <span style={{ fontSize:12, color: "var(--tx3)", fontWeight: 400, marginLeft: 8 }}>{fb.total} avis anonyme{fb.total > 1 ? "s" : ""}</span>}
           </div>
           {fb && fb.total > 0 && (
             <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 14, fontWeight: 800, color: "#F5B301" }}>
-              <i className="bx bxs-star" />{fb.average}<span style={{ color: "var(--tx3)", fontWeight: 400, fontSize: 11 }}>/ 5</span>
+              <i className="bx bxs-star" />{fb.average}<span style={{ color: "var(--tx3)", fontWeight: 400, fontSize:12 }}>/ 5</span>
             </div>
           )}
         </div>
@@ -627,7 +627,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               {[1, 2, 3, 4, 5].map((n) => <i key={n} className={`bx ${it.rating >= n ? "bxs-star" : "bx-star"}`} style={it.rating >= n ? undefined : { color: "var(--tx3)" }} />)}
             </div>
             <div style={{ flex: 1, fontSize: 12.5, color: it.message ? "var(--tx2)" : "var(--tx3)", lineHeight: 1.55, fontStyle: it.message ? "normal" : "italic" }}>{it.message || "Note sans commentaire"}</div>
-            <span style={{ fontSize: 11, color: "var(--tx3)", flexShrink: 0 }}>{timeAgo(it.created_at)}</span>
+            <span style={{ fontSize:12, color: "var(--tx3)", flexShrink: 0 }}>{timeAgo(it.created_at)}</span>
             <button onClick={() => delFb(it.id)} title="Supprimer cet avis" style={{ background: "none", border: "none", color: "var(--tx3)", cursor: "pointer", fontSize: 15, padding: 2 }}><i className="bx bx-trash" /></button>
           </div>
         ))}

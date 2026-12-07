@@ -1,18 +1,27 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FEATURED_IDS, OTHER_IDS } from "./portfolioContent";
 
 /*
-  Section Projets.
-  - Sans filtre : les études de cas mises en avant gravitent autour de la planète
-    (mosaïque sur la grille 12 colonnes), puis « Autres projets » sur la même grille.
-  - Avec une recherche ou un tag : tous les projets correspondants passent dans la
-    mosaïque, la planète reste au centre tant qu'il y a au moins 3 résultats.
+  Section Projets, selon le schéma de Thomas.
+  - Recherche pleine largeur, puis une ligne de filtres en pastilles.
+  - 6 cartes autour d'une petite planète : 2 au-dessus, 1 à gauche, 1 à droite, 2 en dessous.
+  - Avec une recherche ou un tag : les résultats prennent ces places (planète dès 4 résultats),
+    au-delà de 6 ils passent dans une grille simple dessous.
+  - Tablette : 2 colonnes, mobile : 1 colonne, sans planète.
 */
 
 // Recherche insensible à la casse et aux accents
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MAX_TAG_FILTERS = 6;
+const ORBIT_MAX = 6;
+// Places autour de la planète (schéma de Thomas) : 2 au-dessus, 1 à gauche, 1 à droite, 2 en dessous.
+// Avec moins de résultats, les places se répartissent sans trou ; sous 4, pas de planète.
+const SLOTS = {
+  4: ["tl", "tr", "bl", "br"],
+  5: ["tl", "tr", "l", "r", "bc"],
+  6: ["tl", "tr", "l", "r", "bl", "br"],
+};
 
 const kpiOf = (p) => {
   const m = p.metrics?.[0];
@@ -30,10 +39,10 @@ function Tags({ ids, getTag, max = 4 }) {
   );
 }
 
-function ProjectCard({ p, getTag, open, Cover }) {
+function ProjectCard({ p, getTag, open, Cover, slot, i = 0 }) {
   const kpi = kpiOf(p);
   return (
-    <li className="pm-item">
+    <li className={`pm-item${slot ? ` po-${slot}` : ""}`} style={{ "--i": i }}>
       <a href={`/projets/${p.id}`} className="pcard pm-card" onClick={(e) => { e.preventDefault(); open(p.id); }}>
         <div className="pcard-img pm-img" aria-hidden="true">
           {p.coverImage
@@ -57,9 +66,9 @@ function ProjectCard({ p, getTag, open, Cover }) {
   );
 }
 
-function AICard({ onTrack }) {
+function AICard({ onTrack, slot, i = 0 }) {
   return (
-    <li className="pm-item">
+    <li className={`pm-item${slot ? ` po-${slot}` : ""}`} style={{ "--i": i }}>
       <a href="#ia" className="pcard pm-card pm-card-ai"
         onClick={(e) => { e.preventDefault(); document.getElementById("ia")?.scrollIntoView({ behavior: "smooth" }); if (onTrack) onTrack("project_click", { project: "ia" }); }}>
         <svg className="pm-ai-art" viewBox="0 0 320 90" aria-hidden="true">
@@ -98,6 +107,20 @@ function otherSpan(i, n) {
 export default function ProjectsSection({ projects, tags, onProject, onTrack, Cover, Planet }) {
   const [query, setQuery] = useState("");
   const [tagFilter, setTagFilter] = useState(null);
+  const orbitRef = useRef(null);
+  const [anim, setAnim] = useState("");   // "" (sans JS) → "js-anim" → "js-anim is-in"
+
+  // Les cartes sortent de la planète vers leur place quand la mosaïque entre à l'écran
+  useEffect(() => {
+    const ul = orbitRef.current;
+    if (!ul || !("IntersectionObserver" in window)) return;
+    setAnim("js-anim");
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { setAnim("js-anim is-in"); io.disconnect(); }
+    }, { threshold: 0.2 });
+    io.observe(ul);
+    return () => io.disconnect();
+  }, []);
 
   const getTag = (id) => tags.find((t) => t.id === id);
   const open = (id) => { onProject(id); if (onTrack) onTrack("project_click", { project: id }); };
@@ -132,15 +155,21 @@ export default function ProjectsSection({ projects, tags, onProject, onTrack, Co
 
   const byId = (id) => projects.find((p) => p.id === id);
   const featured = FEATURED_IDS.map(byId).filter(Boolean);
-  const others = [
+  const pool = [
     ...OTHER_IDS.map(byId).filter(Boolean),
     ...projects.filter((p) => !FEATURED_IDS.includes(p.id) && !OTHER_IDS.includes(p.id)),
   ];
 
-  // La carte IA prend la 3e place, sous Cabin, pour que les deux études phares ouvrent la lecture
-  const items = active ? results : [...featured.slice(0, 2), { id: "__ia__", isAI: true }, ...featured.slice(2)];
-  // planète au centre : 2 résultats (une rangée) ou 4 et plus (deux rangées) ; à 3, une rangée pleine sans planète
-  const withPlanet = items.length === 2 || items.length >= 4;
+  // Sans filtre : 6 cartes autour de la planète. Les deux études phares en haut,
+  // Blue Bird et l'IA de part et d'autre de la planète, puis deux autres projets en bas.
+  const orbitDefault = [
+    featured[0], featured[2], featured[1], { id: "__ia__", isAI: true }, ...pool.slice(0, 2),
+  ].filter(Boolean);
+  const items = active ? results : orbitDefault;
+  const orbit = items.slice(0, ORBIT_MAX);
+  const overflow = items.slice(ORBIT_MAX);
+  const others = active ? [] : pool.filter((p) => !orbit.includes(p));
+  const slots = SLOTS[orbit.length] || null;
   const reset = () => { setQuery(""); setTagFilter(null); };
 
   return (
@@ -170,20 +199,24 @@ export default function ProjectsSection({ projects, tags, onProject, onTrack, Co
         </>)}
       </p>
 
-      {items.length > 0 && (
-        <ul className={`pm${withPlanet ? " pm-has-planet" : ""}${items.length === 2 ? " pm-short" : ""}`} aria-label={active ? "Résultats" : "Études de cas mises en avant"}>
-          {withPlanet && (
-            <li className="pm-planet" aria-hidden="true">
-              <svg className="pm-orbit" viewBox="0 0 100 60" preserveAspectRatio="none">
-                <ellipse cx="50" cy="30" rx="48" ry="27"/>
-                <ellipse cx="50" cy="30" rx="34" ry="19"/>
+      {orbit.length > 0 && (
+        <ul ref={orbitRef} className={`po${slots ? " po-orbit" : " po-plain"} po-n${orbit.length} ${anim}`} aria-label={active ? "Résultats" : "Études de cas mises en avant"}>
+          {slots && (
+            <li className="po-planet" aria-hidden="true">
+              <svg className="po-ring" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <ellipse cx="50" cy="50" rx="49" ry="49"/>
               </svg>
               <Planet/>
             </li>
           )}
-          {items.map((p) => p.isAI
-            ? <AICard key={p.id} onTrack={onTrack}/>
-            : <ProjectCard key={p.id} p={p} getTag={getTag} open={open} Cover={Cover}/>)}
+          {orbit.map((p, i) => p.isAI
+            ? <AICard key={p.id} i={i} slot={slots?.[i]} onTrack={onTrack}/>
+            : <ProjectCard key={p.id} i={i} slot={slots?.[i]} p={p} getTag={getTag} open={open} Cover={Cover}/>)}
+        </ul>
+      )}
+      {overflow.length > 0 && (
+        <ul className="po po-plain po-more" aria-label="Autres résultats">
+          {overflow.map((p) => <ProjectCard key={p.id} p={p} getTag={getTag} open={open} Cover={Cover}/>)}
         </ul>
       )}
 

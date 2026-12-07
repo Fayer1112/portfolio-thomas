@@ -140,7 +140,7 @@ body.tl-boost.tl-liftoff .lp-sweep{background:linear-gradient(0deg,rgba(245,158,
 .ms-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ms-label{color:var(--ink-1);font-weight:600;font-size:var(--fs-3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
 .ms-step.is-done .ms-label{color:var(--ink-2)}
-.ms-tag{font:500 10px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand-300);border:1px solid var(--line-2);border-radius:var(--radius-s);padding:3px 6px}
+.ms-tag{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand-300);border:1px solid var(--line-2);border-radius:var(--radius-s);padding:3px 6px}
 .ms-hint{color:var(--ink-3);font-size:var(--fs-2)}
 .ms-bar{display:block;height:2px;margin-top:var(--sp-2);background:var(--line-1);border-radius:2px;overflow:hidden;max-width:220px}
 .ms-bar span{display:block;height:100%;background:var(--energy-500);transform-origin:left;transition:transform var(--dur-4) var(--ease-out)}

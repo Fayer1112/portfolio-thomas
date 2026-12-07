@@ -16,17 +16,18 @@
   --line-2: #282940;           /* bordures de surface */
   --color-border-control: #63628F; /* bordure des champs, 3:1 sur space-1 */
 
-  /* ── Encre (texte) — contrastes mesurés sur --space-3 ── */
-  --ink-1: #F0EDFF;            /* titres, texte fort      ~15:1 */
-  --ink-2: #B9B3D9;            /* texte courant           ~8.8:1 */
-  --ink-3: #8F8DB8;            /* texte secondaire, méta  ~5.6:1 */
+  /* ── Encre (texte) — AAA : 7:1 minimum sur space-0 à line-1 (mesuré) ── */
+  --ink-1: #F0EDFF;            /* titres, texte fort      15,3:1 sur space-3 */
+  --ink-2: #B9B3D9;            /* texte courant           8,8:1 sur space-3 */
+  --ink-3: #A9A6CF;            /* texte secondaire, méta  7,6:1 sur space-3 (était #8F8DB8, 5,6:1) */
 
   /* ── Marque ── */
   --brand-200: #DDD6FE;
-  --brand-300: #C4B5FD;        /* texte accent sur fond sombre (AA) */
-  --brand-400: #A78BFA;
-  --brand-500: #7C3AED;        /* couleur de marque */
-  --brand-600: #6025C0;
+  --brand-300: #C4B5FD;        /* texte accent sur fond sombre : 9,5:1 sur space-3 (AAA) */
+  --brand-400: #A78BFA;        /* décor, traits, bordures : pas de texte (6,5:1 sur space-3) */
+  --brand-500: #7C3AED;        /* couleur de marque : aplats décoratifs, bordures (texte blanc 5,7:1 = AA seulement) */
+  --brand-600: #6025C0;        /* fond des boutons : texte blanc 8,3:1 (AAA) */
+  --brand-700: #5320A8;        /* survol des boutons : texte blanc 9,8:1 */
   --brand-900: #26135A;
   --brand-a12: rgba(124,58,237,.12);
   --brand-a05: rgba(124,58,237,.05);
@@ -40,7 +41,7 @@
 
   /* ── États (formulaires uniquement) ── */
   --success: #34D399;
-  --danger: #F87171;
+  --danger: #FCA5A5;           /* 9,3:1 sur space-3 (était #F87171, 6,4:1) */
 
   /* ── Typographie ── */
   --font-display: 'Syne', sans-serif;

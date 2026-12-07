@@ -26,7 +26,7 @@ const S = {
     letterSpacing: '-0.5px',
     marginBottom: 8,
   } as React.CSSProperties,
-  updated: { fontSize: 12.5, color: '#7E7EA8', marginBottom: 40 } as React.CSSProperties,
+  updated: { fontSize: 12.5, color: '#A9A6CF', marginBottom: 40 } as React.CSSProperties,
   h2: {
     fontSize: 18,
     fontWeight: 700,
@@ -34,7 +34,7 @@ const S = {
     marginTop: 40,
     marginBottom: 12,
   } as React.CSSProperties,
-  a: { color: '#A78BFA', textDecoration: 'none' } as React.CSSProperties,
+  a: { color: '#C4B5FD', textDecoration: 'underline' } as React.CSSProperties,
   back: {
     display: 'inline-block',
     marginBottom: 40,
