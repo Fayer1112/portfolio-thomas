@@ -1689,7 +1689,10 @@ function ContactForm({ onTrack }) {
   const MAX_MESSAGE = 1500; // limite alignée sur le schéma Zod côté API
   const [form, setForm] = useState({ name:"", email:"", subject:"CDI", message:"" });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error | limited
+  // Anti-bots : un champ piège invisible et le temps passé sur le formulaire (vérifiés côté serveur)
+  const [hp, setHp] = useState("");
+  const startedAt = useRef(Date.now());
 
   const set = (k, v) => { setForm((f) => ({ ...f, [k]:v })); setErrors((e) => ({ ...e, [k]:"" })); };
 
@@ -1712,8 +1715,9 @@ function ContactForm({ onTrack }) {
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name:form.name, email:form.email, subject:form.subject, message:form.message }),
+        body: JSON.stringify({ name:form.name, email:form.email, subject:form.subject, message:form.message, website:hp, elapsed:Date.now() - startedAt.current }),
       });
+      if (r.status === 429) { setStatus("limited"); return; }
       if (!r.ok) { setStatus("error"); return; }
       if (onTrack) onTrack("contact_form_send", { subject:form.subject });
       setStatus("success");
@@ -1721,15 +1725,16 @@ function ContactForm({ onTrack }) {
     } catch { setStatus("error"); }
   };
 
-  if (status === "error") {
+  if (status === "error" || status === "limited") {
+    const limited = status === "limited";
     return (
       <div className="cform-wrap">
         <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
           <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-400)" }}/></div>
-          <div className="cform-success-title" style={{ color:"var(--danger)" }}>Problème de transmission !</div>
+          <div className="cform-success-title" style={{ color:"var(--danger)" }}>{limited ? "Plusieurs messages viennent d'être envoyés" : "Problème de transmission"}</div>
           <div className="cform-success-txt">
-            Une anomalie a perturbé le signal. Pas de panique —<br/>
-            écrivez-moi directement à{" "}
+            {limited ? "Pour limiter le spam, le formulaire se met en pause quelques minutes. " : "Le message n'est pas parti. "}
+            Vous pouvez m'écrire directement à{" "}
             <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
@@ -1765,8 +1770,12 @@ function ContactForm({ onTrack }) {
   return (
     <div className="cform-wrap">
       <div className="cform-title">Envoyez-moi un message</div>
-      <div className="cform-sub">Il m'arrive directement par e-mail. Rien n'est conservé en base.</div>
+      <div className="cform-sub">Il m'arrive directement par e-mail et n'est pas conservé sur le site.</div>
       <div className="cform">
+        <div className="cform-hp" aria-hidden="true">
+          <label htmlFor="cf-website">Laissez ce champ vide</label>
+          <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)}/>
+        </div>
         <div className="cform-row">
           <div className="cform-group">
             <label className="cform-label" htmlFor="cf-name">Nom *</label>
