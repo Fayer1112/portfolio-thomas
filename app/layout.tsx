@@ -6,6 +6,7 @@ import "../styles/refonte.css";
 import "../styles/grid.css";
 
 const BASE = "https://www.thomas-leloup.fr";
+const IS_PROD = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 const DESCRIPTION =
   "Thomas Leloup, Product Designer B2B : design systems, accessibilité et code. Applications métier pour Air France et la MAIF, ancien développeur full stack. Basé à Niort, installation à Québec prévue (PVT).";
 
@@ -51,11 +52,10 @@ export const metadata: Metadata = {
     title: "Thomas Leloup · Product Designer B2B, design systems et accessibilité",
     description: DESCRIPTION,
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  // Les previews Vercel ne doivent jamais apparaître dans Google
+  robots: IS_PROD
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } }
+    : { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 const personJsonLd = {
@@ -68,6 +68,7 @@ const personJsonLd = {
   email: "leloupthomas.pro@gmail.com",
   image: `${BASE}/opengraph-image`,
   address: { "@type": "PostalAddress", addressLocality: "Niort", addressCountry: "FR" },
+  knowsLanguage: ["fr", "en"],
   sameAs: ["https://www.linkedin.com/in/thomas--leloup/"],
   knowsAbout: [
     "UX Design",
@@ -81,6 +82,15 @@ const personJsonLd = {
     "Figma",
   ],
   alumniOf: { "@type": "CollegeOrUniversity", name: "Digital Campus Paris" },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Thomas Leloup · Portfolio",
+  url: BASE,
+  inLanguage: "fr-FR",
+  author: { "@type": "Person", name: "Thomas Leloup", url: BASE },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -101,8 +111,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="/boxicons/css/boxicons.min.css" precedence="default" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([personJsonLd, websiteJsonLd]) }}
         />
+        {/* Sans JavaScript, les blocs animés restent visibles */}
+        <noscript>
+          <style>{`.rv{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {children}
       </body>
     </html>

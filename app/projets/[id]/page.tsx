@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import ClientPage from '../../client-page';
 import sql from '@/lib/db';
 // @ts-ignore module JS sans types
@@ -20,17 +21,21 @@ type ProjectRow = {
   confidential?: boolean;
 };
 
-async function getProject(id: string): Promise<ProjectRow | null> {
+// pages définies dans le code (Crewline, Recours), absentes de la base
+const codeProject = (id: string) => (CODE_PROJECTS as ProjectRow[]).find((p) => p.id === id) || null;
+
+/** project : le projet trouvé ; dbOk : la base a répondu (sinon on ne conclut pas à un 404). */
+async function getProject(id: string): Promise<{ project: ProjectRow | null; dbOk: boolean }> {
   try {
     const rows = (await sql`SELECT * FROM projects WHERE id = ${id} LIMIT 1`) as ProjectRow[];
-    if (rows[0]) return rows[0];
-    // pages définies dans le code (Crewline, Recours), absentes de la base
-    return ((CODE_PROJECTS as ProjectRow[]).find((p) => p.id === id)) || null;
+    return { project: rows[0] || codeProject(id), dbOk: true };
   } catch (err) {
     console.error('getProject error:', err);
-    return null;
+    return { project: codeProject(id), dbOk: false };
   }
 }
+
+const clean = (t: string) => t.replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
 
 async function getData() {
   try {
@@ -61,14 +66,20 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const p = await getProject(id);
+  const { project: p } = await getProject(id);
   if (!p) {
-    return { title: 'Projet', description: 'Projet du portfolio de Thomas Leloup.' };
+    return { title: 'Projet introuvable', robots: { index: false, follow: true } };
   }
-  const title = `${p.title} — ${p.subtitle || p.category || 'Étude de cas'}`;
-  const description =
-    (p.context ? p.context.slice(0, 155).trim() : `${p.role || 'Product Designer'} · ${p.client || ''} — étude de cas UX/UI par Thomas Leloup.`).replace(/\s+\S*$/, '') + '…';
+  // Titre court (Google coupe vers 60 caractères, suffixe « · Thomas Leloup » compris)
+  const long = clean(`${p.title} : ${(p.subtitle || '').replace(/\.$/, '')}`);
+  const title = p.subtitle && long.length <= 44 ? long : clean(`${p.title} : étude de cas`);
+  const base = p.context
+    ? clean(p.context)
+    : `${p.role || 'Product Designer'}${p.client ? ` pour ${p.client}` : ''}. Étude de cas UX/UI de Thomas Leloup.`;
+  const description = base.length > 158 ? base.slice(0, 155).replace(/\s+\S*$/, '') + '…' : base;
   const url = `${BASE}/projets/${p.id}`;
+  // Image de partage : la couverture du projet, sauf s'il est confidentiel
+  const image = p.cover_image && !p.confidential && /^https?:\/\//.test(p.cover_image) ? p.cover_image : `${BASE}/opengraph-image`;
 
   return {
     title,
@@ -79,9 +90,11 @@ export async function generateMetadata({
       url,
       title,
       description,
-      siteName: 'Thomas Leloup — Portfolio',
+      siteName: 'Thomas Leloup · Portfolio',
+      locale: 'fr_FR',
+      images: [{ url: image, alt: `${p.title}, étude de cas de Thomas Leloup` }],
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 
@@ -91,7 +104,9 @@ export default async function ProjectRoute({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [initialData, project] = await Promise.all([getData(), getProject(id)]);
+  const [initialData, { project, dbOk }] = await Promise.all([getData(), getProject(id)]);
+  // Vrai 404 pour un projet inexistant (sauf si la base est injoignable)
+  if (!project && dbOk) notFound();
 
   const creativeWorkJsonLd = project
     ? {
