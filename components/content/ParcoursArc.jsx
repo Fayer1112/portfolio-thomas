@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { yearsLabel } from "./experiences";
 
 /*
@@ -29,7 +29,10 @@ function curve(pts) {
 export default function ParcoursArc({ items, projects, onProject, Planet }) {
   const listRef = useRef(null);
   const pathRef = useRef(null);
-  const trailRef = useRef(null);    // traînée : tirets qui s'élargissent vers la fusée
+  const trailRef = useRef(null);    // traînée pleine qui s'élargit et s'éclaire vers la fusée
+  const clipRef = useRef(null);     // révèle la traînée au passage de la fusée
+  const gradRef = useRef(null);
+  const uid = useId().replace(/:/g, "");
   const rocketRef = useRef(null);
   const geo = useRef(null);          // longueur de la courbe et place finale de la fusée
   const anim = useRef("idle");       // idle → run → done
@@ -46,7 +49,7 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       cards.forEach((c) => { c.style.minHeight = ""; });
       if (!mq.matches || cards.length < 2) {
         pathRef.current?.setAttribute("d", "");
-        if (trailRef.current) trailRef.current.innerHTML = "";
+        trailRef.current?.querySelectorAll("path").forEach((el) => el.setAttribute("d", ""));
         return;
       }
       // cartes de même hauteur pour un arc régulier
@@ -65,15 +68,19 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       const path = pathRef.current;
       const len = path.getTotalLength();
       // tirets de plus en plus larges et longs : 1,5 px sur l'expérience la plus ancienne, 9 px à la fusée
+      // ruban à largeur variable : 1,5 px sur l'expérience la plus ancienne, 9 px à la fusée
       if (trailRef.current) {
-        const out = [];
-        for (let at = 0; at < len; ) {
-          const k = at / len, w = 1.5 + 7.5 * k * k, dash = 5 + 9 * k, gap = 7 + 5 * k;
-          const a = path.getPointAtLength(at), b = path.getPointAtLength(Math.min(len, at + dash));
-          out.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke-width="${w.toFixed(2)}" stroke-opacity="${(0.55 + 0.45 * k).toFixed(2)}" data-s="${(at / len).toFixed(4)}"/>`);
-          at += dash + gap;
+        const L = [], R = [], N = Math.max(24, Math.round(len / 4));
+        for (let i = 0; i <= N; i++) {
+          const k = i / N, w = (1.5 + 7.5 * k * k) / 2;
+          const p = path.getPointAtLength(len * k);
+          const q = path.getPointAtLength(Math.min(len, len * k + 0.5)), o = path.getPointAtLength(Math.max(0, len * k - 0.5));
+          let nx = -(q.y - o.y), ny = q.x - o.x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+          L.push(`${f(p.x + nx * w)} ${f(p.y + ny * w)}`); R.push(`${f(p.x - nx * w)} ${f(p.y - ny * w)}`);
         }
-        trailRef.current.innerHTML = out.join("");
+        const d = `M${L.join("L")}L${R.reverse().join("L")}Z`;
+        trailRef.current.querySelectorAll("path").forEach((el) => el.setAttribute("d", d));
+        gradRef.current?.setAttribute("x1", f(pts[0][0])); gradRef.current?.setAttribute("x2", f(pts[pts.length - 1][0]));
       }
       const lr = rect(cards[cards.length - 1]);
       const rh = rocketRef.current?.offsetHeight || 100, rw = rocketRef.current?.offsetWidth || 44;
@@ -86,7 +93,7 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
     const paint = (t, k) => {
       const g = geo.current, rk = rocketRef.current, path = pathRef.current;
       if (!g || !rk || !path) return;
-      if (trailRef.current) for (const l of trailRef.current.children) l.style.visibility = +l.dataset.s <= t ? "visible" : "hidden";
+      if (clipRef.current) clipRef.current.setAttribute("width", t >= 1 ? "100000" : String(Math.max(0, path.getPointAtLength(g.len * t).x + 60)));
       if (t <= 0) { rk.style.opacity = "0"; return; }
       const at = (l) => path.getPointAtLength(Math.max(0, Math.min(g.len, l)));
       const a = at(g.len * t), b = at(g.len * t + 1), c = at(g.len * t - 1);
@@ -133,7 +140,19 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
     <div ref={listRef} className="arc-wrap rv" style={{ "--arc-n": n }}>
       <svg className="arc-line" aria-hidden="true" focusable="false">
         <path ref={pathRef} className="arc-path"/>
-        <g ref={trailRef} className="arc-trail"/>
+        <defs>
+          <linearGradient ref={gradRef} id={`${uid}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+            <stop offset="0" className="arc-trail-s0"/>
+            <stop offset=".6" className="arc-trail-s1"/>
+            <stop offset="1" className="arc-trail-s2"/>
+          </linearGradient>
+          <clipPath id={`${uid}c`}><rect ref={clipRef} x="-60" y="-200" width="0" height="4000"/></clipPath>
+          <filter id={`${uid}f`} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <g ref={trailRef} className="arc-trail" clipPath={`url(#${uid}c)`}>
+          <path className="arc-trail-glow" fill={`url(#${uid}g)`} filter={`url(#${uid}f)`}/>
+          <path className="arc-trail-core" fill={`url(#${uid}g)`}/>
+        </g>
       </svg>
       <div ref={rocketRef} className="arc-fly" aria-hidden="true">
         <img src="/3d/rocket.webp" alt="" width="264" height="600" loading="lazy" decoding="async" draggable="false"/>
