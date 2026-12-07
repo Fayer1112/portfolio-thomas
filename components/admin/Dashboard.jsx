@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { isIgnored, setIgnored } from "../analytics/tracker";
+import { generateDemo, DEMO_FEEDBACK } from "../../lib/analytics-demo";
 
 /*
   Dashboard du back-office : mesure d'audience maison (exemptée CNIL).
@@ -206,7 +207,7 @@ function buildInsights(d, projName) {
   const dir = d.sources.find((x) => x.name === "Direct / inconnu");
   if (dir && n >= 10 && dir.share >= 45)
     out.push({ lvl: "ok", t: `${fmtPct(dir.share)} des visites n'ont pas de provenance connue (applis mobiles, PDF, messageries). Utilise les liens tracés ci-dessous dans ton profil LinkedIn, ton CV et tes candidatures pour savoir ce qui marche.` });
-  const qual = d.sources.filter((x) => x.visitors >= 5 && x.name !== "Direct / inconnu").sort((a, b) => (b.cvRate + 3 * b.contactRate) - (a.cvRate + 3 * a.contactRate));
+  const qual = d.sources.filter((x) => x.visitors >= 10 && x.name !== "Direct / inconnu").sort((a, b) => (b.cvRate + 3 * b.contactRate) - (a.cvRate + 3 * a.contactRate));
   if (qual.length >= 2 && (qual[0].cvRate > 0 || qual[0].contactRate > 0))
     out.push({ lvl: "good", t: `Canal le plus qualifié : ${qual[0].name} (${fmtPct(qual[0].cvRate)} ouvrent le CV, ${fmtPct(qual[0].contactRate)} prennent contact). C'est là que ton temps rapporte le plus.` });
   const weak = d.sources.find((x) => x.visitors >= 10 && x.share >= 20 && x.engagedRate < 35);
@@ -268,7 +269,8 @@ function LinkBuilder() {
 }
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
-export default function Dashboard({ token, projects = [] }) {
+export default function Dashboard({ token, projects = [], demo: forceDemo = false }) {
+  const [demo, setDemo] = useState(forceDemo);
   const [period, setPeriod] = useState("month");
   const [env, setEnv] = useState("production");
   const [data, setData] = useState(null);
@@ -281,22 +283,25 @@ export default function Dashboard({ token, projects = [] }) {
   useEffect(() => { setIgn(isIgnored()); }, []);
 
   useEffect(() => {
+    // Mode démo : données fictives générées dans le navigateur, rien n'est lu ni écrit en base
+    if (demo) { setError(false); setData(generateDemo(period)); setLoading(false); return; }
     if (!token) return;
     setLoading(true); setError(false);
     fetch(`/api/analytics?period=${period}${env === "all" ? "&env=all" : ""}`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => { setData(d); setLoading(false); })
       .catch(() => { setError(true); setLoading(false); });
-  }, [token, period, env, tick]);
+  }, [token, period, env, tick, demo]);
 
   // Avis visiteurs (modale bas de page) — indépendant de la période
   const [fb, setFb] = useState(null);
   useEffect(() => {
+    if (demo) { setFb(DEMO_FEEDBACK); return; }
     if (!token) return;
     fetch("/api/feedback", { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).then(setFb).catch(() => {});
-  }, [token, tick]);
+  }, [token, tick, demo]);
   const delFb = async (id) => {
-    try { await fetch(`/api/feedback?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }); } catch {}
+    if (!demo) try { await fetch(`/api/feedback?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }); } catch {}
     setFb((f) => (f ? { ...f, items: f.items.filter((x) => x.id !== id), total: f.total - 1 } : f));
   };
 
@@ -340,19 +345,30 @@ export default function Dashboard({ token, projects = [] }) {
           <button style={btn(env === "all")} onClick={() => setEnv((e) => (e === "all" ? "production" : "all"))} title="Inclure les visites des previews Vercel et du local">
             {env === "all" ? "Prod + tests" : "Prod seule"}
           </button>
+          {!forceDemo && (
+            <button style={btn(demo)} onClick={() => setDemo((d) => !d)} title="Afficher un jeu de données fictif pour voir le rendu">
+              {demo ? "Quitter la démo" : "Données fictives"}
+            </button>
+          )}
           <button onClick={() => setTick((t) => t + 1)} aria-label="Rafraîchir" style={{ ...btn(false), padding: "5px 11px" }}>↻</button>
         </div>
       </div>
 
+      {demo && (
+        <div role="status" style={{ ...card, marginBottom: 12, padding: "12px 16px", borderColor: "#FBBF24", background: "rgba(251,191,36,.08)", fontSize: 12.5, color: "var(--tx2)", lineHeight: 1.55 }}>
+          <b style={{ color: "#FBBF24" }}>Données fictives</b> : ces chiffres sont inventés pour montrer le rendu du dashboard. Ils sont générés dans ton navigateur, rien n'est lu ni écrit dans la base.
+        </div>
+      )}
+
       {/* Fiabilité de la donnée */}
       <div style={{ ...card, padding: "12px 16px", marginBottom: 16, display: "flex", gap: 18, flexWrap: "wrap", fontSize: 11.5, color: "var(--tx3)", lineHeight: 1.5 }}>
         <span>🛡️ <b style={{ color: "var(--tx2)" }}>Données filtrées</b> : {q.bots ?? 0} robot{q.bots > 1 ? "s" : ""} écarté{q.bots > 1 ? "s" : ""}{env === "production" ? `, ${q.non_prod ?? 0} visite${q.non_prod > 1 ? "s" : ""} de test (preview/local) exclue${q.non_prod > 1 ? "s" : ""}` : ""}.</span>
-        <span>{ignored ? "🙈 Tes visites depuis ce navigateur ne sont pas comptées." : "⚠️ Ce navigateur est compté."}{" "}
+        {!demo && <span>{ignored ? "🙈 Tes visites depuis ce navigateur ne sont pas comptées." : "⚠️ Ce navigateur est compté."}{" "}
           <button type="button" onClick={() => { setIgnored(!ignored); setIgn(!ignored); }} style={{ background: "none", border: "none", color: "var(--acc)", cursor: "pointer", padding: 0, fontSize: 11.5, textDecoration: "underline" }}>
             {ignored ? "Le compter à nouveau" : "Ne plus le compter"}
           </button>
           {" "}Connecte-toi une fois au back-office sur ton téléphone pour l'exclure aussi.
-        </span>
+        </span>}
         {q.since && <span>📅 Nouvelle mesure active depuis le {new Date(q.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.{q.legacy_sessions ? ` ${q.legacy_sessions} visite${q.legacy_sessions > 1 ? "s" : ""} de l'ancienne mesure (non comparable) ne sont pas mélangées.` : ""}</span>}
       </div>
 
@@ -382,7 +398,7 @@ export default function Dashboard({ token, projects = [] }) {
         )}
 
         {/* KPI */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12, marginBottom: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(150px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 16 }}>
           <Kpi label="Visites" value={k.visitors} delta={<Delta cur={k.visitors} prev={p.visitors} />}
             sub={`${k.pagesPerVisit} page${k.pagesPerVisit > 1 ? "s" : ""} / visite`}
             info="Une visite = une personne qui navigue sans pause de plus de 30 min (comme Google Analytics). Robots, tes propres visites et les previews sont exclus. Une même personne qui revient le lendemain compte 2 visites." />
