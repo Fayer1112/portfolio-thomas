@@ -319,3 +319,74 @@
 
 /* Champ piège anti-bots : hors écran, ignoré par les lecteurs d'écran et le clavier */
 .cform-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+
+/* ══ Respiration : un seul rythme vertical, des blocs moins serrés ══
+   Écart entre deux sections = 2 × --sec-y (112 px sur mobile, 192 px sur grand écran).
+   Les sections qui suivent une transition (trou noir, pas de tir) gardent padding-top:0. */
+:root{--sec-y:clamp(56px,7vw,96px);--block-gap:var(--sp-7)}
+@media (max-width:768px){:root{--block-gap:var(--sp-6)}}
+.sec{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
+.stit{margin-bottom:var(--sp-3)}
+
+/* Lignes de texte : 65 caractères maximum */
+.xp-lead,.proj-lead,.ai-lead,.tq-summary,.bridge{max-width:65ch}
+.proj-lead{margin-bottom:var(--sp-7)}
+.ai-lead{margin-bottom:var(--sp-8)}
+.tq-summary{margin-bottom:var(--sp-7)}
+
+/* Présentation */
+.about-txt>p+p{margin-top:var(--sp-5)}
+.about-skill-groups{margin-top:var(--sp-7)}
+.bridge{margin-top:var(--sp-9)}
+
+/* Projets */
+.pf-tools{margin-bottom:var(--sp-6)}
+.others-title{margin:var(--sp-10) 0 var(--sp-6)!important}
+
+/* IA : plus d'air entre les trois étages de schémas */
+.ai-levels{margin-bottom:var(--block-gap)}
+.ai-row{margin-bottom:var(--block-gap)}
+.ai-panel{padding:var(--sp-6)}
+.ai-level{padding:var(--sp-6)}
+.ai-keep{gap:var(--sp-2)}
+.ai-keep li{padding:var(--sp-3) var(--sp-4)}
+.ai-flow-wrap{padding:var(--sp-7)}
+.ai-flow-wrap figcaption{margin-bottom:var(--sp-6)}
+
+/* Double expertise : preuves espacées */
+.proofs{gap:var(--sp-5)}
+.proof{padding:var(--sp-5) 0}
+.proofs-title{margin-bottom:var(--sp-5)}
+.dh-wrap{margin-top:var(--sp-8)}
+
+/* Parcours */
+.traj-dir{margin-top:var(--sp-8)}
+.traj{margin-top:var(--sp-5)}
+.traj-take{max-width:34ch}
+.edu-title{margin-top:var(--sp-9)}
+.tl-grid{margin-top:var(--sp-6);gap:var(--grid-gutter)}
+
+/* Recommandations */
+.tq{padding:var(--sp-7);gap:var(--sp-5)}
+.tq-list{row-gap:var(--sp-6)}
+
+/* Contact */
+.cbar{margin:var(--sp-7) 0 var(--sp-8)}
+
+@media (max-width:1024px){
+  .traj{row-gap:var(--sp-7)}
+  .traj-take{max-width:none}
+  .ai-panel,.ai-level{padding:var(--sp-5)}
+  .ai-flow-wrap{padding:var(--sp-5)}
+}
+@media (max-width:768px){
+  .tq{padding:var(--sp-5)}
+  .bridge{margin-top:var(--sp-8)}
+  .others-title{margin-top:var(--sp-9)!important}
+  .edu-title{margin-top:var(--sp-8)}
+}
+
+/* Pas de tir validé : espacement d'origine conservé */
+#launchpad.sec{padding-top:160px;padding-bottom:160px}
+@media (min-width:1600px){#launchpad.sec{padding-top:180px;padding-bottom:180px}}
+@media (max-width:768px){#launchpad.sec{padding-top:72px;padding-bottom:72px}}

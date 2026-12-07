@@ -1295,7 +1295,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       <AISection/>
 
       {/* ── DESIGN × ENGINEERING ── */}
-      <section className="sec" id="expertise" style={{ paddingTop:40 }}>
+      <section className="sec" id="expertise">
         <div>
           <div style={{ display:"flex", alignItems:"center", gap:32, marginBottom:0 }}>
             <div style={{ flex:1 }}>
@@ -1334,7 +1334,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       </section>
 
       {/* ── PARCOURS ── */}
-      <section className="sec" id="parcours" style={{ paddingTop:0 }}>
+      <section className="sec" id="parcours">
         <div className="seye rv">Parcours</div>
         <h2 className="stit rv">Mon parcours</h2>
         <div className="xp-head rv">
@@ -1384,7 +1384,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       </section>
 
       {/* ── TÉMOIGNAGES ── */}
-      <section className="sec" id="testimonials" style={{ paddingTop:0 }}>
+      <section className="sec" id="testimonials">
         <div className="seye rv">Recommandations</div>
         <h2 className="stit rv">Ce qu'on dit de moi</h2>
         <TestimonialsSection testimonials={testimonials}/>
