@@ -217,7 +217,8 @@ function onFocus(e) {
 export function track(type, payload = {}) {
   if (type === "visit") return;
   if (type === "cta_click" && /_cv$/.test(payload.label || "")) return;
-  if (type === "contact_click" && (payload.label === "email" || payload.label === "linkedin")) return;
+  // e-mail / LinkedIn (menu, terminal de contact…) : déjà comptés par la délégation de clics
+  if (type === "contact_click" && /^(email|linkedin)(_|$)/.test(payload.label || "")) return;
   push(type, payload);
 }
 
