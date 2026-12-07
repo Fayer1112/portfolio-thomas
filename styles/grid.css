@@ -436,7 +436,6 @@
 .arc-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .arc-path{fill:none;stroke:none}
 .arc-trail line{stroke:var(--brand-400);stroke-linecap:round}
-.arc-chev path{fill:none;stroke:var(--brand-300);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .arc-planet{position:absolute;left:50%;bottom:0;width:var(--arc-planet);height:var(--arc-planet);transform:translateX(-50%);z-index:0;pointer-events:none}
 .arc-planet .planet-gl{position:absolute;inset:-12%}
 @media (max-width:1024px){
@@ -493,7 +492,6 @@
    jusqu'à la dernière étape (piloté en JS). Projets : les cartes sortent de la planète vers leur place. */
 .arc-fly{position:absolute;left:0;top:0;z-index:3;height:clamp(84px,8vw,112px);aspect-ratio:264 / 600;opacity:0;pointer-events:none;will-change:transform}
 .arc-fly img{width:100%;height:100%;display:block}
-.arc-chev{opacity:var(--chev,1);transition:opacity var(--dur-4,300ms) var(--ease-out)}
 @media (min-width:1025px){ .arc-card .arc-rocket{display:none} }
 @media (max-width:1024px){ .arc-fly{display:none} }
 @keyframes arc-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}

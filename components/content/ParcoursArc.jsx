@@ -6,7 +6,7 @@ import { yearsLabel } from "./experiences";
   Parcours en arc, selon le schéma de Thomas :
   - les expériences (de la plus ancienne à la plus récente) forment un arc au-dessus d'une planète ;
   - les dates sont sous chaque carte ;
-  - une courbe en pointillés relie les cartes de gauche à droite, avec des chevrons dans le sens de lecture ;
+  - une courbe en pointillés relie les cartes de gauche à droite ;
   - la fusée est posée sur la dernière étape, tout à droite.
   Au-dessous de 1025 px : une colonne, la courbe devient une ligne verticale en pointillés.
 */
@@ -25,17 +25,10 @@ function curve(pts) {
   }
   return seg;
 }
-const bez = (s, t) => {
-  const u = 1 - t;
-  const pt = [0, 1].map((k) => u * u * u * s[0][k] + 3 * u * u * t * s[1][k] + 3 * u * t * t * s[2][k] + t * t * t * s[3][k]);
-  const d = [0, 1].map((k) => 3 * u * u * (s[1][k] - s[0][k]) + 6 * u * t * (s[2][k] - s[1][k]) + 3 * t * t * (s[3][k] - s[2][k]));
-  return { pt, ang: (Math.atan2(d[1], d[0]) * 180) / Math.PI };
-};
 
 export default function ParcoursArc({ items, projects, onProject, Planet }) {
   const listRef = useRef(null);
   const pathRef = useRef(null);
-  const chevRef = useRef(null);
   const trailRef = useRef(null);    // traînée : tirets qui s'élargissent vers la fusée
   const rocketRef = useRef(null);
   const geo = useRef(null);          // longueur de la courbe et place finale de la fusée
@@ -54,7 +47,6 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       if (!mq.matches || cards.length < 2) {
         pathRef.current?.setAttribute("d", "");
         if (trailRef.current) trailRef.current.innerHTML = "";
-        if (chevRef.current) chevRef.current.innerHTML = "";
         return;
       }
       // cartes de même hauteur pour un arc régulier
@@ -70,18 +62,6 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       const seg = curve(pts);
       const f = (v) => v.toFixed(1);
       pathRef.current?.setAttribute("d", `M${f(pts[0][0])} ${f(pts[0][1])}` + seg.map((s) => `C${s[1].map(f)} ${s[2].map(f)} ${s[3].map(f)}`).join(""));
-      // un chevron au milieu de chaque tronçon visible entre deux cartes
-      if (chevRef.current) {
-        chevRef.current.innerHTML = seg.map((s, i) => {
-          // au milieu de l'espace visible entre deux cartes, pas sous une carte
-          const a = rect(cards[i]), b = rect(cards[i + 1]);
-          const gx = (a.left + a.width + b.left) / 2;
-          let lo = 0, hi = 1;
-          for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (bez(s, m).pt[0] < gx) lo = m; else hi = m; }
-          const { pt, ang } = bez(s, (lo + hi) / 2);
-          return `<path d="M-4 -5L2 0L-4 5" transform="translate(${f(pt[0])} ${f(pt[1])}) rotate(${ang.toFixed(1)})"/>`;
-        }).join("");
-      }
       const path = pathRef.current;
       const len = path.getTotalLength();
       // tirets de plus en plus larges et longs : 1,5 px sur l'expérience la plus ancienne, 9 px à la fusée
@@ -107,7 +87,6 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       const g = geo.current, rk = rocketRef.current, path = pathRef.current;
       if (!g || !rk || !path) return;
       if (trailRef.current) for (const l of trailRef.current.children) l.style.visibility = +l.dataset.s <= t ? "visible" : "hidden";
-      wrap.style.setProperty("--chev", t >= 1 ? "1" : "0");
       if (t <= 0) { rk.style.opacity = "0"; return; }
       const at = (l) => path.getPointAtLength(Math.max(0, Math.min(g.len, l)));
       const a = at(g.len * t), b = at(g.len * t + 1), c = at(g.len * t - 1);
@@ -155,7 +134,6 @@ export default function ParcoursArc({ items, projects, onProject, Planet }) {
       <svg className="arc-line" aria-hidden="true" focusable="false">
         <path ref={pathRef} className="arc-path"/>
         <g ref={trailRef} className="arc-trail"/>
-        <g ref={chevRef} className="arc-chev"/>
       </svg>
       <div ref={rocketRef} className="arc-fly" aria-hidden="true">
         <img src="/3d/rocket.webp" alt="" width="264" height="600" loading="lazy" decoding="async" draggable="false"/>
