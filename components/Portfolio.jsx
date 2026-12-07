@@ -897,7 +897,7 @@ function DoubleHatTree({ visible }) {
     { x1:570, y1:126, x2:570, y2:162, color:"var(--brand-300)", delay:0.1, len:36.0 },
     { x1:674, y1:126, x2:592, y2:162, color:"var(--brand-300)", delay:0.15, len:89.6 },
     { x1:244, y1:258, x2:294, y2:418, color:TOKENS.blue, delay:0.3, len:167.6 },
-    { x1:496, y1:258, x2:446, y2:418, color:"var(--brand-400)", delay:0.3, len:167.6 },
+    { x1:496, y1:258, x2:446, y2:418, color:"var(--brand-300)", delay:0.3, len:167.6 },
     { x1:370, y1:530, x2:370, y2:562, color:TOKENS.blue, delay:0.46, len:32.0 },
   ];
 
@@ -1692,12 +1692,12 @@ function ContactForm({ onTrack }) {
     return (
       <div className="cform-wrap">
         <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
-          <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-400)" }}/></div>
+          <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-300)" }}/></div>
           <div className="cform-success-title" style={{ color:"var(--danger)" }}>{limited ? "Plusieurs messages viennent d'être envoyés" : "Problème de transmission"}</div>
           <div className="cform-success-txt">
             {limited ? "Pour limiter le spam, le formulaire se met en pause quelques minutes. " : "Le message n'est pas parti. "}
             Vous pouvez m'écrire directement à{" "}
-            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--acc)", fontWeight:600 }}>
+            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--brand-300)", fontWeight:600 }}>
               leloupthomas.pro@gmail.com
             </a>
           </div>
@@ -1714,7 +1714,7 @@ function ContactForm({ onTrack }) {
     return (
       <div className="cform-wrap">
         <div className="cform-success">
-          <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-400)" }}/></div>
+          <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-300)" }}/></div>
           <div className="cform-success-title">Message bien reçu.</div>
           <div className="cform-success-txt">
             Je vous réponds à l'adresse<br/>
@@ -1771,10 +1771,10 @@ function ContactForm({ onTrack }) {
             placeholder="Décrivez votre projet, poste ou opportunité..."/>
           {errors.message && <span className="cform-error">{errors.message}</span>}
           <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
-            <span style={{ fontSize:11, color: form.message.length < 20 ? "var(--acc)" : "var(--success)" }}>
+            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--brand-300)" : "var(--success)" }}>
               {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "✓ Longueur OK"}
             </span>
-            <span style={{ fontSize:11, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
+            <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
           </div>
         </div>
         <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
@@ -1897,7 +1897,7 @@ function ToolLogo({ name }) {
   const cfg = TOOL_ICONS[key];
   if (!cfg) {
     const initials = name.split(/[\s/]+/).map(w=>w[0]).join("").toUpperCase().slice(0,2);
-    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--acc)", fontSize:10 }}>{initials}</div>;
+    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--brand-300)", fontSize:12 }}>{initials}</div>;
   }
   if (cfg.bx) return <div className="pd-tool-logo" style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", display:"flex", alignItems:"center", justifyContent:"center" }}><i className={`bx ${cfg.bx}`} style={{ color:"#fff", fontSize:13 }}/></div>;
   return <img className="pd-tool-logo" src={`https://cdn.simpleicons.org/${cfg.slug}/ffffff`} alt={name} onError={e=>{ e.target.style.display="none"; }} style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", padding:3, borderRadius:"var(--radius-s)" }}/>;

@@ -146,8 +146,8 @@ export default function ExperiencesAdmin({ token, projects = [], notify }) {
         <thead><tr><th>Expérience</th><th>Période</th><th>Compte</th><th>Sur le site</th><th>Actions</th></tr></thead>
         <tbody>{sorted.map((x) => (
           <tr key={x.id}>
-            <td><div style={{ fontFamily:"var(--fd)", fontWeight:700 }}>{x.org}</div><div style={{ fontSize:11.5, color:"var(--tx3)", marginTop:2 }}>{x.role}{x.status ? ` · ${x.status}` : ""}</div></td>
-            <td><span style={{ fontSize:12, color:"var(--tx2)" }}>{x.start} → {x.end || "en cours"}</span><div style={{ fontSize:11, color:"var(--tx3)" }}>{yearsLabel(x)}</div></td>
+            <td><div style={{ fontFamily:"var(--fd)", fontWeight:700 }}>{x.org}</div><div style={{ fontSize:12, color:"var(--tx3)", marginTop:2 }}>{x.role}{x.status ? ` · ${x.status}` : ""}</div></td>
+            <td><span style={{ fontSize:12, color:"var(--tx2)" }}>{x.start} → {x.end || "en cours"}</span><div style={{ fontSize:12, color:"var(--tx3)" }}>{yearsLabel(x)}</div></td>
             <td><span style={{ fontSize:12, color: x.countInTotal ? "var(--tx1)" : "var(--tx3)" }}>{x.countInTotal ? "Oui" : "Non"}</span></td>
             <td><span style={{ fontSize:12, color: shownIds.has(x.id) ? "var(--tx1)" : "var(--tx3)" }}>{shownIds.has(x.id) ? "Affichée" : x.visible ? "Hors des 5 dernières" : "Masquée"}</span></td>
             <td><div className="aacts"><button className="absm abed" onClick={() => setEdit(x)}>Modifier</button><button className="absm abdl" onClick={() => setConfirmId(x.id)}>Supprimer</button></div></td>

@@ -52,7 +52,7 @@
 .pf-tags{grid-column:5 / -1;display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:flex-end}
 .pf-chip{height:36px;padding:0 var(--sp-4);border-radius:var(--radius-full);border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:600 var(--fs-1)/1 var(--font-text);cursor:pointer;transition:border-color var(--dur-2) var(--ease-standard),color var(--dur-2) var(--ease-standard)}
 .pf-chip:hover{border-color:var(--brand-400);color:var(--ink-1)}
-.pf-chip.on{background:var(--brand-500);border-color:var(--brand-500);color:#fff}
+.pf-chip.on{background:var(--brand-600);border-color:var(--brand-600);color:#fff}
 .pf-chip:focus-visible,.pf-reset:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .pf-status{min-height:24px;margin:0 0 var(--sp-4);font:500 var(--fs-2)/24px var(--font-text);color:var(--ink-2);display:flex;gap:var(--sp-4);align-items:center}
 .pf-reset{background:none;border:0;padding:0;color:var(--brand-300);font:600 var(--fs-2)/24px var(--font-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -85,7 +85,7 @@
 
 .pm-card-ai{background:var(--space-2)}
 .pm-ai-art{position:absolute;top:var(--sp-6);left:var(--sp-5);width:calc(100% - 2 * var(--sp-5));height:auto}
-.pm-ai-lbl{font:500 11px/1 var(--font-mono);fill:var(--ink-3)}
+.pm-ai-lbl{font:500 12px/1 var(--font-mono);fill:var(--ink-3)}
 .pm-ai-lbl-on{fill:var(--brand-200)}
 .pm-ai-line{stroke:var(--line-2);stroke-width:2;fill:none;stroke-dasharray:4 4}
 .pm-ai-node{fill:var(--space-3);stroke:var(--brand-400);stroke-width:1.5}
@@ -140,7 +140,7 @@
 .xp-total-l{font:500 var(--fs-2)/1.4 var(--font-text);color:var(--ink-2)}
 .xp-head .xp-lead{grid-column:span 7;margin:0}
 .traj-dir{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-7) 0 0;font:500 var(--fs-1)/1 var(--font-mono);color:var(--ink-3)}
-.traj-dir-arrow{color:var(--brand-400);flex:none}
+.traj-dir-arrow{color:var(--brand-300);flex:none}
 .traj-dir-v{display:none}
 .traj{list-style:none;margin:var(--sp-4) 0 0;padding:0 var(--sp-5) 0 0;display:grid;grid-template-columns:repeat(var(--traj-n,5),minmax(0,1fr));column-gap:var(--grid-gutter);position:relative}
 .traj::before{content:"";position:absolute;left:0;right:6px;top:35px;height:2px;margin-top:-.5px;background:linear-gradient(90deg,var(--line-2),var(--brand-400))}
@@ -244,7 +244,7 @@
 @media (max-width:768px){ .tq{padding:var(--sp-5)} }
 
 /* ── Bouton primaire DS (aplat de marque, sans lueur) ── */
-.btn-ds-primary{background:var(--brand-500);color:#fff;border-color:var(--brand-500);text-decoration:none}
+.btn-ds-primary{background:var(--brand-600);color:#fff;border-color:var(--brand-600);text-decoration:none}
 .btn-ds-primary:hover{background:var(--brand-600);border-color:var(--brand-600)}
 .btn-ds i{font-size:18px}
 
@@ -546,7 +546,7 @@
 @media (max-width:1024px){
   .nlinks{display:none}.ncv{display:none}
   .nhb{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--tx);font-size:18px}
-  .ncv-mobile{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:700;background:linear-gradient(135deg,var(--brand-500),var(--brand-600));color:#fff;border:none;text-decoration:none;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.35);white-space:nowrap}
+  .ncv-mobile{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:700;background:linear-gradient(135deg,var(--brand-600),var(--brand-700));color:#fff;border:none;text-decoration:none;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.35);white-space:nowrap}
   .ncv-mobile{margin-left:auto}
 }
 @media (min-width:1025px){ .po-plain.po-n3 .pm-item{grid-column:span 4} }
