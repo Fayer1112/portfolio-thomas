@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AnalyticsOptOut from '@/components/analytics/OptOut';
 
 export const metadata: Metadata = {
   title: 'Mentions légales & confidentialité',
@@ -91,14 +92,20 @@ export default function MentionsLegales() {
         </p>
         <p>
           <strong style={{ color: '#F0EDFF' }}>Mesure d'audience</strong> — ce site utilise une mesure
-          d'audience développée en interne, sans cookie tiers et sans collecte de données personnelles :
-          aucune adresse IP n'est enregistrée, les visites sont comptées via un identifiant de session
-          anonyme et aléatoire. Cette mesure n'est activée qu'avec votre consentement, et les données
-          sont automatiquement supprimées après 13 mois, conformément aux recommandations de la CNIL.
+          d'audience développée en interne, configurée selon les conditions d'exemption de consentement
+          de la CNIL : elle sert uniquement à produire des statistiques de fréquentation pour l'éditeur du
+          site, sans cookie, sans partage avec des tiers ni recoupement avec d'autres données. Aucune
+          adresse IP n'est enregistrée ; seuls sont conservés des éléments non identifiants (pages vues,
+          type d'appareil, navigateur, pays, site de provenance, temps de lecture). Une visite porte un
+          numéro aléatoire qui expire après 30 minutes d'inactivité, et la date de votre dernière visite
+          est mémorisée dans votre navigateur pour distinguer les nouveaux visiteurs. Vous pouvez vous y
+          opposer à tout moment avec le bouton « Refuser » du bandeau, ou en activant le signal Global
+          Privacy Control de votre navigateur. Les données sont supprimées automatiquement après 13 mois.
         </p>
+        <AnalyticsOptOut />
         <p>
           <strong style={{ color: '#F0EDFF' }}>Cookies</strong> — le site ne dépose aucun cookie tiers.
-          Seul votre choix de consentement est mémorisé localement dans votre navigateur.
+          Seuls votre choix concernant la mesure d'audience et les éléments décrits ci-dessus sont mémorisés localement dans votre navigateur.
         </p>
 
         <h2 style={S.h2}>Vos droits</h2>
