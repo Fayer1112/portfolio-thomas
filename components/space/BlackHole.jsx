@@ -84,6 +84,11 @@ export default function BlackHole() {
     if (!wrap || !stage) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     let phase = "approach"; // approach | arm | fwd | done | rev
+    // Une seule lecture par visite : mémorisée pour l'onglet (une nouvelle visite = un nouvel onglet)
+    const PLAYED_KEY = "tl_bh_played";
+    let played = false;
+    try { played = sessionStorage.getItem(PLAYED_KEY) === "1"; } catch {}
+    const markPlayed = () => { played = true; try { sessionStorage.setItem(PLAYED_KEY, "1"); } catch {} };
     let p = 0, raf = 0, from = 0, to = 0, t0 = 0, dur = 0;
     // Saut demandé par le menu : on laisse passer le défilement sans redéclencher l'animation
     let navJumpUntil = 0;
@@ -94,7 +99,7 @@ export default function BlackHole() {
       lock.unlock();
       stage.classList.remove("is-playing", "is-rev");
       if (why === "up") { phase = "approach"; stage.classList.remove("is-done"); setP(0); }
-      else { phase = "done"; stage.classList.add("is-done"); setP(1); }
+      else { phase = "done"; stage.classList.add("is-done"); setP(1); markPlayed(); }
     };
     const lock = createScrollLock(escape);
     const onNavClick = (e) => { if (e.target?.closest?.(".nav,.nmob")) navJumpUntil = performance.now() + NAV_JUMP_MS; };
@@ -131,7 +136,7 @@ export default function BlackHole() {
     const finish = (skipGlide) => {
       raf = 0;
       lock.unlock();
-      if (phase === "fwd") { phase = "done"; stage.classList.remove("is-playing"); stage.classList.add("is-done"); if (!skipGlide) glide(true); }
+      if (phase === "fwd") { phase = "done"; stage.classList.remove("is-playing"); stage.classList.add("is-done"); markPlayed(); if (!skipGlide) glide(true); }
       // retour (on remonte) : jamais de glissement imposé, le visiteur garde la main
       else { phase = "approach"; stage.classList.remove("is-playing", "is-rev", "is-done"); setP(0); onScroll(); }
     };
@@ -177,6 +182,11 @@ export default function BlackHole() {
       const a = Math.min(1, Math.max(0, 1 - r.top / vh));
       stage.style.setProperty("--bha", a.toFixed(3));
       if (reduce) return;
+      if (played) {
+        // Lecture déjà faite : une fois la section hors de l'écran, on la remet sur l'image fixe
+        if ((r.bottom < 0 || r.top > vh) && p !== 0) { stage.classList.remove("is-done", "is-playing", "is-rev"); phase = "approach"; setP(0); }
+        return;
+      }
       const away = r.bottom < 0 || r.top > vh;
       // Lecture verrouillée : seul un saut lointain (barre de défilement, lien externe) l'interrompt
       if (lock.on && !away) return;
@@ -198,6 +208,7 @@ export default function BlackHole() {
     const onResize = () => { size = { w: stage.clientWidth, h: stage.clientHeight }; placeRocket(p); onScroll(); };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    // Déjà vue pendant cette visite : image fixe du trou noir, comme en mouvement réduit
     setP(0); onScroll();
     return () => {
       cancelAnimationFrame(raf);
