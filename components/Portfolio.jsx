@@ -8,6 +8,7 @@ import LaunchPad from "./mission/LaunchPad";
 import MissionPanel from "./mission/MissionPanel";
 import { mission } from "./mission/store";
 import { useExploreTracker, useProjectTracker } from "./mission/trackers";
+import * as tracker from "./analytics/tracker";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
@@ -62,42 +63,12 @@ function useReveal() {
   });
 }
 
-// ── ANALYTICS — server-side, CNIL-compliant ──────────────────────────────────
-function getSessionId() {
-  try {
-    let sid = sessionStorage.getItem("tl_sid");
-    if (!sid) {
-      sid = "s_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      sessionStorage.setItem("tl_sid", sid);
-    }
-    return sid;
-  } catch { return "anon"; }
-}
+// ── ANALYTICS — mesure maison exemptée CNIL (voir components/analytics/tracker.js) ──
+function getSessionId() { return tracker.getSessionId(); }
 
-function useAnalytics(consent) {
-  const [analytics, setAnalytics] = useState({ visits:[], projectViews:[], recent:[], totals:{} });
-  const sessionId = useRef(getSessionId());
-
-  const track = useCallback(async (type, data = {}) => {
-    if (!consent) return;
-    try {
-      await fetch("/api/analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, payload: data, session_id: sessionId.current }),
-      });
-    } catch {}
-  }, [consent]);
-
-  // Load analytics for admin dashboard (called from Dashboard component)
-  const loadAnalytics = useCallback(async (token) => {
-    try {
-      const r = await fetch("/api/analytics", { headers: { "Authorization": `Bearer ${token}` } });
-      if (r.ok) { const d = await r.json(); setAnalytics(d); }
-    } catch {}
-  }, []);
-
-  return { analytics, track, loadAnalytics };
+function useAnalytics() {
+  useEffect(() => { tracker.initTracker(); }, []);
+  return { track: tracker.track };
 }
 
 // ── LIGHTBOX ─────────────────────────────────────────────────────────────────
@@ -606,11 +577,11 @@ function CookieBanner({ onAccept, onDecline }) {
   return (
     <div className="cookie" role="region" aria-label="Mesure d'audience">
       <p className="cookie-txt">
-        <strong>Mesure d'audience anonyme</strong>, sans cookie tiers, conservée 13 mois. Refuser ne change rien à votre visite. <a href="/mentions-legales">En savoir plus</a>
+        <strong>Mesure d'audience anonyme</strong> : pas de cookie, pas d'adresse IP, rien n'est partagé. Vous pouvez la refuser, ça ne change rien à votre visite. <a href="/mentions-legales">En savoir plus</a>
       </p>
       <div className="cookie-btns">
         <button className="cookie-dec" onClick={onDecline}>Refuser</button>
-        <button className="cookie-acc" onClick={onAccept}>Accepter</button>
+        <button className="cookie-acc" onClick={onAccept}>D'accord</button>
       </div>
     </div>
   );
@@ -2116,6 +2087,7 @@ export default function App({ initialData = {}, initialView, initialProjectId })
   const setCookieState = (val) => {
     _setCookieState(val);
     try { localStorage.setItem("tl_cookie_consent", val); } catch {}
+    tracker.setConsent(val);
   };
   const [showCookie, setShowCookie] = useState(false);
 
@@ -2129,7 +2101,7 @@ export default function App({ initialData = {}, initialView, initialProjectId })
   const [tags] = useStorage("tl_v4_tags", DEFAULT_TAGS);
   const [testimonials] = useStorage("tl_v4_testimonials", serverTestimonials || DEFAULT_TESTIMONIALS);
   const [cvUrl, setCvUrlApp] = useState("https://www.thomas-leloup.fr/cv_thomas_leloup.pdf");
-  const { track } = useAnalytics(cookieState === "accepted");
+  const { track } = useAnalytics();
 
   useEffect(() => {
     fetch('/api/settings').then(r=>r.json()).then(s=>{ if(s?.cv_url) setCvUrlApp(s.cv_url.replace('/image/upload/', '/raw/upload/')); }).catch(()=>{});

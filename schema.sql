@@ -75,6 +75,34 @@ CREATE TABLE IF NOT EXISTS analytics_events (
 
 CREATE INDEX IF NOT EXISTS idx_analytics_type    ON analytics_events(type);
 CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at);
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS path VARCHAR(200);
+CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics_events(session_id);
+
+-- Visites (une ligne par session, créée/migrée aussi automatiquement par l'API)
+-- Aucune IP ni User-Agent brut : uniquement des catégories.
+CREATE TABLE IF NOT EXISTS analytics_sessions (
+  id              VARCHAR(48) PRIMARY KEY,
+  started_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_seen       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  env             VARCHAR(16) NOT NULL DEFAULT 'production', -- production | preview | development
+  is_bot          BOOLEAN NOT NULL DEFAULT false,
+  landing_path    VARCHAR(200),
+  referrer_host   VARCHAR(120),
+  source          VARCHAR(60),
+  medium          VARCHAR(40),
+  campaign        VARCHAR(80),
+  device          VARCHAR(10),
+  os              VARCHAR(20),
+  browser         VARCHAR(24),
+  country         CHAR(2),
+  lang            VARCHAR(8),
+  is_returning    BOOLEAN NOT NULL DEFAULT false,
+  days_since_prev INTEGER,
+  pageviews       INTEGER NOT NULL DEFAULT 0,
+  active_seconds  INTEGER NOT NULL DEFAULT 0,
+  engaged         BOOLEAN NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS idx_asess_started ON analytics_sessions(started_at);
 
 -- ── Données par défaut ────────────────────────────────────────────
 
