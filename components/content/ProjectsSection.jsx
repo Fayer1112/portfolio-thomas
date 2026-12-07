@@ -41,11 +41,13 @@ function ProjectCard({ p, getTag, open, Cover }) {
             : <Cover type={p.coverType || "cabin"}/>}
         </div>
         <div className="pm-ov" aria-hidden="true"/>
-        {p.confidential && <span className="pcard-lock"><i className="bx bx-lock-alt" aria-hidden="true"/> Confidentiel</span>}
         <span className="pcard-arr" aria-hidden="true">→</span>
         <div className="pm-body">
           {kpi && <span className="pcard-imp"><i className="bx bx-trending-up" aria-hidden="true"/><b>{kpi.value}</b>{kpi.label}</span>}
-          <span className="pm-cat">{p.academic ? "Projet académique" : p.category}{p.client && !p.academic ? ` · ${p.client}` : ""}</span>
+          <span className="pm-cat">
+            {p.academic ? "Projet académique" : p.category}{p.client && !p.academic ? ` · ${p.client}` : ""}
+            {p.confidential && <span className="pm-lock"><i className="bx bx-lock-alt" aria-hidden="true"/> Confidentiel</span>}
+          </span>
           <span className="pm-title">{p.title}</span>
           {p.subtitle && <span className="pm-sub">{p.subtitle}</span>}
           <Tags ids={p.tags} getTag={getTag}/>

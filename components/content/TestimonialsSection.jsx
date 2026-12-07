@@ -69,11 +69,15 @@ export default function TestimonialsSection({ testimonials }) {
   const sorted = useMemo(() => [...testimonials].sort((a, b) => (a.order || 99) - (b.order || 99)), [testimonials]);
   const companies = useMemo(() => {
     const c = {};
-    sorted.forEach((t) => { if (t.company) c[t.company] = (c[t.company] || 0) + 1; });
+    // « Air France / Monsieur Guiz » compte pour les deux entreprises ; espaces et doublons ignorés
+    sorted.forEach((t) => {
+      new Set(String(t.company || "").split("/").map((x) => x.trim()).filter(Boolean))
+        .forEach((name) => { c[name] = (c[name] || 0) + 1; });
+    });
     return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([name]) => name);
   }, [sorted]);
 
-  const list = company ? sorted.filter((t) => t.company === company) : sorted;
+  const list = company ? sorted.filter((t) => String(t.company || "").split("/").map((x) => x.trim()).includes(company)) : sorted;
   const shown = expanded ? list : list.slice(0, perPage);
   const hidden = list.length - shown.length;
 

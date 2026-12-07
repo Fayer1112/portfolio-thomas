@@ -297,3 +297,4 @@
 .foot{font-size:var(--fs-1);padding-bottom:88px}
 .foot-admin-btn{font-size:var(--fs-1)}
 @media (max-width:768px){ .foot{padding-bottom:150px} }
+.pm-lock{margin-left:var(--sp-3);color:var(--ink-2)}
