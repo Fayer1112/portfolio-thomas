@@ -36,8 +36,10 @@
 .contact-layout>:last-child{grid-column:7 / -1}
 .tl-grid{column-gap:var(--grid-gutter)}
 @media (max-width:1024px){
-  .about-grid>*,.dh-wrap>*{grid-column:1 / -1}
-  .contact-layout>*{grid-column:1 / -1}
+  /* :first-child/:last-child pour battre la spécificité des règles desktop (sinon colonne 7 sur 4 → texte tassé à droite) */
+  .about-grid>*,.about-grid>:first-child,.about-grid>:last-child,
+  .dh-wrap>*,.dh-wrap>:first-child,.dh-wrap>:last-child,
+  .contact-layout>*,.contact-layout>:first-child,.contact-layout>:last-child{grid-column:1 / -1}
 }
 
 /* ── Projets : outils de recherche ── */
@@ -415,3 +417,133 @@
   .hero-scroll-hint{margin-top:clamp(14px,2.6vh,30px)}
 }
 @media (min-width:1025px) and (max-height:760px){ .hero-scroll-hint{display:none} }
+
+/* ── Parcours en arc (schéma de Thomas) ──
+   Les cartes descendent de --f × --arc-h depuis le sommet de l'arc.
+   La planète occupe le creux sous la carte du milieu. */
+.arc-wrap{--arc-h:clamp(140px,15vw,210px);--arc-planet:clamp(220px,22vw,320px);position:relative;margin-top:var(--sp-5);padding-bottom:max(0px,calc(var(--arc-planet) - var(--arc-h) + var(--sp-6)))}
+.arc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--arc-n,5),minmax(0,1fr));column-gap:var(--sp-7);align-items:start;position:relative;z-index:1}
+.arc-step{margin-top:calc(var(--f,0) * var(--arc-h));display:flex;flex-direction:column;min-width:0}
+.arc-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-5);background:var(--space-1);border:1px solid var(--line-2);border-radius:var(--radius-l)}
+.arc-last .arc-card{border-color:var(--brand-400)}
+.arc-org{font:700 var(--fs-4)/1.2 var(--font-display);color:var(--ink-1);margin:0}
+.arc-role{font:500 var(--fs-2)/1.5 var(--font-text);color:var(--ink-2);margin:0;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.arc-take{font:400 var(--fs-2)/1.6 var(--font-text);color:var(--ink-2);margin:var(--sp-1) 0 0}
+.arc-link{margin-top:auto;padding-top:var(--sp-2)}
+.arc-dates{margin:var(--sp-3) 0 0;text-align:center;font:500 var(--fs-2)/1.4 var(--font-mono);color:var(--ink-3)}
+.arc-last .arc-dates{color:var(--brand-200)}
+.arc-rocket{position:absolute;right:var(--sp-5);bottom:calc(100% - 6px);width:auto;height:clamp(84px,8vw,112px);pointer-events:none;user-select:none}
+.arc-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.arc-path{fill:none;stroke:var(--brand-400);stroke-width:1.5;stroke-dasharray:5 7;stroke-linecap:round}
+.arc-chev path{fill:none;stroke:var(--brand-300);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.arc-planet{position:absolute;left:50%;bottom:0;width:var(--arc-planet);height:var(--arc-planet);transform:translateX(-50%);z-index:0;pointer-events:none}
+.arc-planet .planet-gl{position:absolute;inset:-12%}
+@media (max-width:1024px){
+  .arc-wrap{padding:0 0 0 var(--sp-6)}
+  .arc-wrap::before{content:"";position:absolute;left:5px;top:var(--sp-5);bottom:var(--sp-5);border-left:2px dashed var(--brand-400);opacity:.7}
+  .arc-line,.arc-planet{display:none}
+  .arc{grid-template-columns:minmax(0,1fr);row-gap:var(--sp-6)}
+  .arc-step{margin-top:0;position:relative}
+  .arc-step::before{content:"";position:absolute;left:calc(-1 * var(--sp-6));top:var(--sp-6);width:12px;height:12px;border-radius:var(--radius-full);background:var(--space-0);border:2px solid var(--brand-400)}
+  .arc-last::before{background:var(--brand-400)}
+  .arc-last{margin-top:var(--sp-8)}
+  .arc-dates{text-align:left}
+  .arc-take{max-width:60ch}
+  .arc-rocket{height:88px}
+}
+
+/* ── Projets : recherche pleine largeur, filtres dessous, cartes en orbite ── */
+.pf-tools .pf-search{grid-column:1 / -1}
+.pf-tools .pf-search input{height:52px;font-size:var(--fs-3)}
+.pf-tools .pf-tags{grid-column:1 / -1;justify-content:flex-start}
+.po{list-style:none;margin:0;padding:0;position:relative;display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));gap:var(--sp-6) var(--grid-gutter);grid-auto-rows:300px}
+.po .pm-item{grid-column:span 6}
+.po-more{margin-top:var(--sp-6)}
+@media (min-width:1025px){
+  .po-orbit .po-tl{grid-column:2 / span 5;grid-row:1}
+  .po-orbit .po-tr{grid-column:7 / span 5;grid-row:1}
+  .po-orbit .po-l{grid-column:1 / span 5;grid-row:2}
+  .po-orbit .po-r{grid-column:8 / span 5;grid-row:2}
+  .po-orbit .po-bl{grid-column:2 / span 5;grid-row:3}
+  .po-orbit .po-br{grid-column:7 / span 5;grid-row:3}
+  .po-orbit .po-bc{grid-column:4 / span 6;grid-row:3}
+  .po-n4{grid-template-rows:300px 180px 300px}
+  .po-planet{grid-column:6 / span 2;grid-row:2;position:relative;display:flex;align-items:center;justify-content:center;z-index:0}
+  .po-planet .planet-gl{position:absolute;left:-25%;right:-25%;top:0;bottom:0;width:auto;height:auto}
+  .po-ring{position:absolute;left:50%;top:50%;width:min(150%,260px);aspect-ratio:1;height:auto;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+  .po-ring ellipse{fill:none;stroke:var(--brand-400);stroke-opacity:.3;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:2 6}
+}
+@media (max-width:1024px){
+  .po-planet{display:none}
+  .po .pm-item{grid-column:span 4}
+  .po-orbit .po-bc{grid-column:1 / -1}
+}
+@media (max-width:768px){
+  .po{grid-auto-rows:auto;gap:var(--grid-gutter)}
+  .po .pm-item{grid-column:1 / -1}
+  .po .pm-card{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+  .po .pm-body{position:relative}
+  .po .pm-card-ai .pm-body{padding-top:140px}
+}
+
+/* ── Animations Parcours et Projets ──
+   Parcours : les cartes entrent l'une après l'autre, la courbe se trace, la fusée la suit
+   jusqu'à la dernière étape (piloté en JS). Projets : les cartes sortent de la planète vers leur place. */
+.arc-fly{position:absolute;left:0;top:0;z-index:3;height:clamp(84px,8vw,112px);aspect-ratio:264 / 600;opacity:0;pointer-events:none;will-change:transform}
+.arc-fly img{width:100%;height:100%;display:block}
+.arc-chev{opacity:var(--chev,1);transition:opacity var(--dur-4,300ms) var(--ease-out)}
+@media (min-width:1025px){ .arc-card .arc-rocket{display:none} }
+@media (max-width:1024px){ .arc-fly{display:none} }
+@keyframes arc-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes arc-line-in{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes arc-rocket-in{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes arc-planet-in{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+.arc-wrap.js-anim:not(.is-in) .arc-step,.arc-wrap.js-anim:not(.is-in) .arc-planet{opacity:0}
+.arc-wrap.is-in .arc-step{animation:arc-in 300ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 90ms)}
+.arc-wrap.is-in .arc-planet{animation:arc-planet-in 900ms var(--ease-out) both}
+@media (max-width:1024px){
+  .arc-wrap::before{transform-origin:top}
+  .arc-wrap.js-anim:not(.is-in)::before{transform:scaleY(0)}
+  .arc-wrap.is-in::before{animation:arc-line-in 1200ms var(--ease-out) both}
+  .arc-wrap.is-in .arc-step{animation-delay:calc(var(--i,0) * 160ms)}
+  .arc-wrap.is-in .arc-rocket{animation:arc-rocket-in 500ms var(--ease-out) both;animation-delay:900ms}
+}
+@keyframes po-in{from{opacity:0;transform:translate(var(--dx,0),var(--dy,24px)) scale(.94)}to{opacity:1;transform:none}}
+@keyframes po-planet-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes po-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.po.js-anim:not(.is-in) .pm-item,.po.js-anim:not(.is-in) .po-planet{opacity:0}
+.po.is-in .pm-item{animation:po-in 420ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 70ms + 120ms)}
+.po.is-in .po-planet{animation:po-planet-in 500ms var(--ease-out) both}
+@media (min-width:1025px){
+  .po-orbit .po-tl{--dx:18%;--dy:30%}
+  .po-orbit .po-tr{--dx:-18%;--dy:30%}
+  .po-orbit .po-l{--dx:30%;--dy:0}
+  .po-orbit .po-r{--dx:-30%;--dy:0}
+  .po-orbit .po-bl{--dx:18%;--dy:-30%}
+  .po-orbit .po-br{--dx:-18%;--dy:-30%}
+  .po-orbit .po-bc{--dx:0;--dy:-30%}
+  .po-ring{animation:po-spin 60s linear infinite}
+}
+@media (prefers-reduced-motion: reduce){
+  .arc-wrap .arc-step,.arc-wrap .arc-planet,.arc-wrap::before,.arc-wrap .arc-rocket,.po .pm-item,.po .po-planet,.po-ring{animation:none!important;opacity:1!important;transform:none}
+  .arc-wrap.js-anim:not(.is-in)::before{transform:none}
+  .arc-planet{transform:translateX(-50%)!important}
+  .po-ring{transform:translate(-50%,-50%)!important}
+}
+
+/* Mobile : cartes moins rembourrées pour rendre la largeur au texte */
+@media (max-width:768px){
+  .cform-wrap{padding:var(--sp-5) var(--sp-4)}
+  .arc-card{padding:var(--sp-4)}
+  .arc-wrap{padding-left:var(--sp-5)}
+  .arc-step::before{left:calc(-1 * var(--sp-5))}
+}
+
+/* Tablette : le menu complet ne tient pas (logo sur deux lignes, bouton CV écrasé), on passe au menu burger dès 1024 px */
+@media (max-width:1024px){
+  .nlinks{display:none}.ncv{display:none}
+  .nhb{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--tx);font-size:18px}
+  .ncv-mobile{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:700;background:linear-gradient(135deg,var(--brand-500),var(--brand-600));color:#fff;border:none;text-decoration:none;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.35);white-space:nowrap}
+  .ncv-mobile{margin-left:auto}
+}
+@media (min-width:1025px){ .po-plain.po-n3 .pm-item{grid-column:span 4} }

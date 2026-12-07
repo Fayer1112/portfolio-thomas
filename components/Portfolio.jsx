@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
 import PlanetGL from "./space/PlanetGL";
+import ParcoursArc from "./content/ParcoursArc";
 import SunActive from "./space/SunActive";
 import BlackHole from "./space/BlackHole";
 import AboutScene from "./space/AboutScene";
@@ -13,7 +14,7 @@ import * as tracker from "./analytics/tracker";
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
 import { applyContent, EDUCATION, PROOFS } from "./content/portfolioContent";
-import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences, yearsLabel } from "./content/experiences";
+import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences } from "./content/experiences";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
@@ -840,6 +841,11 @@ function MosaicPlanet() {
   return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.4} period={90} parallax={6} scrollParallax={0}/>;
 }
 
+// Planète sous l'arc du parcours (WebGL, en pause hors écran)
+function ParcoursPlanet() {
+  return <PlanetGL palette="dusk" tilt={-0.2} view={0.18} scale={0.82} period={140} parallax={6} scrollParallax={0} fallback="/3d/ring-planet/planet.webp"/>;
+}
+
 function ProjectCoverSVG({ type = "cabin", featured = false }) {
   const d = COVER_DEFS[type] || COVER_DEFS.cabin;
   const W = 800, H = featured ? 340 : 480;
@@ -1190,7 +1196,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
                 <span className="hero-name-grad hero-line2" style={{ transform:`translate(${px.x*-10}px, ${px.y*-6}px)`, transition:"transform .18s ease-out" }}>Leloup</span>
               </h1>
             </div>
-            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design &amp; Engineering</span>
+            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>
 
             {/* Spécialisations */}
             <p className="hero-spec afu d2">
@@ -1326,22 +1332,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           <span>au plus récent</span>
           <svg className="traj-dir-arrow traj-dir-v" viewBox="0 0 12 16" width="12" height="16"><path d="M6 0v13M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </p>
-        <ol className="traj rv" aria-label="Parcours, du plus ancien au plus récent" style={{ "--traj-n": xpShown.length }}>
-          {xpShown.map((x) => (
-            <li className="traj-step" key={x.id}>
-              <span className="traj-years">{yearsLabel(x)}</span>
-              <span className="traj-dot" aria-hidden="true"/>
-              <h3 className="traj-org">{x.org}</h3>
-              <p className="traj-role">{x.role} {x.status && <span className="xp-status">{x.status}</span>}</p>
-              {x.takeaway && <p className="traj-take">{x.takeaway}</p>}
-              {x.project && projects.some((pp) => pp.id === x.project) && (
-                <button type="button" className="proof-link traj-link" onClick={() => onProject(x.project)}>
-                  Voir le projet<span className="sr-only"> {projects.find((pp) => pp.id === x.project)?.title}</span>
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
+        <ParcoursArc items={xpShown} projects={projects} onProject={onProject} Planet={ParcoursPlanet}/>
         <h3 className="edu-title rv">Formation</h3>
         <div className="tl-grid">
           {EDUCATION.map((item) => (
