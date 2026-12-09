@@ -23,7 +23,7 @@
 .ign-stage{position:relative;width:200px;height:200px;display:grid;place-items:center;opacity:0;perspective:800px;transition:opacity var(--dur-3) var(--ease-standard)}
 .ign-show .ign-stage,.ign-ready .ign-stage,.ign-out .ign-stage{opacity:1}
 .ign-wait .ign-stage{opacity:0}
-.ign-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);transition:transform 700ms var(--ease-out),opacity 700ms var(--ease-out)}
+.ign-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);transition:transform var(--dur-4) var(--ease-out),opacity 700ms var(--ease-out)}
 .ign-track{fill:none;stroke:var(--line-1);stroke-width:1}
 .ign-arc{fill:none;stroke:var(--brand-400);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1 1;transition:stroke-dashoffset var(--dur-4) var(--ease-out)}
 .ign-glint{fill:none;stroke:var(--energy-300);stroke-width:2;stroke-linecap:round;stroke-dasharray:.08 .92;stroke-dashoffset:1;opacity:0}
@@ -48,7 +48,23 @@ body.tl-loading .afu{animation-play-state:paused}
 .planet-gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity var(--dur-5) var(--ease-out)}
 .planet-gl.is-ready canvas{opacity:1}
 .planet-gl-fb{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hero-planet3.planet-gl{position:absolute;transform:translate(calc(-50% + var(--plx,0px)),calc(30% + var(--ply,0px)))}
+/* Planète du hero : calque hors du cadre du hero pour pouvoir descendre jusqu'à « Qui suis-je » */
+.hero-zone{position:relative}
+/* le hero ne coupe plus que sur les côtés : ses halos se fondent dans la section suivante au lieu de s'arrêter net */
+.hero-outer{overflow:hidden;overflow-x:clip;overflow-y:visible}
+.hero-planet-layer{position:absolute;inset:0;z-index:1;pointer-events:none;overflow-x:clip}
+.hero-planet3.planet-gl{position:absolute;transform:translate(calc(-50% + var(--plx,0px)),calc(30% + var(--ply,0px))) scale(var(--pls,1));
+  /* --fm : 0 = la planète se fond dans le noir du hero ; 1 = sphère entière (pendant le vol) */
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(40% + var(--fm,0) * 60%),rgba(0,0,0,.6) calc(56% + var(--fm,0) * 50%),transparent calc(74% + var(--fm,0) * 40%));
+  mask-image:linear-gradient(180deg,#000 calc(40% + var(--fm,0) * 60%),rgba(0,0,0,.6) calc(56% + var(--fm,0) * 50%),transparent calc(74% + var(--fm,0) * 40%))}
+/* le contenu du hero s'élève et s'efface un peu plus vite que la page (style posé par le JS) ;
+   parallaxe souris : le JS pose la cible, la transition (jouée par le compositeur) fait le reste */
+.hero-cwrap{will-change:transform,opacity}
+.hero-castro-in{transform:perspective(900px);transition:transform var(--dur-4) var(--ease-out);will-change:transform}
+.hero-line1,.hero-line2{transition:transform var(--dur-4) var(--ease-out);will-change:transform}
+@media (prefers-reduced-motion: reduce){.hero-castro-in,.hero-line1,.hero-line2{transition:none}}
+html.lenis,html.lenis body{height:auto}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .planet-cell .planet-gl{width:100%;height:100%;min-height:220px}
 
 /* ── Hero : spécialités en ligne typographique (plus de pills) ──────────── */
@@ -282,4 +298,21 @@ body.tl-countdown .sun-layer{opacity:0}
 .nlinks button:hover::after,.nlinks button:focus-visible::after{transform:scaleX(.35)}
 .nlinks button.on{color:var(--ink-1,#fff);text-shadow:0 0 .01px currentColor,.35px 0 0 currentColor}
 .nlinks button.on::after{transform:scaleX(1)}
-@media (forced-colors: active){.nlinks button::after{background:CanvasText;forced-color-adjust:none}}
+/* indicateur unique qui glisse (posé par le JS) : remplace le trait propre à chaque bouton */
+.nlinks{position:relative}
+.nlinks.has-ind::after{content:"";position:absolute;left:0;bottom:-6px;width:var(--ind-w,0);height:3px;border-radius:3px;background:var(--brand-400);opacity:var(--ind-o,0);transform:translateX(var(--ind-x,0));transition:transform var(--dur-3) var(--ease-out),width var(--dur-3) var(--ease-out),opacity var(--dur-2) var(--ease-standard);pointer-events:none}
+.nlinks.has-ind button.on::after{transform:scaleX(0)}
+.nlinks.has-ind button.on:hover::after{transform:scaleX(0)}
+@media (forced-colors: active){.nlinks button::after,.nlinks.has-ind::after{background:CanvasText;forced-color-adjust:none}}
+/* ── Titres de section : le texte monte d'une ligne masquée (une seule fois) ── */
+/* masque (et non clip-path, que l'IntersectionObserver prendrait pour une boîte vide) */
+.stit.rv{opacity:1;transform:translate3d(0,.4em,0);
+  -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 50%);mask-image:linear-gradient(180deg,#000 50%,transparent 50%);
+  -webkit-mask-size:100% 200%;mask-size:100% 200%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0 100%;mask-position:0 100%;
+  transition:transform var(--dur-5) var(--ease-out),-webkit-mask-position var(--dur-5) var(--ease-out),mask-position var(--dur-5) var(--ease-out)}
+.stit.rv.vis{transform:none;-webkit-mask-position:0 0;mask-position:0 0}
+@media (prefers-reduced-motion: reduce){
+  .nlinks.has-ind::after{transition:none}
+  .stit.rv,.stit.rv.vis{transform:none;-webkit-mask-image:none;mask-image:none;transition:none}
+}

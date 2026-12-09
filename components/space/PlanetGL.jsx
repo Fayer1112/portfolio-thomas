@@ -32,6 +32,10 @@ uniform sampler2D uTex;
 uniform vec3 uLight;     // direction vers le soleil (normalisée)
 uniform vec3 cDeep; uniform vec3 cMid; uniform vec3 cHi; uniform vec3 cRim; uniform vec3 cSun;
 uniform float uScale;    // rayon de la planète en unités écran
+uniform float uBody;     // 1 : planète visible ; 0 : anneau seul (la planète du hero vient s'y loger)
+uniform float uHole;     // la sphère, même invisible, masque l'arrière de l'anneau (0..1)
+uniform float uRingVis;  // opacité de l'anneau (0 : seule son ombre est portée)
+uniform float uShadow;   // force de l'ombre de l'anneau sur la planète
 
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -93,7 +97,7 @@ void main(){
     // ombre de l'anneau sur la planète
     float sh=1.;
     if(uRing>.5){ float dn=dot(L,nrm); if(abs(dn)>1e-4){ float t=-dot(p,nrm)/dn; vec3 s=p+L*t; float r=length(s);
-      if(t>0.) sh=1.-.55*smoothstep(1.35-.02,1.35+.02,r)*(1.-smoothstep(2.35-.02,2.35+.02,r)); } }
+      if(t>0.) sh=1.-.55*uShadow*smoothstep(1.35-.02,1.35+.02,r)*(1.-smoothstep(2.35-.02,2.35+.02,r)); } }
     vec3 lit=base*(.06+1.15*diff*sh)*mix(vec3(1.),cSun,.35*term);
     float fres=pow(1.-max(dot(N,-rd),0.),3.);
     lit+=cRim*fres*(.35+.65*smoothstep(-.4,.4,dot(N,-L)*.5+.5))*.9;   // atmosphère, contre-jour violet
@@ -119,10 +123,13 @@ void main(){
     float bb=dot(pR,L); float Ds=sqrt(max(dot(pR,pR)-bb*bb,0.));
     float sh=(-bb>0.)?mix(.25,1.,smoothstep(1.-.025,1.+.025,Ds)):1.;
     rc*= (.3+.9*sh)*mix(vec3(1.),cSun,.25);
+    a*=uRingVis;
     ring=vec4(rc*a,a);
   }
   // composition dans l'ordre de profondeur (prémultiplié)
-  if(tR<tS){ col=ring+planet*(1.-ring.a); } else { col=planet+ring*(1.-planet.a); }
+  vec4 body=planet*uBody;
+  float occ=planet.a*max(uBody,uHole);
+  if(tR<tS){ col=ring+body*(1.-ring.a); } else { col=body+ring*(1.-occ); }
   gl_FragColor=col;
 }`.replace("transpose3(tilt)", "mat3(tilt[0][0],tilt[1][0],tilt[2][0],tilt[0][1],tilt[1][1],tilt[2][1],tilt[0][2],tilt[1][2],tilt[2][2])");
 
@@ -134,6 +141,10 @@ const PALETTES = {
   dusk:   { deep: "#140A33", mid: "#46239A", hi: "#A78BFA", rim: "#7C3AED", sun: "#FFC27A" },
 };
 
+// horloge commune : deux planètes de même période tournent en phase (raccord du vol hero → Présentation)
+let T0 = 0;
+const clock = () => (T0 || (T0 = performance.now()));
+
 export const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export default function PlanetGL({
@@ -142,7 +153,12 @@ export default function PlanetGL({
   period = 110, palette = "violet", texture,
   parallax = 10, scrollParallax = 0.06,
   fallback, onReady, label,
+  driver, wake,
 }) {
+  // driver(o, api) : appelé à chaque image, peut déplacer/mettre à l'échelle la planète et régler ses uniforms.
+  // wake() : vrai si la planète doit tourner même hors écran (elle est en train d'y entrer par transformation).
+  const driverRef = useRef(driver); driverRef.current = driver;
+  const wakeRef = useRef(wake); wakeRef.current = wake;
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const fbRef = useRef(null);
@@ -151,7 +167,7 @@ export default function PlanetGL({
     if (!wrap || !cv) return;
     const still = reducedMotion();
     let gl = null;
-    try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true }); } catch { gl = null; }
+    try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false /* bords déjà lissés dans le shader : le MSAA ne servait à rien */ }); } catch { gl = null; }
     gl?.getExtension("OES_standard_derivatives");
     if (!gl) { cv.style.display = "none"; if (fbRef.current) fbRef.current.style.display = "block"; onReady?.(); return; }
 
@@ -182,6 +198,14 @@ export default function PlanetGL({
     gl.uniform3f(U("uLight"), l[0] / ln, l[1] / ln, l[2] / ln);
     gl.uniform1f(U("uTilt"), tilt); gl.uniform1f(U("uView"), view); gl.uniform1f(U("uRing"), ring ? 1 : 0);
     gl.uniform1f(U("uScale"), scale); gl.uniform1f(U("uHasTex"), 0);
+    gl.uniform1f(U("uBody"), 1); gl.uniform1f(U("uHole"), 0); gl.uniform1f(U("uRingVis"), 1); gl.uniform1f(U("uShadow"), 1);
+    const ucache = {};
+    const api = {
+      wrap, pal,
+      f1: (k, v) => { if (ucache[k] !== v) { ucache[k] = v; gl.uniform1f(U(k), v); } },
+      f3: (k, a) => gl.uniform3fv(U(k), a),
+      prev: { x: 0, y: 0, s: 1 },
+    };
     const uRes = U("uRes"), uRot = U("uRot");
 
     let alive = true, visible = false, raf = 0, drawn = false;
@@ -210,9 +234,13 @@ export default function PlanetGL({
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // surface douce : 1,5 suffit (44 % de pixels en moins qu'à 2)
       const w = Math.round(cv.clientWidth * dpr), hh = Math.round(cv.clientHeight * dpr);
-      if (w && hh && (w !== cv.width || hh !== cv.height)) { cv.width = w; cv.height = hh; if (still || !visible) draw(0.9); }
+      if (w && hh && (w !== cv.width || hh !== cv.height)) {
+        cv.width = w; cv.height = hh;
+        if (!still) driverRef.current?.({ x: 0, y: 0, s: 1, init: true }, api);
+        if (still || !visible) draw(0.9);
+      }
     };
     const ro = new ResizeObserver(resize); ro.observe(cv); resize();
 
@@ -221,19 +249,26 @@ export default function PlanetGL({
     const onMove = (e) => { target.x = (e.clientX / window.innerWidth - 0.5) * 2; target.y = (e.clientY / window.innerHeight - 0.5) * 2; };
     if (!still && parallax) window.addEventListener("pointermove", onMove, { passive: true });
 
-    const t0 = performance.now();
+    const t0 = clock();
+    const awake = () => visible || !!wakeRef.current?.();
     const loop = (now) => {
-      if (!alive || !visible) { raf = 0; return; }
-      const rot = 0.9 + ((now - t0) / 1000) * (Math.PI * 2 / period);
-      draw(rot);
+      if (!alive || !awake()) { raf = 0; return; }
       cur.x += (target.x - cur.x) * 0.05; cur.y += (target.y - cur.y) * 0.05;
       const r = wrap.getBoundingClientRect();
-      const sy = scrollParallax ? (r.top + r.height / 2 - window.innerHeight / 2) * -scrollParallax : 0;
-      wrap.style.setProperty("--plx", `${(cur.x * parallax).toFixed(2)}px`);
-      wrap.style.setProperty("--ply", `${(cur.y * parallax * 0.6 + sy).toFixed(2)}px`);
+      const sy = scrollParallax ? (r.top + r.height / 2 - window.innerHeight / 2 - api.prev.y) * -scrollParallax : 0;
+      const o = { x: cur.x * parallax, y: cur.y * parallax * 0.6 + sy, s: 1, rect: r };
+      driverRef.current?.(o, api);
+      const rot = 0.9 + ((now - t0) / 1000) * (Math.PI * 2 / period);
+      if (!o.skip) draw(rot);
+      if (o.x !== api.prev.x) wrap.style.setProperty("--plx", `${o.x.toFixed(2)}px`);
+      if (o.y !== api.prev.y) wrap.style.setProperty("--ply", `${o.y.toFixed(2)}px`);
+      if (o.s !== api.prev.s) wrap.style.setProperty("--pls", o.s.toFixed(4));
+      api.prev = { x: o.x, y: o.y, s: o.s };
       raf = requestAnimationFrame(loop);
     };
-    const start = () => { if (!raf && visible && !still && !document.hidden) raf = requestAnimationFrame(loop); };
+    const start = () => { if (!raf && awake() && !still && !document.hidden) raf = requestAnimationFrame(loop); };
+    const onScroll = () => { if (!raf && wakeRef.current) start(); };
+    if (!still && wake) window.addEventListener("scroll", onScroll, { passive: true });
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (still) { if (visible && !drawn) draw(0.9); } else start(); }, { rootMargin: "100px" });
     io.observe(wrap);
     const onVis = () => start();
@@ -242,7 +277,7 @@ export default function PlanetGL({
 
     return () => {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      window.removeEventListener("pointermove", onMove); document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointermove", onMove); window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", onVis);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps

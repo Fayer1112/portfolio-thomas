@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
 import PlanetGL from "./space/PlanetGL";
+import { HERO, heroDriver, heroWake, startHeroFlight } from "./space/heroFlight";
+import { startSmoothScroll } from "./space/smoothScroll";
 import ParcoursList from "./content/ParcoursList";
 import SunActive from "./space/SunActive";
 import BlackHole from "./space/BlackHole";
@@ -56,16 +58,22 @@ const COVER_DEFS = {
 };
 
 // ── HOOKS ─────────────────────────────────────────────────────────────────────
+// Un seul observateur pour toute la page : chaque bloc .rv apparaît une fois, y compris ceux
+// ajoutés plus tard (projets chargés, sections différées) et après un saut d'ancre.
 function useReveal() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const obs = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("vis"); }),
+      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vis"); obs.unobserve(e.target); } }),
       { threshold: 0.08 }
     );
-    document.querySelectorAll(".rv").forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  });
+    const scan = () => document.querySelectorAll(".rv:not(.vis)").forEach((el) => obs.observe(el));
+    scan();
+    let t = 0;
+    const mo = new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; scan(); }); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { obs.disconnect(); mo.disconnect(); cancelAnimationFrame(t); };
+  }, []);
 }
 
 // ── ANALYTICS — mesure maison exemptée CNIL (voir components/analytics/tracker.js) ──
@@ -1049,6 +1057,25 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Un seul trait sous la navigation, qui glisse d'une rubrique à l'autre au lieu de clignoter
+  const nlinksRef = useRef(null);
+  useEffect(() => {
+    const ul = nlinksRef.current;
+    if (!ul) return;
+    const place = () => {
+      const b = active && ul.querySelector("button.on");
+      if (!b) { ul.style.setProperty("--ind-o", "0"); return; }
+      ul.style.setProperty("--ind-x", `${b.offsetLeft}px`);   // la liste est le parent positionné
+      ul.style.setProperty("--ind-w", `${b.offsetWidth}px`);
+      ul.style.setProperty("--ind-o", "1");
+      ul.classList.add("has-ind");
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active]);
+
   return (
     <>
       <nav className={`nav${scrolled ? " sc" : ""}`} style={{ zIndex: mobOpen ? 50 : 100, transform: hidden ? "translateY(-100%)" : "translateY(0)", transition:"transform .35s ease", pointerEvents: hidden ? "none" : "auto" }}>
@@ -1056,7 +1083,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
           <div className="nlogo-mark" dangerouslySetInnerHTML={{ __html: LOGO_SVG }}/>
           <span className="nlogo-txt">Thomas Leloup</span>
         </div>
-        <ul className="nlinks">
+        <ul className="nlinks" ref={nlinksRef}>
           {links.map(([id,lbl]) => <li key={id}><button className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined} onClick={() => go(id)}>{lbl}</button></li>)}
         </ul>
         <a className="ncv btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
@@ -1102,19 +1129,49 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
   const [scrolled, setScrolled] = useState(false);
   const [goAdmin, setGoAdmin] = useState(false);
   const [dhVisible, setDhVisible] = useState(false);
-  const [px, setPx] = useState({ x:0, y:0 });
   const [mobCtaMode, setMobCtaMode] = useState("projects"); // "projects" | "contact"
   const [mobCtaVisible, setMobCtaVisible] = useState(false);
   const heroRef = useRef(null);
   const dhRef = useRef(null);
-  useReveal();
 
-  const handleHeroMouse = useCallback((e) => {
-    if (!heroRef.current) return;
-    const r = heroRef.current.getBoundingClientRect();
-    setPx({ x:((e.clientX-r.left)/r.width-.5)*2, y:((e.clientY-r.top)/r.height-.5)*2 });
+  // Parallaxe du hero : la souris fixe une cible, le navigateur interpole la transformation
+  // (transition CSS, jouée par le compositeur : fluide même quand le fil principal dessine la planète).
+  // Aucun rendu React, aucune variable héritée recalculée sur tout le hero.
+  const hxRef = useRef({ x:0, y:0, raf:0 });
+  const applyHeroPx = useCallback(() => {
+    const h = hxRef.current; h.raf = 0;
+    const el = heroRef.current;
+    if (!el) return;
+    const { x, y } = h;
+    const set = (sel, t) => { const n = el.querySelector(sel); if (n) n.style.transform = t; };
+    set(".hero-castro-in", `perspective(900px) translate3d(${x*18}px, ${y*12}px, 0) rotateY(${-x*4}deg) rotateX(${y*2.5}deg)`);
+    set(".hero-line1", `translate3d(${x*-7}px, ${y*-4}px, 0)`);
+    set(".hero-line2", `translate3d(${x*-10}px, ${y*-6}px, 0)`);
   }, []);
-  const handleHeroLeave = useCallback(() => setPx({ x:0, y:0 }), []);
+  const handleHeroMouse = useCallback((e) => {
+    if (!heroRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = heroRef.current.getBoundingClientRect();
+    hxRef.current.x = ((e.clientX-r.left)/r.width-.5)*2; hxRef.current.y = ((e.clientY-r.top)/r.height-.5)*2;
+    if (!hxRef.current.raf) hxRef.current.raf = requestAnimationFrame(applyHeroPx);
+  }, [applyHeroPx]);
+  const handleHeroLeave = useCallback(() => { hxRef.current.x = 0; hxRef.current.y = 0; if (!hxRef.current.raf) hxRef.current.raf = requestAnimationFrame(applyHeroPx); }, [applyHeroPx]);
+  useEffect(() => () => cancelAnimationFrame(hxRef.current.raf), []);
+
+  // Vol de la planète du hero (lié au scroll) et sortie douce du contenu du hero
+  useEffect(() => {
+    // directement sur le bloc de contenu (pas de variable héritée par tout le hero), et seulement si la valeur change
+    const el = heroRef.current?.querySelector(".hero-cwrap");
+    let last = -1;
+    const stop = startHeroFlight((f) => {
+      const k = Math.round(Math.min(1, f.raw * 1.8) * 1000) / 1000;
+      if (!el || k === last) return; last = k;
+      el.style.transform = k ? `translate3d(0, ${(-72 * k).toFixed(1)}px, 0)` : "";
+      el.style.opacity = k ? (1 - k * 0.9).toFixed(3) : "";
+    });
+    return () => { stop(); if (el) { el.style.transform = ""; el.style.opacity = ""; } };
+  }, []);
+  // Défilement amorti à la molette (desktop), coupé en mouvement réduit
+  useEffect(() => startSmoothScroll(), []);
 
   useEffect(() => {
     const fn = () => {
@@ -1169,27 +1226,32 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       <main id="main">
       {/* ── HERO ── */}
+      <div className="hero-zone">
+      {/* Planète du hero : hors du cadre du hero (qui coupe ce qui dépasse) pour pouvoir
+          descendre jusqu'à l'anneau de « Qui suis-je » au scroll, et en remonter. */}
+      <div className="hero-planet-layer" aria-hidden="true">
+        <PlanetGL className="hero-planet3" scale={HERO.scale} view={HERO.view} tilt={HERO.tilt} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/hero-planet/f_0001.webp" onReady={markHeroReady}
+          driver={heroDriver} wake={heroWake}/>
+      </div>
       <div className="hero-outer" ref={heroRef} onMouseMove={handleHeroMouse} onMouseLeave={handleHeroLeave}>
         {/* Background atmosphere */}
-        <div className="hero-spotlight" style={{ transform:`translate(calc(-50% + ${px.x*25}px), calc(-50% + ${px.y*15}px))` }}/>
-        <div className="hero-blob" style={{ transform:`translate(${px.x*-20}px, ${px.y*-12}px)` }}/>
+        <div className="hero-spotlight"/>
+        <div className="hero-blob"/>
 
         <section className="hero hero-c" id="hero">
-          {/* Planète géante qui se fond dans le noir — arrière-plan du hero */}
-          <PlanetGL className="hero-planet3" scale={1.0} view={0.3} tilt={-0.1} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/hero-planet/f_0001.webp" onReady={markHeroReady}/>
           <div className="hero-cwrap">
             {/* Sandwich 3D : « Thomas » derrière l'astronaute, « Leloup » devant.
                 L'animation d'entrée est portée par cstage (pas le h1) pour ne pas
                 créer de stacking context qui emprisonnerait les z-index des lignes. */}
             <div className="hero-cstage afu d1">
               <div className="hero-castro" aria-hidden="true">
-                <div style={{ transform:`perspective(900px) translate3d(${px.x*18}px, ${px.y*12}px, 0) rotateY(${-px.x*4}deg) rotateX(${px.y*2.5}deg)`, transition:"transform .18s ease-out" }}>
+                <div className="hero-castro-in">
                   <img src="/astro-fly.webp" alt="" fetchPriority="high" width="1280" height="832" style={{ width:"100%", height:"auto", display:"block" }}/>
                 </div>
               </div>
               <h1 className="hero-h1c">
-                <span className="hero-name-grad hero-line1" style={{ transform:`translate(${px.x*-7}px, ${px.y*-4}px)`, transition:"transform .18s ease-out" }}>Thomas</span>{" "}
-                <span className="hero-name-grad hero-line2" style={{ transform:`translate(${px.x*-10}px, ${px.y*-6}px)`, transition:"transform .18s ease-out" }}>Leloup</span>
+                <span className="hero-name-grad hero-line1">Thomas</span>{" "}
+                <span className="hero-name-grad hero-line2">Leloup</span>
               </h1>
             </div>
             <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>
@@ -1214,6 +1276,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           </div>
 
         </section>
+      </div>
       </div>
 
       {/* ── QUI SUIS-JE ── */}
@@ -1364,6 +1427,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
   const [pastHero, setPastHero] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [lb, setLb] = useState(null);
+  useEffect(() => startSmoothScroll(), []);   // même défilement amorti que l'accueil
   const lastScrollY = useRef(0);
   useReveal();
   useProjectTracker(true);
