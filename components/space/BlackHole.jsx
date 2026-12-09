@@ -4,7 +4,7 @@ import FrameSequence from "./FrameSequence";
 import { rocketPose, rocketTransform } from "./blackHoleRocket";
 
 /*
-  Trou noir — transition de chapitre avant Projets (rendu Blender, 120 images).
+  Trou noir — transition de chapitre après Projets (rendu Blender, 120 images).
   1. Approche : tant qu'il entre dans l'écran, il vient vers nous (échelle 0,6 → 1),
      halo violet diffus qui respire. Rien n'est piloté image par image par le scroll.
   2. Déclenché (en descendant seulement) : quand sa section est bien à l'écran, on la cadre,
