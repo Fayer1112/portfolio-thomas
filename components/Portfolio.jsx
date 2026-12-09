@@ -1134,33 +1134,41 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
   const heroRef = useRef(null);
   const dhRef = useRef(null);
 
-  // Parallaxe du hero : variables CSS amorties image par image, sans rendu React à chaque mouvement de souris
-  const hxRef = useRef({ tx:0, ty:0, x:0, y:0, raf:0 });
-  const runHeroPx = useCallback(() => {
-    const h = hxRef.current;
-    if (h.raf) return;
-    const tick = () => {
-      h.x += (h.tx - h.x) * 0.12; h.y += (h.ty - h.y) * 0.12;
-      const el = heroRef.current;
-      if (el) { el.style.setProperty("--hx", h.x.toFixed(4)); el.style.setProperty("--hy", h.y.toFixed(4)); }
-      h.raf = (Math.abs(h.tx - h.x) + Math.abs(h.ty - h.y) > 0.001) ? requestAnimationFrame(tick) : 0;
-    };
-    h.raf = requestAnimationFrame(tick);
+  // Parallaxe du hero : la souris fixe une cible, le navigateur interpole la transformation
+  // (transition CSS, jouée par le compositeur : fluide même quand le fil principal dessine la planète).
+  // Aucun rendu React, aucune variable héritée recalculée sur tout le hero.
+  const hxRef = useRef({ x:0, y:0, raf:0 });
+  const applyHeroPx = useCallback(() => {
+    const h = hxRef.current; h.raf = 0;
+    const el = heroRef.current;
+    if (!el) return;
+    const { x, y } = h;
+    const set = (sel, t) => { const n = el.querySelector(sel); if (n) n.style.transform = t; };
+    set(".hero-castro-in", `perspective(900px) translate3d(${x*18}px, ${y*12}px, 0) rotateY(${-x*4}deg) rotateX(${y*2.5}deg)`);
+    set(".hero-line1", `translate3d(${x*-7}px, ${y*-4}px, 0)`);
+    set(".hero-line2", `translate3d(${x*-10}px, ${y*-6}px, 0)`);
   }, []);
   const handleHeroMouse = useCallback((e) => {
     if (!heroRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = heroRef.current.getBoundingClientRect();
-    hxRef.current.tx = ((e.clientX-r.left)/r.width-.5)*2; hxRef.current.ty = ((e.clientY-r.top)/r.height-.5)*2;
-    runHeroPx();
-  }, [runHeroPx]);
-  const handleHeroLeave = useCallback(() => { hxRef.current.tx = 0; hxRef.current.ty = 0; runHeroPx(); }, [runHeroPx]);
+    hxRef.current.x = ((e.clientX-r.left)/r.width-.5)*2; hxRef.current.y = ((e.clientY-r.top)/r.height-.5)*2;
+    if (!hxRef.current.raf) hxRef.current.raf = requestAnimationFrame(applyHeroPx);
+  }, [applyHeroPx]);
+  const handleHeroLeave = useCallback(() => { hxRef.current.x = 0; hxRef.current.y = 0; if (!hxRef.current.raf) hxRef.current.raf = requestAnimationFrame(applyHeroPx); }, [applyHeroPx]);
   useEffect(() => () => cancelAnimationFrame(hxRef.current.raf), []);
 
   // Vol de la planète du hero (lié au scroll) et sortie douce du contenu du hero
   useEffect(() => {
-    const el = heroRef.current;
-    const stop = startHeroFlight((f) => { el?.style.setProperty("--hero-out", Math.min(1, f.raw * 1.8).toFixed(3)); });
-    return () => { stop(); el?.style.removeProperty("--hero-out"); };
+    // directement sur le bloc de contenu (pas de variable héritée par tout le hero), et seulement si la valeur change
+    const el = heroRef.current?.querySelector(".hero-cwrap");
+    let last = -1;
+    const stop = startHeroFlight((f) => {
+      const k = Math.round(Math.min(1, f.raw * 1.8) * 1000) / 1000;
+      if (!el || k === last) return; last = k;
+      el.style.transform = k ? `translate3d(0, ${(-72 * k).toFixed(1)}px, 0)` : "";
+      el.style.opacity = k ? (1 - k * 0.9).toFixed(3) : "";
+    });
+    return () => { stop(); if (el) { el.style.transform = ""; el.style.opacity = ""; } };
   }, []);
   // Défilement amorti à la molette (desktop), coupé en mouvement réduit
   useEffect(() => startSmoothScroll(), []);
@@ -1227,8 +1235,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       </div>
       <div className="hero-outer" ref={heroRef} onMouseMove={handleHeroMouse} onMouseLeave={handleHeroLeave}>
         {/* Background atmosphere */}
-        <div className="hero-spotlight" style={{ transform:"translate(calc(-50% + var(--hx,0) * 25px), calc(-50% + var(--hy,0) * 15px))" }}/>
-        <div className="hero-blob" style={{ transform:"translate(calc(var(--hx,0) * -20px), calc(var(--hy,0) * -12px))" }}/>
+        <div className="hero-spotlight"/>
+        <div className="hero-blob"/>
 
         <section className="hero hero-c" id="hero">
           <div className="hero-cwrap">
@@ -1237,13 +1245,13 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
                 créer de stacking context qui emprisonnerait les z-index des lignes. */}
             <div className="hero-cstage afu d1">
               <div className="hero-castro" aria-hidden="true">
-                <div style={{ transform:"perspective(900px) translate3d(calc(var(--hx,0) * 18px), calc(var(--hy,0) * 12px), 0) rotateY(calc(var(--hx,0) * -4deg)) rotateX(calc(var(--hy,0) * 2.5deg))" }}>
+                <div className="hero-castro-in">
                   <img src="/astro-fly.webp" alt="" fetchPriority="high" width="1280" height="832" style={{ width:"100%", height:"auto", display:"block" }}/>
                 </div>
               </div>
               <h1 className="hero-h1c">
-                <span className="hero-name-grad hero-line1" style={{ transform:"translate(calc(var(--hx,0) * -7px), calc(var(--hy,0) * -4px))" }}>Thomas</span>{" "}
-                <span className="hero-name-grad hero-line2" style={{ transform:"translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -6px))" }}>Leloup</span>
+                <span className="hero-name-grad hero-line1">Thomas</span>{" "}
+                <span className="hero-name-grad hero-line2">Leloup</span>
               </h1>
             </div>
             <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>

@@ -23,7 +23,7 @@
 .ign-stage{position:relative;width:200px;height:200px;display:grid;place-items:center;opacity:0;perspective:800px;transition:opacity var(--dur-3) var(--ease-standard)}
 .ign-show .ign-stage,.ign-ready .ign-stage,.ign-out .ign-stage{opacity:1}
 .ign-wait .ign-stage{opacity:0}
-.ign-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);transition:transform 700ms var(--ease-out),opacity 700ms var(--ease-out)}
+.ign-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);transition:transform var(--dur-4) var(--ease-out),opacity 700ms var(--ease-out)}
 .ign-track{fill:none;stroke:var(--line-1);stroke-width:1}
 .ign-arc{fill:none;stroke:var(--brand-400);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1 1;transition:stroke-dashoffset var(--dur-4) var(--ease-out)}
 .ign-glint{fill:none;stroke:var(--energy-300);stroke-width:2;stroke-linecap:round;stroke-dasharray:.08 .92;stroke-dashoffset:1;opacity:0}
@@ -57,8 +57,12 @@ body.tl-loading .afu{animation-play-state:paused}
   /* --fm : 0 = la planète se fond dans le noir du hero ; 1 = sphère entière (pendant le vol) */
   -webkit-mask-image:linear-gradient(180deg,#000 calc(40% + var(--fm,0) * 60%),rgba(0,0,0,.6) calc(56% + var(--fm,0) * 50%),transparent calc(74% + var(--fm,0) * 40%));
   mask-image:linear-gradient(180deg,#000 calc(40% + var(--fm,0) * 60%),rgba(0,0,0,.6) calc(56% + var(--fm,0) * 50%),transparent calc(74% + var(--fm,0) * 40%))}
-/* le contenu du hero s'élève et s'efface un peu plus vite que la page : la planète, elle, descend */
-.hero-cwrap{transform:translate3d(0,calc(var(--hero-out,0) * -72px),0);opacity:calc(1 - var(--hero-out,0) * .9)}
+/* le contenu du hero s'élève et s'efface un peu plus vite que la page (style posé par le JS) ;
+   parallaxe souris : le JS pose la cible, la transition (jouée par le compositeur) fait le reste */
+.hero-cwrap{will-change:transform,opacity}
+.hero-castro-in{transform:perspective(900px);transition:transform var(--dur-4) var(--ease-out);will-change:transform}
+.hero-line1,.hero-line2{transition:transform var(--dur-4) var(--ease-out);will-change:transform}
+@media (prefers-reduced-motion: reduce){.hero-castro-in,.hero-line1,.hero-line2{transition:none}}
 html.lenis,html.lenis body{height:auto}
 html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .planet-cell .planet-gl{width:100%;height:100%;min-height:220px}
