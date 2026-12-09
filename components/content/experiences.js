@@ -48,6 +48,19 @@ export const DEFAULT_EXPERIENCES = [
     visible: true,
   },
   {
+    id: "l9",
+    org: "L9",
+    role: "Designer",
+    status: "Freelance",
+    start: "2022-07",
+    end: "",
+    takeaway: "",
+    project: "",
+    // en parallèle des autres postes : ne s'ajoute pas au total d'années
+    countInTotal: false,
+    visible: true,
+  },
+  {
     id: "air-france",
     org: "Air France",
     role: "Product Designer",
@@ -194,7 +207,9 @@ export function splitExperiences(list, n = SHOWN_COUNT) {
   const sorted = (list || [])
     .filter((x) => x.visible)
     .sort((a, b) => toIdx(b.start) - toIdx(a.start));
-  return { recent: sorted.slice(0, n), earlier: sorted.slice(n) };
+  // Une activité toujours en cours reste détaillée, même si elle a commencé tôt
+  const recent = sorted.filter((x, i) => i < n || !x.end);
+  return { recent, earlier: sorted.filter((x) => !recent.includes(x)) };
 }
 
 /** "2021 – 2022", "2026", ou "2026 – aujourd'hui". */
