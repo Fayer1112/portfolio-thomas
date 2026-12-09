@@ -1392,7 +1392,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       <footer className="foot">
         <div className="foot-copy">© {new Date().getFullYear()} Thomas Leloup</div>
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer B2B · Niort, bientôt Québec</span>
+          <span style={{ color:"var(--tx3)", fontSize:12 }}>Product Designer B2B · Niort, région parisienne et mobilité nationale</span>
           <a href="/mentions-legales" style={{ color:"var(--tx3)", fontSize:12, textDecoration:"underline", textUnderlineOffset:3 }}>Mentions légales</a>
         </div>
         <button type="button" className="foot-admin-btn" onClick={() => setGoAdmin(true)}>
@@ -1748,7 +1748,6 @@ function ContactForm({ onTrack }) {
           <label className="cform-label" htmlFor="cf-subject">Objet</label>
           <select id="cf-subject" className="cform-select" value={form.subject} onChange={(e) => set("subject", e.target.value)}>
             <option value="CDI">Opportunité CDI</option>
-            <option value="Québec / PVT">Candidature Québec / PVT</option>
             <option value="Freelance">Mission freelance</option>
             <option value="Conseil">Mission de conseil</option>
             <option value="Collaboration">Collaboration / Partenariat</option>

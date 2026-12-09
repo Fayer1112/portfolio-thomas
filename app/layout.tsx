@@ -6,10 +6,10 @@ import "../styles/refonte.css";
 import "../styles/grid.css";
 
 const BASE = "https://www.thomas-leloup.fr";
-const HOME_TITLE = "Thomas Leloup · Product Designer B2B à Niort, bientôt Québec";
+const HOME_TITLE = "Thomas Leloup · Product Designer B2B à Niort et en région parisienne";
 const IS_PROD = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 const DESCRIPTION =
-  "Thomas Leloup, Product Designer B2B à Niort : design systems, accessibilité et code. Applications métier pour Air France et la MAIF. Bientôt à Québec (PVT).";
+  "Thomas Leloup, Product Designer B2B à Niort : design systems, accessibilité et code. Applications métier pour Air France et la MAIF. Disponible à Niort, en région parisienne et en mobilité nationale.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     "Accessibilité",
     "Freelance",
     "Niort",
-    "Québec",
+    "Région parisienne",
     "Thomas Leloup",
   ],
   authors: [{ name: "Thomas Leloup", url: BASE }],
