@@ -80,7 +80,8 @@
 .pm-sub{font:400 var(--fs-2)/1.5 var(--font-text);color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pm-tags{list-style:none;margin:var(--sp-1) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sp-1)}
 .pm-tags .ptag{font-size:var(--fs-1);padding:2px var(--sp-2);border-radius:var(--radius-s);color:var(--ink-2);background:rgba(7,8,15,.7);border:1px solid var(--line-2)}
-.pm-card .pcard-imp{margin-bottom:var(--sp-1);font-size:var(--fs-1)}
+.pm-result{font:400 var(--fs-1)/1.4 var(--font-text);color:var(--ink-2)}
+.pm-result b{font:700 var(--fs-3)/1 var(--font-display);color:var(--ink-1);margin-right:var(--sp-1)}
 .pm-card .pcard-lock{font-size:var(--fs-1);top:var(--sp-3);left:var(--sp-3)}
 
 .pm-card-ai{background:var(--space-2)}
@@ -139,9 +140,6 @@
 .xp-total-n{font:800 clamp(40px,5vw,64px)/1 var(--font-display);color:var(--ink-1);letter-spacing:-.02em}
 .xp-total-l{font:500 var(--fs-2)/1.4 var(--font-text);color:var(--ink-2)}
 .xp-head .xp-lead{grid-column:span 7;margin:0}
-.traj-dir{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-7) 0 0;font:500 var(--fs-1)/1 var(--font-mono);color:var(--ink-3)}
-.traj-dir-arrow{color:var(--brand-300);flex:none}
-.traj-dir-v{display:none}
 .traj{list-style:none;margin:var(--sp-4) 0 0;padding:0 var(--sp-5) 0 0;display:grid;grid-template-columns:repeat(var(--traj-n,5),minmax(0,1fr));column-gap:var(--grid-gutter);position:relative}
 .traj::before{content:"";position:absolute;left:0;right:6px;top:35px;height:2px;margin-top:-.5px;background:linear-gradient(90deg,var(--line-2),var(--brand-400))}
 .traj::after{content:"";position:absolute;right:0;top:35px;width:10px;height:10px;margin-top:-5px;border-top:2px solid var(--brand-400);border-right:2px solid var(--brand-400);transform:rotate(45deg) translate(-2px,2px);transform-origin:center}
@@ -156,9 +154,6 @@
 @media (max-width:1024px){
   .xp-total{grid-column:1 / -1}
   .xp-head .xp-lead{grid-column:1 / -1}
-  .traj-dir{margin-top:var(--sp-6)}
-  .traj-dir-h{display:none}
-  .traj-dir-v{display:block}
   .traj{grid-template-columns:1fr;row-gap:var(--sp-6);padding:0 0 var(--sp-6) var(--sp-6)}
   .traj::before{left:5px;right:auto;top:6px;bottom:6px;width:2px;height:auto;margin:0;background:linear-gradient(180deg,var(--line-2),var(--brand-400))}
   .traj::after{left:1px;right:auto;top:auto;bottom:4px;margin:0;border-top:0;border-right:2px solid var(--brand-400);border-bottom:2px solid var(--brand-400);transform:rotate(45deg)}
@@ -359,11 +354,24 @@
 @media (min-width:1025px){ .dh-wrap.dh-solo>*{grid-column:3 / span 8} }
 
 /* Parcours */
-.traj-dir{margin-top:var(--sp-8)}
 .traj{margin-top:var(--sp-5)}
 .traj-take{max-width:34ch}
 .edu-title{margin-top:var(--sp-9)}
-.tl-grid{margin-top:var(--sp-6);gap:var(--grid-gutter)}
+
+/* Parcours et formation en liste sobre : dates et statut à gauche, poste et une phrase à droite */
+.xpl{list-style:none;margin:var(--sp-7) 0 0;padding:0;border-top:1px solid var(--line-2)}
+.xpl-edu{margin-top:var(--sp-5)}
+.xpl-row{display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));column-gap:var(--grid-gutter);row-gap:var(--sp-2);padding:var(--sp-5) 0;border-bottom:1px solid var(--line-2)}
+.xpl-when{grid-column:span 3;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);font:500 var(--fs-2)/1.4 var(--font-mono);color:var(--ink-3)}
+.xpl-body{grid-column:span 9;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);min-width:0}
+.xpl-title{margin:0;font:700 var(--fs-4)/1.3 var(--font-display);color:var(--ink-1)}
+.xpl-role{font:500 var(--fs-3)/1.3 var(--font-text);color:var(--ink-2)}
+.xpl-take{margin:0;max-width:65ch;font:400 var(--fs-2)/1.65 var(--font-text);color:var(--ink-2)}
+.xpl-status{align-self:flex-start}
+@media (max-width:768px){
+  .xpl-when,.xpl-body{grid-column:1 / -1}
+  .xpl-when{flex-direction:row;flex-wrap:wrap;align-items:center}
+}
 
 /* Recommandations */
 .tq{padding:var(--sp-7);gap:var(--sp-5)}
@@ -415,44 +423,6 @@
 }
 @media (min-width:1025px) and (max-height:760px){ .hero-scroll-hint{display:none} }
 
-/* ── Parcours en arc (schéma de Thomas) ──
-   Les cartes descendent de --f × --arc-h depuis le sommet de l'arc.
-   La planète occupe le creux sous la carte du milieu. */
-.arc-wrap{--arc-h:clamp(140px,15vw,210px);--arc-planet:clamp(220px,22vw,320px);position:relative;margin-top:var(--sp-5);padding-bottom:max(0px,calc(var(--arc-planet) - var(--arc-h) + var(--sp-6)))}
-.arc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--arc-n,5),minmax(0,1fr));column-gap:var(--sp-7);align-items:start;position:relative;z-index:1}
-.arc-step{margin-top:calc(var(--f,0) * var(--arc-h));display:flex;flex-direction:column;min-width:0}
-.arc-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-5);background:var(--space-1);border:1px solid var(--line-2);border-radius:var(--radius-l)}
-.arc-last .arc-card{border-color:var(--brand-400)}
-.arc-org{font:700 var(--fs-4)/1.2 var(--font-display);color:var(--ink-1);margin:0}
-.arc-role{font:500 var(--fs-2)/1.5 var(--font-text);color:var(--ink-2);margin:0;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
-.arc-take{font:400 var(--fs-2)/1.6 var(--font-text);color:var(--ink-2);margin:var(--sp-1) 0 0}
-.arc-link{margin-top:auto;padding-top:var(--sp-2)}
-.arc-dates{margin:var(--sp-3) 0 0;text-align:center;font:500 var(--fs-2)/1.4 var(--font-mono);color:var(--ink-3)}
-.arc-last .arc-dates{color:var(--brand-200)}
-.arc-rocket{position:absolute;right:var(--sp-5);bottom:calc(100% - 6px);width:auto;height:clamp(84px,8vw,112px);pointer-events:none;user-select:none}
-.arc-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-.arc-path{fill:none;stroke:none}
-.arc-trail-s0{stop-color:var(--brand-400);stop-opacity:.18}
-.arc-trail-s1{stop-color:var(--brand-400);stop-opacity:.7}
-.arc-trail-s2{stop-color:var(--brand-200);stop-opacity:1}
-.arc-trail-glow{opacity:.45}
-.arc-planet{position:absolute;left:50%;bottom:0;width:var(--arc-planet);height:var(--arc-planet);transform:translateX(-50%);z-index:0;pointer-events:none}
-.arc-planet .planet-gl{position:absolute;inset:-12%}
-@media (max-width:1024px){
-  .arc-wrap{padding:0 0 0 var(--sp-6)}
-  /* traînée verticale pleine : 2 px et presque transparente en haut (plus ancien), 8 px et lumineuse en bas (fusée) */
-  .arc-wrap::before{content:"";position:absolute;left:2px;top:var(--sp-5);bottom:var(--sp-5);width:8px;background:linear-gradient(to bottom,color-mix(in srgb,var(--brand-400) 20%,transparent),var(--brand-400) 60%,var(--brand-200));clip-path:polygon(3px 0,5px 0,8px 100%,0 100%)}
-  .arc-line,.arc-planet{display:none}
-  .arc{grid-template-columns:minmax(0,1fr);row-gap:var(--sp-6)}
-  .arc-step{margin-top:0;position:relative}
-  .arc-step::before{content:"";position:absolute;left:calc(-1 * var(--sp-6));top:var(--sp-6);width:12px;height:12px;border-radius:var(--radius-full);background:var(--space-0);border:2px solid var(--brand-400)}
-  .arc-last::before{background:var(--brand-400)}
-  .arc-last{margin-top:var(--sp-8)}
-  .arc-dates{text-align:left}
-  .arc-take{max-width:60ch}
-  .arc-rocket{height:88px}
-}
-
 /* ── Projets : recherche pleine largeur, filtres dessous, cartes en orbite ── */
 .pf-tools .pf-search{grid-column:1 / -1}
 .pf-tools .pf-search input{height:52px;font-size:var(--fs-3)}
@@ -487,27 +457,7 @@
   .po .pm-card-ai .pm-body{padding-top:140px}
 }
 
-/* ── Animations Parcours et Projets ──
-   Parcours : les cartes entrent l'une après l'autre, la courbe se trace, la fusée la suit
-   jusqu'à la dernière étape (piloté en JS). Projets : les cartes sortent de la planète vers leur place. */
-.arc-fly{position:absolute;left:0;top:0;z-index:3;height:clamp(84px,8vw,112px);aspect-ratio:264 / 600;opacity:0;pointer-events:none;will-change:transform}
-.arc-fly img{width:100%;height:100%;display:block}
-@media (min-width:1025px){ .arc-card .arc-rocket{display:none} }
-@media (max-width:1024px){ .arc-fly{display:none} }
-@keyframes arc-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes arc-line-in{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes arc-rocket-in{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
-@keyframes arc-planet-in{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
-.arc-wrap.js-anim:not(.is-in) .arc-step,.arc-wrap.js-anim:not(.is-in) .arc-planet{opacity:0}
-.arc-wrap.is-in .arc-step{animation:arc-in 300ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 90ms)}
-.arc-wrap.is-in .arc-planet{animation:arc-planet-in 900ms var(--ease-out) both}
-@media (max-width:1024px){
-  .arc-wrap::before{transform-origin:top}
-  .arc-wrap.js-anim:not(.is-in)::before{transform:scaleY(0)}
-  .arc-wrap.is-in::before{animation:arc-line-in 1200ms var(--ease-out) both}
-  .arc-wrap.is-in .arc-step{animation-delay:calc(var(--i,0) * 160ms)}
-  .arc-wrap.is-in .arc-rocket{animation:arc-rocket-in 500ms var(--ease-out) both;animation-delay:900ms}
-}
+/* ── Animations Projets : les cartes sortent de la planète vers leur place. */
 @keyframes po-in{from{opacity:0;transform:translate(var(--dx,0),var(--dy,24px)) scale(.94)}to{opacity:1;transform:none}}
 @keyframes po-planet-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes po-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -525,18 +475,13 @@
   .po-ring{animation:po-spin 60s linear infinite}
 }
 @media (prefers-reduced-motion: reduce){
-  .arc-wrap .arc-step,.arc-wrap .arc-planet,.arc-wrap::before,.arc-wrap .arc-rocket,.po .pm-item,.po .po-planet,.po-ring{animation:none!important;opacity:1!important;transform:none}
-  .arc-wrap.js-anim:not(.is-in)::before{transform:none}
-  .arc-planet{transform:translateX(-50%)!important}
+  .po .pm-item,.po .po-planet,.po-ring{animation:none!important;opacity:1!important;transform:none}
   .po-ring{transform:translate(-50%,-50%)!important}
 }
 
 /* Mobile : cartes moins rembourrées pour rendre la largeur au texte */
 @media (max-width:768px){
   .cform-wrap{padding:var(--sp-5) var(--sp-4)}
-  .arc-card{padding:var(--sp-4)}
-  .arc-wrap{padding-left:var(--sp-5)}
-  .arc-step::before{left:calc(-1 * var(--sp-5))}
 }
 
 /* Tablette : le menu complet ne tient pas (logo sur deux lignes, bouton CV écrasé), on passe au menu burger dès 1024 px */
@@ -547,3 +492,42 @@
   .ncv-mobile{margin-left:auto}
 }
 @media (min-width:1025px){ .po-plain.po-n3 .pm-item{grid-column:span 4} }
+
+/* ── Fiche projet : six blocs au plus, titres lisibles plutôt qu'étiquettes en capitales ── */
+.pd-block{margin-top:var(--sp-9);display:flex;flex-direction:column;gap:var(--sp-5)}
+.pd-block:first-child{margin-top:var(--sp-7)}
+.pd-content .pd-slbl{margin:0;display:flex;align-items:baseline;gap:var(--sp-3);font:700 var(--fs-6)/1.15 var(--font-display);letter-spacing:-.01em;text-transform:none;color:var(--ink-1)}
+.pd-content .pd-slbl::before{display:none}
+.pd-content .pd-slbl-num{order:-1;margin:0;font:500 var(--fs-2)/1 var(--font-mono);color:var(--brand-300);letter-spacing:0}
+.pd-lead{margin:0;max-width:760px;font:600 var(--fs-5)/1.4 var(--font-display);color:var(--ink-1)}
+.pd-h3{margin:0 0 var(--sp-3);font:700 var(--fs-4)/1.3 var(--font-display);color:var(--ink-1)}
+.pd-twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-7);margin-top:var(--sp-3)}
+.pd-twocol .pd-list{font-size:var(--fs-2)}
+.pd-methods{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--grid-gutter)}
+.pd-method{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-5);background:var(--space-1);border:1px solid var(--line-2);border-radius:var(--radius-l)}
+.pd-method-num{font:500 var(--fs-2)/1 var(--font-mono);color:var(--brand-300)}
+.pd-method-title{margin:0;font:700 var(--fs-4)/1.3 var(--font-display);color:var(--ink-1)}
+.pd-method-desc{margin:0;font:400 var(--fs-2)/1.65 var(--font-text);color:var(--ink-2)}
+.pd-decision{padding:var(--sp-6) 0;border-top:1px solid var(--line-2)}
+.pd-decision-title{margin:0 0 var(--sp-4);font:700 var(--fs-5)/1.3 var(--font-display);color:var(--ink-1)}
+.pd-decision-grid{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-6)}
+.pd-decision-grid dt{margin:0 0 var(--sp-2);font:600 var(--fs-2)/1.4 var(--font-text);color:var(--brand-200)}
+.pd-decision-grid dd{margin:0;font:400 var(--fs-2)/1.65 var(--font-text);color:var(--ink-2)}
+.pd-quote{margin:var(--sp-3) 0 0;padding-left:var(--sp-5);border-left:2px solid var(--brand-400);max-width:760px}
+.pd-quote blockquote{margin:0;font:400 var(--fs-3)/1.7 var(--font-text);color:var(--ink-1)}
+.pd-quote figcaption{margin-top:var(--sp-3);font:400 var(--fs-2)/1.4 var(--font-text);color:var(--ink-2)}
+.pd-quote-name{font-weight:600;color:var(--ink-1)}
+.pd-prose-l{font-size:var(--fs-4);line-height:1.6;color:var(--ink-1)}
+.pd-next{display:flex;flex-direction:column;gap:var(--sp-2);margin:0 64px var(--sp-9);padding:var(--sp-7) 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);color:inherit;text-decoration:none}
+.pd-next-lbl{font:500 var(--fs-2)/1 var(--font-mono);color:var(--ink-3)}
+.pd-next-t{font:700 var(--fs-6)/1.15 var(--font-display);color:var(--ink-1)}
+.pd-next-s{font:400 var(--fs-3)/1.5 var(--font-text);color:var(--ink-2);max-width:65ch}
+.pd-next:hover .pd-next-t{color:var(--brand-200)}
+.pd-next:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-s)}
+@media (max-width:1024px){
+  .pd-decision-grid{grid-template-columns:1fr;gap:var(--sp-4)}
+}
+@media (max-width:768px){
+  .pd-twocol{grid-template-columns:1fr;gap:var(--sp-5)}
+  .pd-next{margin-left:var(--sp-5);margin-right:var(--sp-5)}
+}

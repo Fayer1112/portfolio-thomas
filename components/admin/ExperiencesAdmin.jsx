@@ -29,7 +29,7 @@ function ExperienceModal({ experience, projects, onSave, onClose }) {
     <div className="movl" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="mod" style={{ maxWidth:620 }}>
         <div className="modt">{isEdit ? `Modifier : ${experience.org}` : "Nouvelle expérience"}</div>
-        <div className="mods">Les {SHOWN_COUNT} expériences visibles les plus récentes s'affichent dans la frise du parcours.</div>
+        <div className="mods">Les {SHOWN_COUNT} expériences visibles les plus récentes s'affichent en détail dans le parcours ; les autres sont regroupées sur une ligne « Avant ».</div>
         <div style={{ display:"flex", flexDirection:"column", gap:13 }}>
           <div className="frow">
             <div className="fgrp"><label className="flbl" htmlFor="xp-org">Entreprise *</label><input id="xp-org" className="finp" value={f.org} onChange={(e) => set("org", e.target.value)} placeholder="Air France"/>{err.org && <span className="ferr">{err.org}</span>}</div>
@@ -127,7 +127,7 @@ export default function ExperiencesAdmin({ token, projects = [], notify }) {
       <div className="ahd">
         <div>
           <div className="atit">Parcours</div>
-          <div className="asub">{list.length} expérience{list.length > 1 ? "s" : ""} · les {SHOWN_COUNT} plus récentes visibles s'affichent sur le site</div>
+          <div className="asub">{list.length} expérience{list.length > 1 ? "s" : ""} · les {SHOWN_COUNT} plus récentes visibles s'affichent en détail sur le site</div>
         </div>
         <button className="btn-pri" onClick={() => setAdding(true)}>+ Nouvelle expérience</button>
       </div>
