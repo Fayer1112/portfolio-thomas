@@ -13,7 +13,7 @@ import * as tracker from "./analytics/tracker";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
-import { applyContent, EDUCATION, PROOFS } from "./content/portfolioContent";
+import { applyContent, EDUCATION } from "./content/portfolioContent";
 import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences } from "./content/experiences";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
@@ -1234,28 +1234,13 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             </div>
             <p className="rv">J'ai commencé par la modélisation 3D à 12 ans, puis le <span className="hl">développement full stack</span>, avant de choisir le Product Design.</p>
             <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
-            <div className="about-skill-groups rv">
-              {[
-                ["Recherche", "bx-search", ["Audit UX","UX Research","Tests utilisateurs","Design thinking"]],
-                ["Design", "bxs-palette", ["Design System","Maquettage","Prototypage","UX Writing"]],
-                ["Ops, IA & code", "bx-code-alt", ["Design Ops","Workflows IA","React / Next.js","Dev Handoff"]],
-              ].map(([lab, ic, items]) => (
-                <div className="askill-row" key={lab}>
-                  <span className="askill-lab"><i className={`bx ${ic}`}/>{lab}</span>
-                  <span className="askill-list">{items.join(" · ")}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
         <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>
       </section>
 
-      {/* ── TRANSITION TROU NOIR — aspiration au scroll, ouvre le chapitre Projets ── */}
-      <BlackHole/>
-
       {/* ── PROJETS ── */}
-      <section className="sec" id="projets" style={{ paddingTop:0 }}>
+      <section className="sec" id="projets">
         <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
           <div>
             <div className="seye rv">Portfolio</div>
@@ -1267,6 +1252,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
           Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
       </section>
+
+      {/* ── TRANSITION TROU NOIR — aspiration au scroll, après les projets ── */}
+      <BlackHole/>
 
       {/* ── IA ── */}
       <AISection/>
@@ -1284,28 +1272,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
             Derrière ces projets, il y a un passé de développeur full stack (BTS SIO, stage chez MozArtsduWeb). Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
           </p>
-          <div className="dh-wrap" ref={dhRef}>
+          <div className="dh-wrap dh-solo" ref={dhRef}>
             <DoubleHatTree visible={dhVisible}/>
-            {/* Des preuves à la place des barres de compétences en pourcentage */}
-            <div className="dh-info">
-              <h3 className="proofs-title rv">Ce que j'ai fait, compétence par compétence</h3>
-              <dl className="proofs rv">
-                {PROOFS.map((pr) => (
-                  <div className="proof" key={pr.skill}>
-                    <dt>{pr.skill}</dt>
-                    <dd>
-                      {pr.proof}
-                      {pr.project && projects.some((x) => x.id === pr.project) && (
-                        <> <button type="button" className="proof-link" onClick={() => onProject(pr.project)}>Voir l'étude de cas<span className="sr-only"> {projects.find((x) => x.id === pr.project)?.title}</span></button></>
-                      )}
-                      {pr.anchor && (
-                        <> <button type="button" className="proof-link" onClick={() => document.getElementById(pr.anchor)?.scrollIntoView({ behavior:"smooth" })}>Voir la section IA</button></>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
           </div>
         </div>
       </section>

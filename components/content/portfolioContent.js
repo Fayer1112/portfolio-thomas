@@ -190,11 +190,3 @@ export const EDUCATION = [
   { year: "2016 – 2019", title: "Bac STI2D", school: "Lycée Jean Monnet : Arduino et électronique" },
 ];
 
-// Preuves qui remplacent les barres de compétences en pourcentage
-export const PROOFS = [
-  { skill: "Design system et Design Ops", proof: "Blue Bird, chez Air France : plus de 120 composants documentés, -30 % de temps d'intégration côté développement (tests chronométrés). Chez Exalt, j'ai enrichi Plume, le design system de la DSI de la MAIF, et proposé un plan DesignOps.", project: "ds-bluebird" },
-  { skill: "Accessibilité", proof: "Audits RGAA et WCAG chez Urbilog, sur des sites et des applications mobiles : rapports, scoring de conformité, recommandations priorisées.", project: null },
-  { skill: "Recherche terrain", proof: "Cabin : 18 PNC en entretiens, observations en cabine et shadowing sur vols réels. MAIF : entretiens et ateliers avec les gestionnaires de sinistres.", project: "cabin" },
-  { skill: "IA appliquée au design", proof: "Un plugin Figma relié à Jira, utilisé par mon équipe projet. En parallèle, je teste l'IA sur mes propres workflows de designer et je me forme en continu.", project: null, anchor: "ia" },
-  { skill: "Code", proof: "Product Designer avant tout, avec un passé de développeur full stack. Je code quand ça sert le produit : Kara, et ce portfolio, que j'ai développé moi-même en Next.js.", project: "kara" },
-];

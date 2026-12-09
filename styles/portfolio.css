@@ -228,24 +228,15 @@ body.adm-open .sun-layer{display:none}
 .about-badge-t{font-size:12px;color:var(--tx2);margin-top:3px;font-weight:500}
 .about-txt p{font-size:15px;color:var(--tx2);line-height:1.82;margin-bottom:14px;font-weight:400}
 .about-skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.askill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;border:1px solid var(--bdr);color:var(--tx2);background:var(--bg3);transition:all .22s}
-.askill:hover{border-color:rgba(124,58,237,.55);color:var(--brand-200);box-shadow:0 0 14px rgba(124,58,237,.22);transform:translateY(-1px)}
 /* manifesto : la philosophie en exergue — barre gradient cyan→violet */
 .about-manifesto{position:relative;margin-bottom:24px;padding:6px 0 6px 22px;font-family:var(--fd);font-style:italic;font-size:16.5px;line-height:1.7;color:#D6CDF6;letter-spacing:-.2px}
 .about-manifesto::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:3px;background:linear-gradient(180deg,#05EAFA,var(--brand-500))}
 .about-txt .hl{color:var(--brand-300);font-weight:600}
-/* tags groupés par famille — spectre lisible plutôt que nuage uniforme */
-.about-skill-groups{display:flex;flex-direction:column;gap:13px;margin-top:26px}
-.askill-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.askill-lab{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--tx3);min-width:104px;flex-shrink:0}
-.askill-lab i{color:var(--brand-300);font-size:14px}
-.askill-pills{display:flex;flex-wrap:wrap;gap:7px}
 
 /* ─ DOUBLE HAT SECTION ─ */
 .dh-wrap{margin-top:72px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 .dh-tree-wrap{position:relative}
 .diag-wrap{width:100%;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,var(--space-2) 0%,#0D0E1A 100%);border:1px solid var(--bdr);padding:24px}
-.dh-info{display:flex;flex-direction:column;gap:20px;padding-top:20px}
 .dh-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:12px;padding:22px 24px}
 .dh-card-ico{font-size:22px;margin-bottom:10px}
 .dh-card-title{font-family:var(--fd);font-size:16px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}

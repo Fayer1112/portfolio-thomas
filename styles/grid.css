@@ -338,7 +338,6 @@
 
 /* Présentation */
 .about-txt>p+p{margin-top:var(--sp-5)}
-.about-skill-groups{margin-top:var(--sp-7)}
 .bridge{margin-top:var(--sp-9)}
 
 /* Projets */
@@ -355,11 +354,9 @@
 .ai-flow-wrap{padding:var(--sp-7)}
 .ai-flow-wrap figcaption{margin-bottom:var(--sp-6)}
 
-/* Double expertise : preuves espacées */
-.proofs{gap:var(--sp-5)}
-.proof{padding:var(--sp-5) 0}
-.proofs-title{margin-bottom:var(--sp-5)}
+/* Double expertise : le schéma seul, centré */
 .dh-wrap{margin-top:var(--sp-8)}
+@media (min-width:1025px){ .dh-wrap.dh-solo>*{grid-column:3 / span 8} }
 
 /* Parcours */
 .traj-dir{margin-top:var(--sp-8)}
