@@ -70,7 +70,73 @@ const OVERRIDES = {
     order: 3,
   }),
 
-  portfolio: () => ({ order: 5 }),
+  // Fiche « Portfolio 2.5 » : le texte vient d'ici, les images restent celles de la base
+  // (premiers écrans du premier portfolio, à garder).
+  portfolio: () => ({
+    category: "Projet personnel",
+    subtitle: "Mon portfolio, que je conçois et code moi-même : design system, scènes rendues dans Blender et contrastes AAA.",
+    role: "Product Designer, conception et développement (projet personnel)",
+    client: "Projet personnel",
+    platform: "Site web (Next.js), ordinateur et mobile",
+    year: "2026",
+    duration: "En ligne depuis juillet 2026, refonte de fin novembre à décembre 2026",
+    context:
+      "Mon premier portfolio a accompagné ma recherche d'emploi de novembre 2024 à octobre 2025. La version 2.5, publiée en juillet 2026, l'a remplacé par un site que je code moi-même, avec un back-office pour mettre à jour les projets sans toucher au code. Avec la fin de ma mission chez la MAIF le 23 décembre 2026, ce site devait convaincre un recruteur rapidement.",
+    problematique:
+      "Le site accumulait les effets (soleil, comètes, trois trous noirs, glitchs) sans qu'aucun ait un rôle dans le parcours, et chaque étude de cas comptait jusqu'à 12 sections. Un recruteur devait chercher mon rôle, mes dates et mes résultats.",
+    objectifs: [
+      "Qu'un recruteur trouve mon rôle, mes dates et un résultat par projet sans chercher.",
+      "Garder l'univers spatial, avec un seul récit : préparer un lancement.",
+      "Un site lisible par tous, avec des contrastes AAA mesurés.",
+      "Savoir ce que les visiteurs consultent, pour décider de la suite.",
+    ],
+    designed: [
+      "Un design system : tokens de couleur, de typographie, d'espacement et de durée, et 17 composants documentés.",
+      "Un écran de chargement « Allumage » piloté par le vrai chargement de la page.",
+      "Un trou noir, une planète et un pas de tir rendus dans Blender, joués au scroll.",
+      "Une mission fusée : parcourir le site, ouvrir un projet et le CV lancent le compte à rebours. Un message envoyé ajoute un second étage.",
+      "Un back-office avec un tableau de bord des visites, des projets consultés et des prises de contact.",
+    ],
+    processSteps: [
+      { num: "01", title: "Diagnostic", desc: "J'ai listé chaque effet et son rôle dans le parcours. Ceux qui n'en avaient pas sont partis. Il reste trois moments forts : l'arrivée, le trou noir et le décollage.", tools: ["Audit", "Parcours"] },
+      { num: "02", title: "Design system", desc: "Tokens d'abord, écrans ensuite. Un seul système de boutons, un seul traitement du focus, une grille de 12, 8 et 4 colonnes selon l'écran, puis la documentation des 17 composants.", tools: ["Figma", "Tokens", "Grille"] },
+      { num: "03", title: "Rendus dans Blender", desc: "Le trou noir est une séquence de 120 images sur ordinateur et de 60 en cadrage vertical sur mobile. Après compression, les animations pèsent 8 Mo au lieu de 19 sur ordinateur, et 1,5 Mo sur mobile, chargés à l'approche de chaque scène.", tools: ["Blender", "Canvas"] },
+      { num: "04", title: "Relecture comme un recruteur", desc: "J'ai relu chaque version avec un seul critère : est-ce que ça m'aide à être recruté ? J'ai retiré les arguments qui me desservaient, puis j'ai restructuré l'accueil et les études de cas d'après la hiérarchie d'un portfolio de référence.", tools: ["Review", "Contenu"] },
+      { num: "05", title: "Mesure", desc: "Un script mesure le contraste de chaque texte sur son vrai fond, au repos et au survol. Le tableau de bord du back-office suit les projets ouverts, le CV et les clics vers LinkedIn.", tools: ["Playwright", "Analytics"] },
+    ],
+    decisions: [
+      {
+        title: "Des images rendues plutôt que de la 3D en temps réel",
+        goal: "Un trou noir avec un halo, des traînées lumineuses et un tunnel de sortie.",
+        challenge: "En 3D temps réel, ces effets rendent mal et demandent une librairie lourde, ce qui pénalise les téléphones.",
+        decision: "Je rends les scènes dans Blender. Au scroll, le site affiche simplement l'image correspondante sur un canvas.",
+      },
+      {
+        title: "Le trou noir une seule fois par visite",
+        goal: "Garder l'effet de surprise de la première descente.",
+        challenge: "Rejoué à chaque passage, il retenait le visiteur qui remontait vers une section.",
+        decision: "L'animation se joue une fois par visite. Ensuite, la section affiche une image fixe, comme pour les visiteurs qui réduisent les animations.",
+      },
+      {
+        title: "Des études de cas en six blocs",
+        goal: "Qu'une étude de cas se lise en quelques minutes.",
+        challenge: "Jusqu'à 12 sections numérotées, de Contexte à Outils, avec des informations répétées.",
+        decision: "Six blocs : le problème, la démarche, les décisions, les résultats, ce que j'en retiens et le projet suivant.",
+      },
+    ],
+    metrics: [
+      { value: "AAA", label: "Contrastes sur 1 087 textes mesurés, hors décor (499 en échec avant)" },
+      { value: "8 Mo", label: "Animations sur ordinateur, 19 Mo avant compression" },
+      { value: "6", label: "Blocs par étude de cas, contre 12 sections avant" },
+    ],
+    measureNote:
+      "Contrastes mesurés par script sur le rendu réel : couleur et fond effectifs de chaque texte, au repos et au survol, sur l'accueil, deux études de cas, les mentions légales, la page 404 et le back-office. Seuils : 7:1 pour le texte courant, 4,5:1 pour le grand texte.",
+    resultNote:
+      "Les boutons violets passent de 5,7:1 à 8,3:1 en gardant la couleur de marque, et plus aucun texte ne descend sous 12 px (197 avant). Une vidéo de 48 secondes tirée du site a été préparée pour l'annoncer sur LinkedIn.",
+    learnings:
+      "Ce portfolio est mon terrain d'essai : j'y applique ce que je défends en mission, un design system avant les écrans et une accessibilité mesurée plutôt que supposée. Les plus gros gains sont venus des retraits : moins d'effets, moins de sections, des fiches plus courtes. Je l'ai codé et rendu dans Blender en travaillant avec l'IA, ce qui m'a appris à cadrer précisément une demande et à relire chaque livraison.",
+    order: 5,
+  }),
 
   "sncf-connect": (p) => ({
     category: "Projet académique",
