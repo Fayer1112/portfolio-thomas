@@ -70,7 +70,7 @@ const ROWS = [
   { k: "Poste", v: "Product Designer B2B" },
   { k: "LinkedIn", v: "in/thomas--leloup", href: LINKEDIN, ext: true, track: "linkedin_terminal" },
   { k: "E-mail", v: MAIL, href: "mailto:" + MAIL, track: "email_terminal" },
-  { k: "Base", v: "Niort (FR) → Québec (CA), PVT" },
+  { k: "Base", v: "Niort, région parisienne et mobilité nationale" },
   { k: "Fuseau", v: "UTC+1" },
   { k: "Statut", v: "Prêt au décollage le 24.12.2026", hot: true },
 ];
