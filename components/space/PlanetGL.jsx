@@ -166,6 +166,7 @@ export default function PlanetGL({
     const wrap = wrapRef.current, cv = canvasRef.current;
     if (!wrap || !cv) return;
     const still = reducedMotion();
+    const coarse = !!window.matchMedia?.("(pointer: coarse)").matches;
     let gl = null;
     try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false /* bords déjà lissés dans le shader : le MSAA ne servait à rien */ }); } catch { gl = null; }
     gl?.getExtension("OES_standard_derivatives");
@@ -234,7 +235,8 @@ export default function PlanetGL({
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // surface douce : 1,5 suffit (44 % de pixels en moins qu'à 2)
+      // surface douce : 1,5 suffit (44 % de pixels en moins qu'à 2) ; 1 sur écran tactile (GPU de téléphone)
+      const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
       const w = Math.round(cv.clientWidth * dpr), hh = Math.round(cv.clientHeight * dpr);
       if (w && hh && (w !== cv.width || hh !== cv.height)) {
         cv.width = w; cv.height = hh;
@@ -256,7 +258,7 @@ export default function PlanetGL({
       cur.x += (target.x - cur.x) * 0.05; cur.y += (target.y - cur.y) * 0.05;
       const r = wrap.getBoundingClientRect();
       const sy = scrollParallax ? (r.top + r.height / 2 - window.innerHeight / 2 - api.prev.y) * -scrollParallax : 0;
-      const o = { x: cur.x * parallax, y: cur.y * parallax * 0.6 + sy, s: 1, rect: r };
+      const o = { x: cur.x * parallax, y: cur.y * parallax * 0.6 + sy, sy, s: 1, rect: r };
       driverRef.current?.(o, api);
       const rot = 0.9 + ((now - t0) / 1000) * (Math.PI * 2 / period);
       if (!o.skip) draw(rot);

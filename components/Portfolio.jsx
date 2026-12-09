@@ -224,6 +224,7 @@ function BgCanvas({ variant = "home" }) {
     // sensation de navigation : les étoiles dérivent lentement, cap propre à chaque visite
     const driftAngle = Math.PI * (0.9 + Math.random() * 0.08);
     const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const coarse = !!window.matchMedia?.("(pointer: coarse)").matches;
     let hueShift = 0; // dérive de teinte au fil du scroll — le fond évolue le long de la page
     let lastHue = -1;
 
@@ -233,7 +234,8 @@ function BgCanvas({ variant = "home" }) {
       hueShift = progress * cfg.scrollHue;
       // hue-rotate quantisé au degré : re-filtrer le SVG plein écran à chaque frame rame (surtout Firefox)
       const hq = Math.round(hueShift);
-      if (hq !== lastHue && svgRef.current) {
+      // écran tactile : pas de re-filtrage du SVG plein écran pendant le défilement
+      if (hq !== lastHue && svgRef.current && !coarse) {
         lastHue = hq;
         svgRef.current.style.filter = `hue-rotate(${hq}deg)`;
       }
@@ -244,7 +246,7 @@ function BgCanvas({ variant = "home" }) {
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
-      stars = Array.from({length:130}, () => {
+      stars = Array.from({length: coarse ? 80 : 130}, () => {
         const depth = Math.random(); // profondeur : les proches sont plus grosses ET dérivent plus vite (parallaxe)
         return {
           x: Math.random() * W, y: Math.random() * H,
@@ -272,6 +274,8 @@ function BgCanvas({ variant = "home" }) {
     const tick = (ts) => {
       // tunnel plein écran au-dessus → inutile de peindre les étoiles pendant ce temps
       if (document.body.classList.contains("bht-active")) { lastTs = ts; raf = requestAnimationFrame(tick); return; }
+      // écran tactile : 30 images/s suffisent à des étoiles qui scintillent, le GPU reste pour la planète
+      if (coarse && ts - lastTs < 30) { raf = requestAnimationFrame(tick); return; }
       const dt = Math.min(ts - lastTs, 50); lastTs = ts; elapsed += dt;
       ctx.clearRect(0, 0, W, H);
 
@@ -1159,16 +1163,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
   // Vol de la planète du hero (lié au scroll) et sortie douce du contenu du hero
   useEffect(() => {
-    // directement sur le bloc de contenu (pas de variable héritée par tout le hero), et seulement si la valeur change
-    const el = heroRef.current?.querySelector(".hero-cwrap");
-    let last = -1;
-    const stop = startHeroFlight((f) => {
-      const k = Math.round(Math.min(1, f.raw * 1.8) * 1000) / 1000;
-      if (!el || k === last) return; last = k;
-      el.style.transform = k ? `translate3d(0, ${(-72 * k).toFixed(1)}px, 0)` : "";
-      el.style.opacity = k ? (1 - k * 0.9).toFixed(3) : "";
-    });
-    return () => { stop(); if (el) { el.style.transform = ""; el.style.opacity = ""; } };
+    // joué par le compositeur quand le navigateur le permet (ScrollTimeline), sinon image par image en JS
+    const layer = document.querySelector(".hero-planet-layer");
+    return startHeroFlight({ layer, planet: layer?.querySelector(".hero-planet3"), cwrap: heroRef.current?.querySelector(".hero-cwrap") });
   }, []);
   // Défilement amorti à la molette (desktop), coupé en mouvement réduit
   useEffect(() => startSmoothScroll(), []);
