@@ -35,8 +35,12 @@ const FrameSequence = React.forwardRef(function FrameSequence({ dir, count, clas
       ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
     };
     ctx.clearRect(0, 0, W, H);
-    ctx.globalAlpha = 1; put(s.imgs[a]);
-    if (b >= 0) { ctx.globalAlpha = mix; put(s.imgs[b]); ctx.globalAlpha = 1; }
+    // fondu exact entre deux images à transparence : (1 - mix)·A + mix·B, additionné en « lighter ».
+    // Poser B par-dessus A opaque cumulait leurs halos semi-transparents : le halo s'épaississait
+    // au milieu de chaque fondu puis retombait, ce qui faisait clignoter le soleil.
+    ctx.globalAlpha = b >= 0 ? 1 - mix : 1; put(s.imgs[a]);
+    if (b >= 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = mix; put(s.imgs[b]); ctx.globalCompositeOperation = "source-over"; }
+    ctx.globalAlpha = 1;
   }, [count, fit, blend]);
   useImperativeHandle(ref, () => ({
     setProgress(p) {
