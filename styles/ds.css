@@ -316,3 +316,13 @@ body.tl-countdown .sun-layer{opacity:0}
   .nlinks.has-ind::after{transition:none}
   .stit.rv,.stit.rv.vis{transform:none;-webkit-mask-image:none;mask-image:none;transition:none}
 }
+
+/* ── Écran tactile : on garde le GPU pour la planète ── */
+.hero-planet-layer{will-change:transform}
+@media (pointer: coarse){
+  /* constellations : ni flou SVG ni animations continues sur un calque plein écran fixe */
+  .bg-canvas svg g{filter:none!important;animation:none!important}
+  .bg-canvas svg circle{animation:none!important}
+  /* fond de barre déjà opaque à 98 % : le flou d'arrière-plan ne se voyait pas et coûtait à chaque image */
+  .nav.sc{-webkit-backdrop-filter:none;backdrop-filter:none}
+}

@@ -16,7 +16,7 @@ export default function AboutScene({ years = 4 }) {
   return (
     <div className="abs">
       <div className="abs-planet">
-        <PlanetGL ring palette="dusk" tilt={ABOUT.tilt} view={ABOUT.view} scale={ABOUT.scale} period={110} driver={aboutDriver} parallax={8} scrollParallax={0.05}
+        <PlanetGL ring palette="dusk" tilt={ABOUT.tilt} view={ABOUT.view} scale={ABOUT.scale} period={110} driver={aboutDriver} parallax={0} scrollParallax={0}
           fallback="/3d/ring-planet/planet.webp"/>
         {orbit && (
           <div className="abs-orbit" aria-hidden="true">
