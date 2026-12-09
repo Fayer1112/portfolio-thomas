@@ -4,14 +4,14 @@ import FrameSequence from "./FrameSequence";
 
 /*
   Soleil actif — 48 images rendues dans Blender (granulation 4D qui bouge, couronne qui ondule).
-  Lecture en aller-retour, mais la tête de lecture suit un cosinus : elle ralentit avant chaque
-  demi-tour au lieu de repartir sèchement en arrière, et les images voisines sont fondues entre
-  elles (blend) pour un mouvement continu au lieu de 12 sauts par seconde.
+  Lecture lente en aller-retour à vitesse constante (une image toutes les 250 ms environ), images
+  voisines fondues entre elles (blend) : la surface bouille doucement, sans sauts ni accélérations
+  qui faisaient pulser le soleil.
   Dessin limité à 30 i/s, et rien n'est dessiné quand le soleil est hors champ ou l'onglet caché.
   Mouvement réduit : une seule image fixe.
 */
 const COUNT = 48;
-const PERIOD = 14000; // aller-retour complet, en ms (8 s avant : surface trop nerveuse)
+const PERIOD = 24000; // aller-retour complet, en ms
 const STEP = 1000 / 30;
 
 export default function SunActive() {
@@ -33,7 +33,8 @@ export default function SunActive() {
       last = t;
       if (++check >= 15) { check = 0; shown = visible(); } // une lecture de style toutes les ~0,5 s
       if (!shown) return;
-      const p = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / PERIOD);
+      const x = (t % PERIOD) / PERIOD;
+      const p = x < 0.5 ? x * 2 : 2 - x * 2; // triangle : vitesse constante
       seq.current?.setProgress(p);
     };
     raf = requestAnimationFrame(tick);
