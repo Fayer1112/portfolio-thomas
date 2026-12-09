@@ -32,7 +32,7 @@ export default function OgImage() {
         >
           <div style={{ width: 12, height: 12, borderRadius: 999, background: '#06D6A0' }} />
           <div style={{ fontSize: 24, color: '#7E7EA8', fontWeight: 600, letterSpacing: 1 }}>
-            Product Designer · Design Ops · Niort → Québec
+            Product Designer · Design Ops · Niort et mobilité nationale
           </div>
         </div>
 
