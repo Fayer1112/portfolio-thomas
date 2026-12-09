@@ -50,7 +50,7 @@ export const DEFAULT_EXPERIENCES = [
   {
     id: "l9",
     org: "L9",
-    role: "Designer",
+    role: "Product Designer",
     status: "Freelance",
     start: "2022-07",
     end: "",
