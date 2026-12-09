@@ -57,8 +57,16 @@ const OVERRIDES = {
   skylib: () => ({
     role: AF_ROLE,
     measureNote: MEASURE_NOTE,
+    // Fiche projet, bloc « Les décisions » : uniquement des faits établis
+    decisions: [
+      {
+        title: "Pas d'onglets",
+        challenge: "Les navigants ont jugé les onglets trop « desktop » pendant les tests.",
+        decision: "J'ai abandonné les onglets après ces tests.",
+      },
+    ],
     learnings:
-      "Les onglets, jugés trop « desktop » par les navigants, ont été abandonnés après les tests : ce sont les usages réels qui tranchent, pas les habitudes de l'équipe. Skylib a été mené en fast thinking and delivery : avec le temps et le budget accordés, le résultat est solide, et avec davantage de temps je l'aurais poussé plus loin (recherche utilisateur plus approfondie, davantage d'itérations sur les tests).",
+      "Ce sont les usages réels des navigants qui ont tranché. Skylib a été mené en fast thinking and delivery : avec le temps et le budget accordés, le résultat est solide, et avec davantage de temps je l'aurais poussé plus loin (recherche utilisateur plus approfondie, davantage d'itérations sur les tests).",
     order: 3,
   }),
 

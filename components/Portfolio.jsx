@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
 import PlanetGL from "./space/PlanetGL";
-import ParcoursArc from "./content/ParcoursArc";
+import ParcoursList from "./content/ParcoursList";
 import SunActive from "./space/SunActive";
 import BlackHole from "./space/BlackHole";
 import AboutScene from "./space/AboutScene";
@@ -14,7 +14,7 @@ import * as tracker from "./analytics/tracker";
 const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
 import { applyContent, EDUCATION } from "./content/portfolioContent";
-import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, latestExperiences } from "./content/experiences";
+import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, splitExperiences } from "./content/experiences";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
@@ -842,10 +842,6 @@ function MosaicPlanet() {
 }
 
 // Planète sous l'arc du parcours (WebGL, en pause hors écran)
-function ParcoursPlanet() {
-  return <PlanetGL palette="dusk" tilt={-0.2} view={0.18} scale={0.82} period={140} parallax={6} scrollParallax={0} fallback="/3d/ring-planet/planet.webp"/>;
-}
-
 function ProjectCoverSVG({ type = "cabin", featured = false }) {
   const d = COVER_DEFS[type] || COVER_DEFS.cabin;
   const W = 800, H = featured ? 340 : 480;
@@ -1100,7 +1096,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
 // ── HOME PAGE ─────────────────────────────────────────────────────────────────
 function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, experiences = DEFAULT_EXPERIENCES }) {
   const xpYears = experienceYears(experiences);
-  const xpShown = latestExperiences(experiences);
+  const xpSplit = splitExperiences(experiences);
   useReveal();
   useExploreTracker();
   const [scrolled, setScrolled] = useState(false);
@@ -1248,7 +1244,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           </div>
           <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
         </div>
-        <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite. Filtrez par tag ou cherchez un mot-clé.</p>
+        <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite.</p>
         <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
           Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
       </section>
@@ -1288,29 +1284,25 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             <span className="xp-total-l">d'expérience en entreprise</span>
           </p>
           <p className="xp-lead">
-            Mes {xpShown.length} dernières expériences, et ce que chacune m'a apporté. Le détail des missions est dans mon CV.{" "}
+            Ce que j'ai fait dans chaque entreprise, du poste actuel au plus ancien. Le détail des missions est dans mon CV.{" "}
             <a className="xp-cv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"parcours_cv" }); }}>
               Ouvrir le CV<span aria-hidden="true"> ↗</span><span className="sr-only"> (nouvel onglet)</span>
             </a>
           </p>
         </div>
-        <p className="traj-dir rv" aria-hidden="true">
-          <span>Du plus ancien</span>
-          <svg className="traj-dir-arrow traj-dir-h" viewBox="0 0 40 12" width="40" height="12"><path d="M0 6h37M32 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          <span>au plus récent</span>
-          <svg className="traj-dir-arrow traj-dir-v" viewBox="0 0 12 16" width="12" height="16"><path d="M6 0v13M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        </p>
-        <ParcoursArc items={xpShown} projects={projects} onProject={onProject} Planet={ParcoursPlanet}/>
+        <ParcoursList recent={xpSplit.recent} earlier={xpSplit.earlier} projects={projects} onProject={onProject}/>
         <h3 className="edu-title rv">Formation</h3>
-        <div className="tl-grid">
+        <ol className="xpl xpl-edu rv" aria-label="Formation">
           {EDUCATION.map((item) => (
-            <div className={`tl-card rv${item.main ? " tl-main" : ""}`} key={item.year}>
-              <div className="tl-year">{item.year}</div>
-              <div className="tl-title">{item.title}</div>
-              <div className="tl-school">{item.school}</div>
-            </div>
+            <li className="xpl-row" key={item.year}>
+              <p className="xpl-when"><span>{item.year}</span></p>
+              <div className="xpl-body">
+                <p className="xpl-title"><span className="xpl-org">{item.title}</span></p>
+                <p className="xpl-take">{item.school}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* ── TÉMOIGNAGES ── */}
@@ -1394,30 +1386,28 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
   const getTag = (id) => tags.find((t) => t.id === id);
   const sorted = [...allProjects].sort((a, b) => (a.order||99)-(b.order||99));
   const idx = sorted.findIndex((x) => x.id === p.id);
-  const prev = sorted[idx-1], next = sorted[idx+1];
-  const pvIcons = ["✦","◈","⬡","◆","✶","◉","⬟","◇"];
+  const next = sorted[idx+1];
+  // Projet suivant : on boucle sur le premier après le dernier
+  const nextCase = next || (sorted[0]?.id !== p.id ? sorted[0] : null);
 
-  // Numérotation continue des sections affichées (l'ancienne sautait de 05 à 07)
+  // Six blocs au plus, numérotés dans l'ordre d'affichage
   let secN = 0;
   const num = () => String(++secN).padStart(2, "0");
 
-  // Témoignages liés à ce projet (mapping project_ids en base)
+  // Témoignages liés à ce projet (mapping project_ids en base) : une citation, dans les résultats
   const projTesti = testimonials.filter((t) => (t.projects || []).includes(p.id));
+  const quote = projTesti[0];
 
-  // Build sections for sub-nav (only those with data)
+  const hasProblem = Boolean(p.context || p.problematique || p.objectifs?.length || p.designed?.length);
+  const hasResults = Boolean(p.metrics?.length || p.resultNote || p.changeManagement || quote);
+
+  // Sous-navigation : seulement les blocs qui ont du contenu
   const subSections = [
-    p.context && { id:"context", label:"Contexte" },
-    p.problematique && { id:"problematique", label:"Problématique" },
-    p.objectifs?.length && { id:"objectifs", label:"Objectifs" },
-    p.processSteps?.length && { id:"processus", label:"Processus" },
-    p.designed?.length && { id:"concu", label:"Ce que j'ai conçu" },
-    (p.metrics?.length || p.resultNote) && { id:"resultats", label:"Résultats" },
-    p.changeManagement && { id:"changement", label:"Conduite du changement" },
-    p.images?.length && { id:"gallery", label:"Visuels" },
-    p.plusValues?.length && { id:"plusvalues", label:"Plus-values" },
-    p.learnings && { id:"apprentissages", label:"Apprentissages" },
-    p.tools?.length && { id:"outils", label:"Outils" },
-    projTesti.length > 0 && { id:"avis", label:"Ils en parlent" },
+    hasProblem && { id:"probleme", label:"Le problème" },
+    p.processSteps?.length && { id:"demarche", label:"La démarche" },
+    p.decisions?.length && { id:"decisions", label:"Les décisions" },
+    hasResults && { id:"resultats", label:"Les résultats" },
+    p.learnings && { id:"apprentissages", label:"Ce que j'en retiens" },
   ].filter(Boolean);
 
   return (
@@ -1454,7 +1444,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         </div>
       </div>
       <div className="pd-brief rv">
-        {[["Rôle",p.role||"Product Designer"],["Durée",p.duration||"—"],["Plateforme",p.platform||"—"],["Client",p.client||"—"],["Année",p.year||"—"]].map(([k,v]) => (
+        {[["Rôle",p.role||"Product Designer"],["Entreprise",p.client||"—"],["Périmètre",p.platform||"—"],["Durée",p.duration||"—"],["Année",p.year||"—"]].map(([k,v]) => (
           <div className="pd-brief-item" key={k}><div className="pd-brief-lbl">{k}</div><div className="pd-brief-val">{v}</div></div>
         ))}
       </div>
@@ -1485,55 +1475,57 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       )}
 
       <div className="pd-content">
-        {p.context && (<>
-          <div id="pds-context" className="pd-slbl rv">Contexte <span className="pd-slbl-num">{num()}</span></div>
-          <div className="pd-intro-grid rv">
-            <p className="pd-intro-txt">{p.context}</p>
-            <div className="pd-intro-sidebar">
-              {[["Secteur",p.category],["Rôle",p.role||"—"],["Durée",p.duration||"—"],["Plateforme",p.platform||"—"],["Client",p.client||"—"]].map(([k,v]) => (
-                <div className="pd-sidebar-item" key={k}><span className="pd-sidebar-k">{k}</span><span className="pd-sidebar-v">{v}</span></div>
-              ))}
+        {hasProblem && (<section className="pd-block" aria-labelledby="pds-probleme">
+          <h2 id="pds-probleme" className="pd-slbl rv">Le problème <span className="pd-slbl-num">{num()}</span></h2>
+          {p.problematique && <p className="pd-lead rv">{p.problematique}</p>}
+          {p.context && <p className="pd-prose rv">{p.context}</p>}
+          {(p.objectifs?.length > 0 || p.designed?.length > 0) && (
+            <div className="pd-twocol rv">
+              {p.objectifs?.length > 0 && (
+                <div>
+                  <h3 className="pd-h3">Ce qu'on visait</h3>
+                  <ul className="pd-list">{p.objectifs.map((o, i) => <li key={i}>{o}</li>)}</ul>
+                </div>
+              )}
+              {p.designed?.length > 0 && (
+                <div>
+                  <h3 className="pd-h3">Ce que j'ai conçu</h3>
+                  <ul className="pd-list">{p.designed.map((d, i) => <li key={i}>{d}</li>)}</ul>
+                </div>
+              )}
             </div>
-          </div>
-        </>)}
-        {p.problematique && (<>
-          <div id="pds-problematique" className="pd-slbl rv">Problématique <span className="pd-slbl-num">{num()}</span></div>
-          <div className="pd-problem rv"><p className="pd-problem-q">{p.problematique}</p></div>
-        </>)}
-        {p.objectifs?.length > 0 && (<>
-          <div id="pds-objectifs" className="pd-slbl rv">Objectifs <span className="pd-slbl-num">{num()}</span></div>
-          <div className="pd-obj-grid rv">
-            {p.objectifs.map((o,i) => (
-              <div className="pd-obj-card" key={i}><div className="pd-obj-num">0{i+1}</div><div className="pd-obj-txt">{o}</div></div>
+          )}
+        </section>)}
+
+        {p.processSteps?.length > 0 && (<section className="pd-block" aria-labelledby="pds-demarche">
+          <h2 id="pds-demarche" className="pd-slbl rv">La démarche <span className="pd-slbl-num">{num()}</span></h2>
+          <ol className="pd-methods rv">
+            {p.processSteps.map((st, i) => (
+              <li className="pd-method" key={i}>
+                <span className="pd-method-num">{st.num || String(i + 1).padStart(2, "0")}</span>
+                <h3 className="pd-method-title">{st.title}</h3>
+                <p className="pd-method-desc">{st.desc}</p>
+              </li>
             ))}
-          </div>
-        </>)}
-        {p.processSteps?.length > 0 && (<>
-          <div id="pds-processus" className="pd-slbl rv">Processus <span className="pd-slbl-num">{num()}</span></div>
-          <div className="pd-process rv">
-            {p.processSteps.map((s,i) => (
-              <div className="pd-step" key={i}>
-                <div className="pd-step-left">
-                  <div className="pd-step-num">{s.num}</div>
-                  {i < p.processSteps.length-1 && <div className="pd-step-line"/>}
-                </div>
-                <div className="pd-step-body">
-                  <div className="pd-step-title">{s.title}</div>
-                  <div className="pd-step-desc">{s.desc}</div>
-                  {s.tools?.length > 0 && <div className="pd-step-tags">{s.tools.map((t) => <span className="pd-step-tag" key={t}>{t}</span>)}</div>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </>)}
-        {p.designed?.length > 0 && (<>
-          <div id="pds-concu" className="pd-slbl rv">Ce que j'ai conçu <span className="pd-slbl-num">{num()}</span></div>
-          <ul className="pd-list rv">
-            {p.designed.map((d,i) => <li key={i}>{d}</li>)}
-          </ul>
-        </>)}
-        {(p.metrics?.length > 0 || p.resultNote) && (<>
-          <div id="pds-resultats" className="pd-slbl rv">Résultats <span className="pd-slbl-num">{num()}</span></div>
+          </ol>
+        </section>)}
+
+        {p.decisions?.length > 0 && (<section className="pd-block" aria-labelledby="pds-decisions">
+          <h2 id="pds-decisions" className="pd-slbl rv">Les décisions <span className="pd-slbl-num">{num()}</span></h2>
+          {p.decisions.map((d, i) => (
+            <div className="pd-decision rv" key={i}>
+              <h3 className="pd-decision-title">{d.title}</h3>
+              <dl className="pd-decision-grid">
+                {[["Le besoin", d.goal], ["La difficulté", d.challenge], ["Ce que j'ai décidé", d.decision]].filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </section>)}
+
+        {hasResults && (<section className="pd-block" aria-labelledby="pds-resultats">
+          <h2 id="pds-resultats" className="pd-slbl rv">Les résultats <span className="pd-slbl-num">{num()}</span></h2>
           {p.metrics?.length > 0 && (
             <div className="pd-metrics rv">
               {p.metrics.map((m,i) => (
@@ -1541,57 +1533,24 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
               ))}
             </div>
           )}
-          {p.measureNote && <p className="pd-note rv"><strong>Méthode de mesure.</strong> {p.measureNote}</p>}
-          {p.resultNote && <p className="pd-note rv">{p.resultNote}</p>}
-        </>)}
-        {p.changeManagement && (<>
-          <div id="pds-changement" className="pd-slbl rv">Conduite du changement <span className="pd-slbl-num">{num()}</span></div>
-          <p className="pd-prose rv">{p.changeManagement}</p>
-        </>)}
-        {p.plusValues?.length > 0 && (<>
-          <div id="pds-plusvalues" className="pd-slbl rv">Plus-values <span className="pd-slbl-num">{num()}</span></div>
-          <div className="pd-pv rv">
-            {p.plusValues.map((v,i) => (
-              <div className="pd-pv-item" key={i}><div className="pd-pv-icon" aria-hidden="true">{pvIcons[i%pvIcons.length]}</div><div className="pd-pv-txt">{v}</div></div>
-            ))}
-          </div>
-        </>)}
-        {p.learnings && (<>
-          <div id="pds-apprentissages" className="pd-slbl rv">Apprentissages <span className="pd-slbl-num">{num()}</span></div>
-          <p className="pd-prose rv">{p.learnings}</p>
-        </>)}
-        {p.tools?.length > 0 && (<>
-          <div id="pds-outils" className="pd-slbl rv">Outils</div>
-          <div className="pd-tools-row rv">
-            {p.tools.map((t) => (
-              <div className="pd-tool" key={t}>
-                <ToolLogo name={t}/>
-                <span className="pd-tool-name">{t}</span>
-              </div>
-            ))}
-          </div>
-        </>)}
-        {/* Témoignages des personnes ayant travaillé sur CE projet — social proof contextuelle */}
-        {projTesti.length > 0 && (<>
-          <div id="pds-avis" className="pd-slbl rv">Ils en parlent</div>
-          <div className="pd-testi rv">
-            {projTesti.map((t) => (
-              <div className="pd-testi-card" key={t.id}>
-                <p className="pd-testi-quote">«&nbsp;{t.text.length > 240 ? t.text.slice(0, 240).trim() + "…" : t.text}&nbsp;»</p>
-                <div className="pd-testi-foot">
-                  <div className="tcard-avt">{t.init}</div>
-                  <div className="pd-testi-who">
-                    <div className="pd-testi-name">{t.name}</div>
-                    <div className="pd-testi-role">{t.role}</div>
-                  </div>
-                  <div className="pd-testi-logos">
-                    {(t.companyLogo || "").split(",").filter(Boolean).map((u, li) => <img key={li} src={u} alt={t.company}/>)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </>)}
+          {p.metrics?.length > 0 && p.measureNote && <p className="pd-note rv"><strong>Méthode de mesure.</strong> {p.measureNote}</p>}
+          {p.resultNote && <p className="pd-prose rv">{p.resultNote}</p>}
+          {p.changeManagement && (<>
+            <h3 className="pd-h3 rv">Après la livraison</h3>
+            <p className="pd-prose rv">{p.changeManagement}</p>
+          </>)}
+          {quote && (
+            <figure className="pd-quote rv">
+              <blockquote>«&nbsp;{quote.text.length > 280 ? quote.text.slice(0, 280).trim() + "…" : quote.text}&nbsp;»</blockquote>
+              <figcaption><span className="pd-quote-name">{quote.name}</span>{quote.role && <span className="pd-quote-role">, {quote.role}</span>}</figcaption>
+            </figure>
+          )}
+        </section>)}
+
+        {p.learnings && (<section className="pd-block" aria-labelledby="pds-apprentissages">
+          <h2 id="pds-apprentissages" className="pd-slbl rv">Ce que j'en retiens <span className="pd-slbl-num">{num()}</span></h2>
+          <p className="pd-prose pd-prose-l rv">{p.learnings}</p>
+        </section>)}
       </div>
       {/* Conversion : le recruteur vient de dérouler tout le process — c'est LE moment */}
       <div className="pd-cta rv">
@@ -1602,10 +1561,13 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
           <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
         </div>
       </div>
-      <div className="pd-nav">
-        <div>{prev && <><div className="pd-nav-lbl">← Précédent</div><div className="pd-nav-t" onClick={() => onProject(prev.id)}>{prev.title}</div></>}</div>
-        <div style={{ textAlign:"right" }}>{next && <><div className="pd-nav-lbl">Suivant →</div><div className="pd-nav-t" onClick={() => onProject(next.id)}>{next.title}</div></>}</div>
-      </div>
+      {nextCase && (
+        <a className="pd-next rv" href={`/projets/${nextCase.id}`} onClick={(e) => { e.preventDefault(); onProject(nextCase.id); }}>
+          <span className="pd-next-lbl">Projet suivant</span>
+          <span className="pd-next-t">{nextCase.title} <span aria-hidden="true">→</span></span>
+          {nextCase.subtitle && <span className="pd-next-s">{nextCase.subtitle}</span>}
+        </a>
+      )}
       </div>
     </div>
   );
@@ -1816,60 +1778,7 @@ class ErrorBoundary extends React.Component {
 }
 
 // ── TOOL LOGOS ───────────────────────────────────────────────────────────────
-const TOOL_ICONS = {
-  "figma":{"slug":"figma","bg":"#1E1E1E"},
-  "figjam":{"slug":"figma","bg":"#F24E1E"},
-  "jira":{"slug":"jira","bg":"#0052CC"},
-  "confluence":{"slug":"confluence","bg":"#0052CC"},
-  "notion":{"slug":"notion","bg":"#000"},
-  "slack":{"slug":"slack","bg":"#4A154B"},
-  "miro":{"slug":"miro","bg":"#FFD02F","dark":true},
-  "sketch":{"slug":"sketch","bg":"#F7B500","dark":true},
-  "zeplin":{"slug":"zeplin","bg":"#FDBD39","dark":true},
-  "invision":{"slug":"invision","bg":"#FF3366"},
-  "maze":{"slug":"maze","bg":"#F44A64"},
-  "hotjar":{"slug":"hotjar","bg":"#F94D3A"},
-  "adobe xd":{"slug":"adobexd","bg":"#FF61F6"},
-  "illustrator":{"slug":"adobeillustrator","bg":"#FF9A00"},
-  "photoshop":{"slug":"adobephotoshop","bg":"#31A8FF"},
-  "after effects":{"slug":"adobeaftereffects","bg":"#9999FF"},
-  "premiere":{"slug":"adobepremierepro","bg":"#9999FF"},
-  "trello":{"slug":"trello","bg":"#0052CC"},
-  "asana":{"slug":"asana","bg":"#F06A6A"},
-  "linear":{"slug":"linear","bg":"#5E6AD2"},
-  "github":{"slug":"github","bg":"#181717"},
-  "teams":{"slug":"microsoftteams","bg":"#6264A7"},
-  "microsoft teams":{"slug":"microsoftteams","bg":"#6264A7"},
-  "react":{"slug":"react","bg":"#222","icon":"#61DAFB"},
-  "next.js":{"slug":"nextdotjs","bg":"#000"},
-  "typescript":{"slug":"typescript","bg":"#3178C6"},
-  "loom":{"slug":"loom","bg":"#625DF5"},
-  "notion":{"slug":"notion","bg":"#fff","dark":true},
-  "google analytics":{"slug":"googleanalytics","bg":"#E37400"},
-  "framer":{"slug":"framer","bg":"#0055FF"},
-  "principle":{"bx":"bxs-star","bg":"#7C3AED"},
-  "entretiens":{"bx":"bxs-microphone","bg":"#4B7FFA"},
-  "tests utilisateurs":{"bx":"bx-test-tube","bg":"#06D6A0"},
-  "personas":{"bx":"bx-user","bg":"#F59E0B"},
-  "user journey":{"bx":"bx-map-alt","bg":"#EC4899"},
-  "prototype":{"bx":"bxs-zap","bg":"#7C3AED"},
-  "prototype hf":{"bx":"bxs-zap","bg":"#7C3AED"},
-  "workshop":{"bx":"bx-group","bg":"#F97316"},
-  "benchmark":{"bx":"bx-bar-chart-alt-2","bg":"#38BDF8"},
-  "co-conception":{"bx":"bx-pencil","bg":"#8B5CF6"},
-  "pitch":{"bx":"bx-target-lock","bg":"#F59E0B"},
-};
 
-function ToolLogo({ name }) {
-  const key = name.toLowerCase().trim();
-  const cfg = TOOL_ICONS[key];
-  if (!cfg) {
-    const initials = name.split(/[\s/]+/).map(w=>w[0]).join("").toUpperCase().slice(0,2);
-    return <div className="pd-tool-logo" style={{ background:"var(--accd)", color:"var(--brand-300)", fontSize:12 }}>{initials}</div>;
-  }
-  if (cfg.bx) return <div className="pd-tool-logo" style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", display:"flex", alignItems:"center", justifyContent:"center" }}><i className={`bx ${cfg.bx}`} style={{ color:"#fff", fontSize:13 }}/></div>;
-  return <img className="pd-tool-logo" src={`https://cdn.simpleicons.org/${cfg.slug}/ffffff`} alt={name} onError={e=>{ e.target.style.display="none"; }} style={{ background:"var(--space-3)", border:"1px solid var(--line-2)", padding:3, borderRadius:"var(--radius-s)" }}/>;
-}
 
 // ── ROOT ──────────────────────────────────────────────────────────────────────
 export default function App({ initialData = {}, initialView, initialProjectId }) {

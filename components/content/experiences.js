@@ -5,10 +5,10 @@
 // start / end : "AAAA-MM". end vide = poste en cours.
 // Le mois de fin n'est pas compté (août 2023 → nov. 2024 = 15 mois).
 // countInTotal : compte dans le total d'années d'expérience.
-// visible : peut apparaître dans la frise (les 5 plus récentes s'affichent).
+// visible : apparaît dans le parcours (les 4 plus récentes en détail, les autres regroupées sur une ligne « Avant »).
 
 export const EXPERIENCES_KEY = "experiences";
-export const SHOWN_COUNT = 5;
+export const SHOWN_COUNT = 4;
 
 export const DEFAULT_EXPERIENCES = [
   {
@@ -187,6 +187,14 @@ export function latestExperiences(list, n = SHOWN_COUNT) {
     .sort((a, b) => toIdx(b.start) - toIdx(a.start))
     .slice(0, n)
     .reverse();
+}
+
+/** Parcours en liste : les N plus récentes en détail (de la plus récente à la plus ancienne), les autres regroupées. */
+export function splitExperiences(list, n = SHOWN_COUNT) {
+  const sorted = (list || [])
+    .filter((x) => x.visible)
+    .sort((a, b) => toIdx(b.start) - toIdx(a.start));
+  return { recent: sorted.slice(0, n), earlier: sorted.slice(n) };
 }
 
 /** "2021 – 2022", "2026", ou "2026 – aujourd'hui". */
