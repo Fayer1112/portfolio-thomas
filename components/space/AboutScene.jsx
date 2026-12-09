@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import PlanetGL from "./PlanetGL";
+import { ABOUT, aboutDriver } from "./heroFlight";
 import { useMission } from "../mission/store";
 
 /*
@@ -15,7 +16,7 @@ export default function AboutScene({ years = 4 }) {
   return (
     <div className="abs">
       <div className="abs-planet">
-        <PlanetGL ring palette="dusk" tilt={-0.32} view={0.2} scale={0.42} period={120} parallax={8} scrollParallax={0.05}
+        <PlanetGL ring palette="dusk" tilt={ABOUT.tilt} view={ABOUT.view} scale={ABOUT.scale} period={110} driver={aboutDriver} parallax={8} scrollParallax={0.05}
           fallback="/3d/ring-planet/planet.webp"/>
         {orbit && (
           <div className="abs-orbit" aria-hidden="true">
