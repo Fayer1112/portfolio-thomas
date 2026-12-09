@@ -13,7 +13,8 @@ export const getLenis = () => lenis;
 
 export function startSmoothScroll() {
   if (typeof window === "undefined" || reducedMotion() || lenis) return () => {};
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false, allowNestedScroll: true, autoRaf: true });
+  // lerp 0,15 : la page rattrape la molette en ~0,45 s (0,1 donnait ~0,75 s, jugé un peu lourd)
+  lenis = new Lenis({ lerp: 0.15, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, allowNestedScroll: true, autoRaf: true });
   const html = document.documentElement, body = document.body;
   const sync = () => {
     const blocked = html.classList.contains("bh-lock") || body.style.overflow === "hidden" || body.classList.contains("adm-open");
