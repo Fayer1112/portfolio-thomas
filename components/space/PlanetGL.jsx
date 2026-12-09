@@ -167,7 +167,7 @@ export default function PlanetGL({
     if (!wrap || !cv) return;
     const still = reducedMotion();
     let gl = null;
-    try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true }); } catch { gl = null; }
+    try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false /* bords déjà lissés dans le shader : le MSAA ne servait à rien */ }); } catch { gl = null; }
     gl?.getExtension("OES_standard_derivatives");
     if (!gl) { cv.style.display = "none"; if (fbRef.current) fbRef.current.style.display = "block"; onReady?.(); return; }
 
@@ -234,7 +234,7 @@ export default function PlanetGL({
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // surface douce : 1,5 suffit (44 % de pixels en moins qu'à 2)
       const w = Math.round(cv.clientWidth * dpr), hh = Math.round(cv.clientHeight * dpr);
       if (w && hh && (w !== cv.width || hh !== cv.height)) {
         cv.width = w; cv.height = hh;
