@@ -20,6 +20,7 @@ const SOURCES: [string, string, number, number][] = [
 ];
 const PROJECTS = ['maif', 'cabin', 'sncf', 'crewline', 'recours'];
 const READ_PROB: Record<string, number> = { maif: 0.62, cabin: 0.34, sncf: 0.12, crewline: 0.3, recours: 0.45 };
+const BLOCKS = ['galerie', 'probleme', 'demarche', 'decisions', 'resultats', 'apprentissages', 'fin'];
 const SECTIONS = ['hero', 'presentation', 'expertise', 'parcours', 'projets', 'ia', 'testimonials', 'launchpad', 'contact'];
 const HOURS = [8, 9, 9, 10, 10, 11, 11, 13, 14, 14, 15, 16, 16, 17, 18, 20, 21, 22];
 
@@ -57,7 +58,7 @@ export function generateDemo(period: Period, now = new Date()) {
     }
     const opened: string[] = [];
     if (engaged && (landing !== '/' || r() < 0.62)) {
-      const list = landing === '/' ? [...PROJECTS].sort(() => r() - 0.5).slice(0, r() < 0.7 ? 1 : 2) : [landing.slice(9)];
+      const list = landing === '/' ? [...PROJECTS].sort(() => r() - 0.5).slice(0, r() < 0.55 ? 1 : r() < 0.8 ? 2 : 3) : [landing.slice(9)];
       // les projets en tête de grille sont plus ouverts
       if (landing === '/' && r() < 0.5) list[0] = r() < 0.6 ? 'maif' : 'cabin';
       for (const p of [...new Set(list)]) {
@@ -67,6 +68,11 @@ export function generateDemo(period: Period, now = new Date()) {
         const read = r() < READ_PROB[p];
         const a = read ? 70 + Math.round(r() * 160) : 8 + Math.round(r() * 35);
         active += a;
+        // blocs vus : un lecteur va jusqu'aux résultats (souvent jusqu'à la fin), un survol s'arrête tôt
+        const reach = read ? (r() < 0.55 ? BLOCKS.length : 4 + Math.floor(r() * 2)) : 1 + Math.floor(r() * 3);
+        BLOCKS.slice(0, reach).forEach((b, k) => { if (b !== 'decisions' || p !== 'sncf') evs.push(['case_block', { project: p, block: b, idx: k + 1, n: BLOCKS.length }, `/projets/${p}`]); });
+        if (r() < (read ? 0.45 : 0.12)) evs.push(['case_gallery', { project: p }, `/projets/${p}`]);
+        if (read && r() < 0.18) evs.push(['next_project', { from: p }, `/projets/${p}`]);
         evs.push(['page_leave', { pv: `p${p}`, active: a, scroll: read ? 78 + Math.round(r() * 22) : 12 + Math.round(r() * 50) }, `/projets/${p}`]);
       }
     }
@@ -83,7 +89,10 @@ export function generateDemo(period: Period, now = new Date()) {
     const returning = r() < (engaged ? 0.16 : 0.06);
     sessions.push({
       id, started_at: start.toISOString(), source, medium,
-      campaign: source === 'Welcome to the Jungle' && r() < 0.5 ? 'studio-nova' : source === 'E-mail' && r() < 0.6 ? 'candidature-acme' : null,
+      // noms d'entreprises inventés pour la démo
+      campaign: source === 'Welcome to the Jungle' && r() < 0.5 ? pick(['studio-nova', 'agence-horizon'])
+        : source === 'E-mail' && r() < 0.7 ? pick(['mutuelle-ouest', 'banque-atlas', 'editeur-lumen'])
+        : source === 'LinkedIn' && r() < 0.06 ? 'relance-octobre' : null,
       device, os: device === 'desktop' ? pick(['Windows', 'Windows', 'macOS']) : pick(['iOS', 'Android']),
       browser: source === 'LinkedIn' && device === 'mobile' ? 'App LinkedIn' : pick(['Chrome', 'Chrome', 'Safari', 'Edge', 'Firefox']),
       country: r() < 0.84 ? 'FR' : pick(['BE', 'CH', 'CA', 'LU']), returning, days_since_prev: returning ? 1 + Math.floor(r() * 20) : null,
