@@ -38,10 +38,15 @@ const sentOnce = new Set();
 export function isIgnored() { return ls.get(IGNORE_KEY) === "1"; }
 export function setIgnored(on) { on ? ls.set(IGNORE_KEY, "1") : ls.del(IGNORE_KEY); }
 
+// Seul le vrai site compte : aperçus de PR (vercel.app), local et autres domaines ne mesurent rien
+const PROD_HOST = /(^|\.)thomas-leloup\.fr$/i;
+
 function enabled() {
   if (typeof window === "undefined") return false;
+  if (!PROD_HOST.test(window.location.hostname)) return false;
   if (isIgnored()) return false;
-  if (navigator.webdriver) return false;                       // navigateurs automatisés
+  if (navigator.webdriver) return false;                       // navigateurs automatisés (Playwright, Selenium…)
+  if (/HeadlessChrome|Playwright|Puppeteer|Lighthouse/i.test(navigator.userAgent)) return false;
   if (navigator.globalPrivacyControl === true) return false;   // refus exprimé par le navigateur
   if (window.location.hash === "#admin") return false;
   const c = ls.get(CONSENT_KEY);
@@ -277,6 +282,15 @@ export function setConsent(state) {
 export function initTracker() {
   if (installed || typeof window === "undefined") return;
   installed = true;
+  // ?notrack=1 : marque ce navigateur comme « non compté » (vérifications, tests, autre appareil)
+  try {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("notrack") === "1") {
+      setIgnored(true);
+      u.searchParams.delete("notrack");
+      window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    }
+  } catch {}
   lastActivity = Date.now();
 
   // page_leave est cumulatif (même pv) : le dashboard garde la valeur max par page vue

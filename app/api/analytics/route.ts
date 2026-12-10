@@ -33,10 +33,13 @@ export async function POST(req: NextRequest) {
         type: e.type, payload: cleanPayload(e.payload), path: cleanStr(e.path, 200),
       }));
 
+    const env = detectEnv(host);
+    // Aperçus de PR (Vercel preview) et local : rien n'est enregistré
+    if (env !== 'production') return NextResponse.json({ ok: true, skipped: 'env' });
+
     await ensureAnalyticsSchema();
     const ua = req.headers.get('user-agent') || '';
     const bot = isBotUA(ua);
-    const env = detectEnv(host);
 
     // Contexte d'arrivée (1er envoi de la visite) — uniquement des catégories
     const c = body.ctx && typeof body.ctx === 'object' ? body.ctx : null;
@@ -94,7 +97,7 @@ export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get('period') ?? 'month';
   const period: Period = raw in PERIODS ? (raw as Period) : 'month';
   const cfg = PERIODS[period];
-  const envs = req.nextUrl.searchParams.get('env') === 'all' ? ['production', 'preview', 'development'] : ['production'];
+  const envs = ['production'];
 
   try {
     await ensureAnalyticsSchema();
@@ -128,7 +131,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       ...stats,
       period,
-      env: envs.length > 1 ? 'all' : 'production',
       quality: { ...quality[0], legacy_sessions: legacy[0]?.sessions ?? 0, since: firstDay[0]?.since ?? null },
     });
   } catch (err) {

@@ -346,13 +346,12 @@ function LinkBuilder({ projects = [] }) {
 export default function Dashboard({ token, projects = [], demo: forceDemo = false }) {
   const [demo, setDemo] = useState(forceDemo);
   const [period, setPeriod] = useState("month");
-  const [env, setEnv] = useState("production");
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   const [ignored, setIgn] = useState(true);
-  const [onlyQualified, setOnlyQualified] = useState(true);
+  const [onlyQualified, setOnlyQualified] = useState(false);
   const [showAllVisits, setShowAllVisits] = useState(false);
   const [tab, setTab] = useState("overview");
   const [heatMode, setHeatMode] = useState("all");
@@ -365,11 +364,11 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
     if (demo) { setError(false); setData(generateDemo(period)); setLoading(false); return; }
     if (!token) return;
     setLoading(true); setError(false);
-    fetch(`/api/analytics?period=${period}${env === "all" ? "&env=all" : ""}`, { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`/api/analytics?period=${period}`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => { setData(d); setLoading(false); })
       .catch(() => { setError(true); setLoading(false); });
-  }, [token, period, env, tick, demo]);
+  }, [token, period, tick, demo]);
 
   // Avis visiteurs (modale bas de page) — indépendant de la période
   const [fb, setFb] = useState(null);
@@ -438,9 +437,6 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
           {Object.keys(PERIOD_CFG).map((x) => <button key={x} style={btn(period === x)} onClick={() => setPeriod(x)}>{PERIOD_CFG[x].label}</button>)}
-          <button style={btn(env === "all")} onClick={() => setEnv((e) => (e === "all" ? "production" : "all"))} title="Inclure les visites des previews Vercel et du local">
-            {env === "all" ? "Prod + tests" : "Prod seule"}
-          </button>
           {!forceDemo && (
             <button style={btn(demo)} onClick={() => setDemo((d) => !d)} title="Afficher un jeu de données fictif pour voir le rendu">
               {demo ? "Quitter la démo" : "Données fictives"}
@@ -458,12 +454,12 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
 
       {/* Fiabilité de la donnée */}
       <div style={{ ...card, padding: "12px 16px", marginBottom: 16, display: "flex", gap: 18, flexWrap: "wrap", fontSize:12, color: "var(--tx3)", lineHeight: 1.5 }}>
-        <span>🛡️ <b style={{ color: "var(--tx2)" }}>Données filtrées</b> : {q.bots ?? 0} robot{q.bots > 1 ? "s" : ""} écarté{q.bots > 1 ? "s" : ""}{env === "production" ? `, ${q.non_prod ?? 0} visite${q.non_prod > 1 ? "s" : ""} de test (preview/local) exclue${q.non_prod > 1 ? "s" : ""}` : ""}.</span>
+        <span>🛡️ <b style={{ color: "var(--tx2)" }}>Données filtrées</b> : {q.bots ?? 0} robot{q.bots > 1 ? "s" : ""} écarté{q.bots > 1 ? "s" : ""}. Les aperçus de PR, le local et les navigateurs automatisés ne sont jamais enregistrés.</span>
         {!demo && <span>{ignored ? "🙈 Tes visites depuis ce navigateur ne sont pas comptées." : "⚠️ Ce navigateur est compté."}{" "}
           <button type="button" onClick={() => { setIgnored(!ignored); setIgn(!ignored); }} style={{ background: "none", border: "none", color:"var(--brand-300)", cursor: "pointer", padding: 0, fontSize:12, textDecoration: "underline" }}>
             {ignored ? "Le compter à nouveau" : "Ne plus le compter"}
           </button>
-          {" "}Connecte-toi une fois au back-office sur ton téléphone pour l'exclure aussi.
+          {" "}Pour exclure un autre appareil : connecte-toi une fois au back-office dessus, ou ouvre thomas-leloup.fr/?notrack=1.
         </span>}
         {q.since && <span>📅 Nouvelle mesure active depuis le {new Date(q.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.{q.legacy_sessions ? ` ${q.legacy_sessions} visite${q.legacy_sessions > 1 ? "s" : ""} de l'ancienne mesure (non comparable) ne sont pas mélangées.` : ""}</span>}
       </div>
@@ -492,8 +488,11 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
 
         {tab === "overview" && (<>
         {/* KPI */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(170px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 12 }}>
-          <Kpi accent label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(160px, calc((100% - 48px) / 5)),1fr))", gap: 12, marginBottom: 12 }}>
+          <Kpi accent label="Visites" value={k.visitors} delta={<Delta cur={k.visitors} prev={p.visitors} />}
+            sub={`${String(k.pagesPerVisit).replace(".", ",")} page${k.pagesPerVisit > 1 ? "s" : ""} par visite · ${k.returning} déjà venu${k.returning > 1 ? "s" : ""}`}
+            info="Toutes les visites humaines, même courtes. Une visite = une personne qui navigue sans pause de plus de 30 min. Robots, tes propres visites et les aperçus sont exclus. La flèche compare à la période précédente de même durée." />
+          <Kpi label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
             sub={`${fmtPct(k.qualifiedRate)} des ${k.visitors} visites`}
             info="Visites où la personne a lu au moins une étude de cas, ouvert ton CV ou pris contact. La flèche compare à la période précédente de même durée." />
           <Kpi label="Études de cas lues" value={k.caseReads} delta={<Delta cur={k.caseReads} prev={p.caseReads} />}
