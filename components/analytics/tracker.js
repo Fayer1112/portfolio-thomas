@@ -146,7 +146,7 @@ function startPage(path) {
   page = { pv: Math.random().toString(36).slice(2, 9), path, active: 0, scroll: 0 };
   if (!enabled()) return;
   push("pageview", {}, path);
-  setTimeout(observeSections, 1200);
+  setTimeout(() => { observeSections(); observeCaseBlocks(); }, 1200);
 }
 
 export function pageview(path = window.location.pathname) { startPage(path); }
@@ -176,6 +176,43 @@ function observeSections() {
   secs.forEach((s) => sectionObs.observe(s));
 }
 
+// ── Études de cas : quels blocs sont vraiment lus ──────────────────────────
+// Un bloc compte après 1,5 s à l'écran (même règle de taille que les sections).
+// Ça dit si le recruteur arrive jusqu'aux résultats ou s'arrête au problème.
+const projectOf = (path = window.location.pathname) => (path.startsWith("/projets/") ? path.slice(9).split("/")[0].slice(0, 60) : "");
+let blockObs = null;
+function observeCaseBlocks() {
+  if (blockObs) { blockObs.disconnect(); blockObs = null; }
+  if (!page) return;
+  const path = page.path;
+  const project = projectOf(path);
+  if (!project) return;
+  const blocks = [
+    ...document.querySelectorAll("#pds-gallery, .pd-block[aria-labelledby], .pd-cta"),
+  ];
+  if (!blocks.length) return;
+  const nameOf = (el) => el.id === "pds-gallery" ? "galerie"
+    : el.classList.contains("pd-cta") ? "fin"
+    : (el.getAttribute("aria-labelledby") || "").replace(/^pds-/, "").slice(0, 24) || "bloc";
+  const timers = new Map();
+  blockObs = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const block = nameOf(e.target);
+      const key = path + "@" + block;
+      const big = e.intersectionRatio >= 0.35 || e.intersectionRect.height >= window.innerHeight * 0.5;
+      if (e.isIntersecting && big && !sentOnce.has(key) && !timers.has(block)) {
+        timers.set(block, setTimeout(() => {
+          timers.delete(block);
+          if (sentOnce.has(key) || !page || page.path !== path) return;
+          sentOnce.add(key);
+          push("case_block", { project, block, idx: blocks.indexOf(e.target) + 1, n: blocks.length }, path);
+        }, 1500));
+      } else if (!big && timers.has(block)) { clearTimeout(timers.get(block)); timers.delete(block); }
+    }
+  }, { threshold: [0, 0.2, 0.35, 0.5, 0.75] });
+  blocks.forEach((b) => blockObs.observe(b));
+}
+
 // ── Clics : CV, LinkedIn, e-mail, liens sortants — où qu'ils soient ─────────
 function zoneOf(el) {
   if (el.closest(".mp, [class*='ms-']")) return "mission";
@@ -188,6 +225,16 @@ function zoneOf(el) {
 }
 
 function onClick(e) {
+  // Étude de cas : ouverture de la galerie, passage au projet suivant
+  if (e.target.closest?.(".pd-img-strip-item, .pd-img-more")) {
+    const project = projectOf();
+    if (project && !sentOnce.has("gal:" + project + ":" + session?.sid)) {
+      sentOnce.add("gal:" + project + ":" + loadSession().sid);
+      push("case_gallery", { project });
+    }
+    return;
+  }
+  if (e.target.closest?.(".pd-next")) return push("next_project", { from: projectOf() });
   const a = e.target.closest?.("a[href]");
   if (!a) return;
   const href = a.getAttribute("href") || "";

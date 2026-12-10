@@ -119,6 +119,7 @@ export function classifySource(opts: { referrerHost?: string; utmSource?: string
 export const EVENT_TYPES = new Set([
   'pageview', 'page_leave', 'section_view', 'project_view', 'project_click', 'cv_open',
   'outbound', 'contact_click', 'contact_form_start', 'contact_form_send', 'cta_click', 'nav_click', 'mission',
+  'case_block', 'case_gallery', 'next_project',
 ]);
 // Événements qui prouvent un intérêt réel → la visite est « engagée » (définition GA4)
 export const CONVERSION_TYPES = new Set(['cv_open', 'contact_form_send', 'outbound', 'contact_click', 'contact_form_start']);
