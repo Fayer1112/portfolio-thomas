@@ -265,7 +265,7 @@ function buildInsights(d, projName) {
   }
   const cold = apps.filter((a) => !a.opened.length && !a.cv);
   if (cold.length) add("apps", "ok", `${cold.map((a) => a.name).slice(0, 3).join(", ")} : le lien a été ouvert mais aucune étude de cas consultée. Dans le message de candidature, mets plutôt un lien direct vers le projet le plus proche de leur besoin.`);
-  if (!apps.length && n >= 10) add("apps", "ok", "Aucune visite ne vient d'un lien de candidature tracé. Crée un lien par entreprise (outil plus bas) : tu sauras qui a regardé quoi, et quand relancer.");
+  if (!apps.length && n >= 10) add("apps", "ok", "Aucune visite ne vient d'un lien de candidature tracé. Crée un lien par entreprise (outil sous « D'où viennent les visites qualifiées ») : un tableau de suivi apparaîtra dès qu'il sera ouvert.");
 
   // ── Canaux ──
   const qual = d.sources.filter((x) => x.visitors >= 8 && x.name !== "Direct / inconnu").sort((a, b) => b.qualifiedRate - a.qualifiedRate);
@@ -583,13 +583,10 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </>)}
         </div>
 
-        {/* Candidatures */}
-        <div style={{ ...card, marginBottom: 16 }}>
+        {/* Candidatures : affiché seulement quand un lien de candidature a servi */}
+        {(data.applications || []).length > 0 && (<div style={{ ...card, marginBottom: 16 }}>
           <div style={h3}>Suivi des candidatures</div>
           <div style={help}>Une ligne par lien tracé (une entreprise, une annonce). Tu vois si ta candidature a été ouverte, quand, ce qui a été lu, et si la personne est revenue : de quoi savoir quand relancer et quel projet mettre en avant à l'entretien.</div>
-          {!(data.applications || []).length ? (
-            <div style={{ color: "var(--tx3)", fontSize: 12 }}>Aucune visite par un lien de candidature sur la période. Crée un lien par entreprise ci-dessous et colle-le dans ton message.</div>
-          ) : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead><tr><th style={th}>Candidature</th><th style={th}>Visites</th><th style={th}>Dernière</th><th style={th}>Temps total</th><th style={th}>Études de cas</th><th style={th}>CV</th><th style={th}>Contact</th><th style={th}>Revenu</th></tr></thead>
@@ -611,9 +608,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
                 </tbody>
               </table>
             </div>
-          )}
-          <LinkBuilder projects={projects} />
-        </div>
+        </div>)}
 
         {/* Provenance */}
         <div style={{ ...card, marginBottom: 16 }}>
@@ -634,6 +629,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               </tbody>
             </table>
           </div>
+          <LinkBuilder projects={projects} />
         </div>
 
         {/* Visites */}
