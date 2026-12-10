@@ -145,6 +145,7 @@ function summary(fs: Flags[]) {
       fs.reduce((a, f) => a + f.blocks.size, 0)),
     blockTracked: fs.reduce((a, f) => a + f.blocks.size, 0),
     contactAfterRead: fs.filter((f) => f.reads.length && f.contact).length,
+    maxActive: fs.reduce((a, f) => Math.max(a, f.s.active_seconds), 0),
     qualifiedOfficeRate: pct(fs.filter((f) => f.qualified && f.office).length, fs.filter((f) => f.qualified).length),
   };
 }
@@ -203,6 +204,7 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
       cvRate: pct(fs.filter((f) => f.cv).length, fs.length),
       contactRate: pct(fs.filter((f) => f.contact).length, fs.length),
       qualifiedRate: pct(fs.filter((f) => f.qualified).length, fs.length),
+      qualifiedN: fs.filter((f) => f.qualified).length,
       readRate: pct(fs.filter((f) => f.reads.length).length, fs.length),
       medianActive: median(fs.map((f) => f.s.active_seconds)),
     })).filter((r) => r.visitors >= min).sort((a, b) => b.visitors - a.visitors);
@@ -248,7 +250,7 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
     }
   }
   const projects = [...proj.entries()].map(([id, r]) => ({
-    id, opens: r.opens, share: pct(r.opens, cur.length), fromHome: r.fromHome, direct: r.direct,
+    id, opens: r.opens, reads: r.reads, share: pct(r.opens, cur.length), fromHome: r.fromHome, direct: r.direct,
     medianActive: median(r.actives), medianScroll: median(r.scrolls), readRate: pct(r.reads, r.opens), thenCvRate: pct(r.thenCv, r.opens),
     thenContactRate: pct(r.thenContact, r.opens), galleryRate: pct(r.gallery, r.opens), nextRate: pct(r.next, r.opens),
     // Part des ouvertures (mesurées bloc par bloc) qui atteignent chaque bloc
@@ -283,10 +285,11 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
 
   // ── Quand ? (heure de Paris) ──
   const heat = Array.from({ length: 7 }, () => Array(24).fill(0));
+  const heatQ = Array.from({ length: 7 }, () => Array(24).fill(0));
   let office = 0;
   for (const f of cur) {
     const p = parts(new Date(f.t)); const d = WD[p.weekday] ?? 0; const h = Number(p.hour) % 24;
-    heat[d][h]++; if (d < 5 && h >= 9 && h < 19) office++;
+    heat[d][h]++; if (f.qualified) heatQ[d][h]++; if (d < 5 && h >= 9 && h < 19) office++;
   }
 
   // ── Mission (gamification) ──
@@ -311,6 +314,6 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
   return {
     kpis, prevKpis, series: buckets, funnel, sources, campaigns, devices, browsers, countries, landings,
     projects, cardClicks, sections, scrollDepth, homeVisits: home.length, cvFrom, outbound,
-    heat, officeShare: pct(office, cur.length), mission, journeys,
+    heat, heatQ, officeShare: pct(office, cur.length), mission, journeys,
   };
 }

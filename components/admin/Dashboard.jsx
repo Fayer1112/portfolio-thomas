@@ -3,31 +3,11 @@ import { isIgnored, setIgnored } from "../analytics/tracker";
 import { generateDemo, DEMO_FEEDBACK } from "../../lib/analytics-demo";
 
 /*
-  Dashboard du back-office : mesure d'audience maison (exemptée CNIL).
-  Tout est exprimé par VISITE, comparé à la période précédente, et accompagné
-  d'une aide à la lecture : ce que mesure l'indicateur, un repère indicatif
-  pour un portfolio, et ce qu'on peut en tirer.
+  Dashboard du back-office : mesure d'audience maison (exemptée CNIL), lue du point
+  de vue d'un portfolio. Règle : chaque chiffre affiché est mesuré. Aucune déduction
+  sur l'identité des visiteurs, aucun repère inventé. Les suggestions sont présentées
+  comme des pistes, séparées des faits.
 */
-
-// ── Repères indicatifs (ordres de grandeur pour un portfolio, pas des normes) ──
-const BENCH = {
-  engagedRate:         { good: 60, ok: 40, unit: "%" },
-  medianActiveEngaged: { good: 90, ok: 40, unit: "s" },
-  projectRate:         { good: 35, ok: 20, unit: "%" },
-  readRate:            { good: 50, ok: 30, unit: "%" },
-  cvRate:              { good: 10, ok: 5,  unit: "%" },
-  contactRate:         { good: 3,  ok: 1,  unit: "%" },
-  returningRate:       { good: 15, ok: 8,  unit: "%" },
-  qualifiedRate:       { good: 20, ok: 10, unit: "%" },
-  readerRate:          { good: 25, ok: 12, unit: "%" },
-  resultsReach:        { good: 60, ok: 40, unit: "%" },
-};
-const LEVEL = {
-  good: { label: "Bon",          color: "#06D6A0", bg: "rgba(6,214,160,.12)",  ico: "✓" },
-  ok:   { label: "Correct",      color: "#FBBF24", bg: "rgba(251,191,36,.12)", ico: "≈" },
-  bad:  { label: "À travailler", color:"var(--danger)", bg: "rgba(248,113,113,.12)", ico: "!" },
-};
-const levelOf = (key, v) => { const b = BENCH[key]; if (!b) return null; return v >= b.good ? "good" : v >= b.ok ? "ok" : "bad"; };
 
 const PERIOD_CFG = {
   day:   { label: "24h",  sub: "Dernières 24 heures", unit: "heure" },
@@ -57,7 +37,48 @@ const SECTION_NAMES = {
 const ZONE_NAMES = { nav: "Menu", mission: "Panneau Mission", footer: "Pied de page", autre: "Autre", projet: "Page projet (hors menu)" };
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
+const TABS = [
+  { id: "overview", ico: "✨", label: "Vue d'ensemble" },
+  { id: "cases", ico: "📖", label: "Études de cas" },
+  { id: "sources", ico: "🧭", label: "Provenance" },
+  { id: "visits", ico: "👣", label: "Visites" },
+  { id: "audience", ico: "🖥️", label: "Audience" },
+];
+
 // ── Petits composants ────────────────────────────────────────────────────────
+function Kpi({ label, value, sub, delta, info, accent }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ ...card, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6, borderColor: accent ? "rgba(124,58,237,.45)" : "var(--bdr)", background: accent ? "linear-gradient(180deg, rgba(124,58,237,.10), var(--bg3) 70%)" : "var(--bg3)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--tx2)" }}>{label}</span>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Définition : ${label}`}
+          style={{ background: "none", border: "1px solid var(--bdr)", borderRadius: "50%", width: 20, height: 20, fontSize: 12, color: "var(--tx3)", cursor: "pointer", lineHeight: 1, padding: 0, flexShrink: 0 }}>?</button>
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap" }}>
+        <span style={{ fontFamily: "var(--fd)", fontSize: 30, fontWeight: 800, color: "var(--tx1, #F0EDFF)", letterSpacing: "-1px", lineHeight: 1 }}>{value}</span>
+        {delta}
+      </div>
+      {sub && <span style={{ fontSize: 12, color: "var(--tx3)", lineHeight: 1.45 }}>{sub}</span>}
+      {open && <div style={{ fontSize: 12, color: "var(--tx2)", lineHeight: 1.55, borderTop: "1px solid var(--bdr)", paddingTop: 8, marginTop: 2 }}>{info}</div>}
+    </div>
+  );
+}
+
+// Temps fort : un fait mesuré, mis en avant
+function Highlight({ ico, label, value, sub }) {
+  return (
+    <div style={{ ...card, padding: "14px 16px", display: "flex", gap: 12, alignItems: "center" }}>
+      <span aria-hidden="true" style={{ fontSize: 22, width: 40, height: 40, borderRadius: 10, background: "var(--accd)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ico}</span>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 12, color: "var(--tx3)" }}>{label}</div>
+        <div style={{ fontFamily: "var(--fd)", fontSize: 16, fontWeight: 700, color: "var(--tx1, #F0EDFF)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</div>
+        {sub && <div style={{ fontSize: 12, color: "var(--tx3)" }}>{sub}</div>}
+      </div>
+    </div>
+  );
+}
+
 function Delta({ cur, prev, isRate, invert }) {
   if (prev === null || prev === undefined) return null;
   if (!isRate && !prev) return null;
@@ -68,34 +89,6 @@ function Delta({ cur, prev, isRate, invert }) {
     <span title="vs période précédente" style={{ fontSize:12, fontWeight: 700, color: good ? "#06D6A0" : "#f87171", marginLeft: 6 }}>
       {d > 0 ? "↑" : "↓"}{String(Math.abs(d)).replace(".", ",")}{isRate ? " pt" : " %"}
     </span>
-  );
-}
-
-function Badge({ level }) {
-  if (!level) return null;
-  const L = LEVEL[level];
-  return <span style={{ fontSize:12, fontWeight: 700, color: L.color, background: L.bg, borderRadius: 20, padding: "2px 8px", whiteSpace: "nowrap" }}>{L.ico} {L.label}</span>;
-}
-
-function Kpi({ label, value, sub, delta, bench, info }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ ...card, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-        <span style={{ fontSize:12, fontWeight: 600, color: "var(--tx3)" }}>{label}</span>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Comment lire : ${label}`}
-          style={{ background: "none", border: "1px solid var(--bdr)", borderRadius: "50%", width: 18, height: 18, fontSize:12, color: "var(--tx3)", cursor: "pointer", lineHeight: 1, padding: 0, flexShrink: 0 }}>?</button>
-      </div>
-      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap" }}>
-        <span style={{ fontFamily: "var(--fd)", fontSize: 28, fontWeight: 800, color: "var(--tx1, #F0EDFF)", letterSpacing: "-1px", lineHeight: 1 }}>{value}</span>
-        {delta}
-      </div>
-      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-        {bench}
-        {sub && <span style={{ fontSize:12, color: "var(--tx3)" }}>{sub}</span>}
-      </div>
-      {open && <div style={{ fontSize:12, color: "var(--tx2)", lineHeight: 1.55, borderTop: "1px solid var(--bdr)", paddingTop: 8, marginTop: 2 }}>{info}</div>}
-    </div>
   );
 }
 
@@ -168,7 +161,7 @@ function BlockMatrix({ rows, projName }) {
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ ...h3, fontSize: 12 }}>Jusqu'où on lit chaque étude de cas</div>
-      <div style={help}>Part des ouvertures où chaque bloc est resté au moins 1,5 s à l'écran. Une chute avant « Résultats » veut dire que l'impact de ton travail n'est pas vu.</div>
+      <div style={help}>Part des ouvertures où chaque bloc est resté au moins 1,5 s à l'écran. Les cases vides correspondent à un bloc absent de la page ou jamais vu.</div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 3 }}>
           <thead><tr><th style={{ ...th, borderBottom: "none" }}>Étude de cas</th>{cols.map((c) => <th key={c} style={{ ...th, borderBottom: "none", textAlign: "center" }}>{BLOCK_NAMES[c]}</th>)}</tr></thead>
@@ -196,108 +189,112 @@ function BlockMatrix({ rows, projName }) {
   );
 }
 
-function Heatmap({ heat }) {
+const DAY_FULL = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+// Jours × heures : une case = un créneau d'une heure, plus elle est foncée, plus il y a eu de visites
+function Heatmap({ heat, unit = "visite" }) {
+  const [hover, setHover] = useState(null);
   const max = Math.max(1, ...heat.flat());
+  const dayTot = heat.map((r) => r.reduce((a, b) => a + b, 0));
+  const hourTot = Array.from({ length: 24 }, (_, h) => heat.reduce((a, r) => a + r[h], 0));
+  const maxDay = Math.max(1, ...dayTot), maxHour = Math.max(1, ...hourTot);
+  const fill = (v) => (v ? `rgba(139,92,246,${0.16 + 0.84 * (v / max)})` : "rgba(255,255,255,.04)");
+  const plural = (n) => `${n} ${unit}${n > 1 ? "s" : ""}`;
   return (
     <div style={{ overflowX: "auto" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "32px repeat(24, minmax(14px, 1fr))", gap: 2, minWidth: 420 }}>
-        <span />
-        {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontSize:12, color: "var(--tx3)", textAlign: "center" }}>{h % 3 === 0 ? `${h}h` : ""}</span>)}
-        {heat.map((row, d) => [
-          <span key={`d${d}`} style={{ fontSize:12, color: "var(--tx3)", alignSelf: "center" }}>{DAYS[d]}</span>,
-          ...row.map((v, h) => (
-            <span key={`${d}-${h}`} title={`${DAYS[d]} ${h}h–${h + 1}h : ${v} visite${v > 1 ? "s" : ""}`}
-              style={{ height: 16, borderRadius: 3, background: v ? `rgba(139,92,246,${0.15 + 0.85 * (v / max)})` : "rgba(255,255,255,.035)" }} />
-          )),
-        ])}
+      <div style={{ minWidth: 640 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "40px repeat(24, minmax(18px, 1fr)) 64px", gap: 3, alignItems: "center" }}>
+          <span />
+          {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontSize: 12, color: "var(--tx3)", textAlign: "center" }}>{h % 3 === 0 ? `${h}h` : ""}</span>)}
+          <span style={{ fontSize: 12, color: "var(--tx3)", textAlign: "right" }}>Total</span>
+          {heat.map((row, d) => [
+            <span key={`d${d}`} style={{ fontSize: 12, color: "var(--tx2)", fontWeight: 600 }}>{DAYS[d]}</span>,
+            ...row.map((v, h) => {
+              const on = hover && hover.d === d && hover.h === h;
+              return (
+                <span key={`${d}-${h}`} role="img" aria-label={`${DAY_FULL[d]} ${h} h : ${plural(v)}`}
+                  onMouseEnter={() => setHover({ d, h, v })} onMouseLeave={() => setHover(null)}
+                  style={{ height: 22, borderRadius: 4, background: fill(v), outline: on ? "2px solid var(--brand-300)" : v === max && v > 0 ? "1px solid rgba(255,255,255,.6)" : "none", outlineOffset: 1, cursor: "default" }} />
+              );
+            }),
+            <span key={`t${d}`} style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}>
+              <span style={{ height: 6, borderRadius: 3, background: "var(--acc)", width: `${Math.max(4, (dayTot[d] / maxDay) * 28)}px` }} />
+              <span style={{ fontSize: 12, color: "var(--tx2)", fontWeight: 600, minWidth: 22, textAlign: "right" }}>{dayTot[d]}</span>
+            </span>,
+          ])}
+          <span style={{ fontSize: 12, color: "var(--tx3)" }}>Total</span>
+          {hourTot.map((v, h) => (
+            <span key={`h${h}`} title={`${h} h - ${h + 1} h : ${plural(v)}`} style={{ height: 28, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+              <span style={{ width: "70%", borderRadius: "3px 3px 0 0", background: v ? "var(--acc)" : "rgba(255,255,255,.04)", height: `${Math.max(2, (v / maxHour) * 28)}px` }} />
+            </span>
+          ))}
+          <span />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 12, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12, color: "var(--tx2)", minHeight: 18 }}>
+            {hover ? <><b style={{ textTransform: "capitalize" }}>{DAY_FULL[hover.d]}</b>, {hover.h} h - {hover.h + 1} h : <b>{plural(hover.v)}</b></> : "Survole une case pour voir le détail."}
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--tx3)" }}>
+            0
+            {[0, 0.25, 0.5, 0.75, 1].map((t) => <span key={t} style={{ width: 16, height: 12, borderRadius: 3, background: t ? `rgba(139,92,246,${0.16 + 0.84 * t})` : "rgba(255,255,255,.04)" }} />)}
+            {max}
+          </span>
+        </div>
       </div>
     </div>
   );
 }
 
-// ── Lecture automatique : ce que disent les données, du point de vue d'un portfolio ──
-// Chaque constat est rangé par question (études de cas, candidatures, canaux, site)
-// et finit par une action concrète.
-const THEMES = {
-  cases: "Tes études de cas",
-  channels: "D'où viennent les recruteurs",
-  site: "Le parcours sur le site",
-  sample: "Fiabilité",
-};
+// ── Ce que disent tes données : uniquement des faits mesurés ─────────────────
+// Chaque constat est un chiffre de la période. La « piste » qui l'accompagne est
+// une idée à tester, affichée à part pour ne jamais passer pour une mesure.
+const THEMES = { cases: "Tes études de cas", channels: "Provenance", site: "Parcours sur le site", period: "Sur la période" };
 function buildInsights(d, projName) {
   const k = d.kpis, p = d.prevKpis, out = [];
   const n = k.visitors;
-  const add = (theme, lvl, t) => out.push({ theme, lvl, t });
+  const add = (theme, ico, t, idea) => out.push({ theme, ico, t, idea });
 
-  if (n < MIN_SAMPLE) add("sample", "ok", `Seulement ${n} visite${n > 1 ? "s" : ""} sur la période : les pourcentages changent beaucoup d'une visite à l'autre. Lis plutôt les visites qualifiées une par une, ou élargis la période.`);
+  if (n < MIN_SAMPLE) add("period", "ℹ️", `${n} visite${n > 1 ? "s" : ""} sur la période : avec si peu de visites, un pourcentage peut changer beaucoup à chaque nouvelle visite.`, "Élargis la période ou regarde les visites une par une.");
+  if (p.visitors >= 5) {
+    const dq = p.qualified ? Math.round(((k.qualified - p.qualified) / p.qualified) * 100) : null;
+    if (dq !== null && Math.abs(dq) >= 20) add("period", dq > 0 ? "📈" : "📉", `Visites qualifiées : ${p.qualified} sur la période précédente, ${k.qualified} sur celle-ci (${dq > 0 ? "+" : ""}${dq} %).`, "Compare avec tes candidatures et tes posts de ces dates.");
+  }
 
-  // ── Études de cas ──
-  const pr = d.projects.filter((x) => x.opens >= 4 && x.id !== "ia");
-  if (pr.length >= 2) {
-    const conv = [...pr].sort((a, b) => (b.thenCvRate + 2 * b.thenContactRate) - (a.thenCvRate + 2 * a.thenContactRate))[0];
-    const most = pr[0];
-    if (conv.thenCvRate + conv.thenContactRate > 0) {
-      add("cases", "good", `${projName(conv.id)} est l'étude de cas qui déclenche le plus d'actions : ${fmtPct(conv.thenCvRate)} des lecteurs ouvrent ensuite ton CV, ${fmtPct(conv.thenContactRate)} te contactent.${conv.id !== most.id ? ` Elle n'est pourtant que ${pr.indexOf(conv) + 1}e en ouvertures, derrière ${projName(most.id)} : place-la plus haut dans la grille.` : " C'est aussi la plus ouverte : garde-la en tête."}`);
-    }
-  } else if (pr.length === 1) {
-    add("cases", "good", `${projName(pr[0].id)} concentre l'essentiel des ouvertures (${pr[0].opens}). Les autres études de cas ne sont presque pas ouvertes : vérifie leur titre et leur visuel dans la grille.`);
-  }
-  const lateResults = pr.filter((x) => x.tracked >= 4 && x.blocks.resultats !== undefined && x.blocks.resultats < 45)
-    .sort((a, b) => a.blocks.resultats - b.blocks.resultats)[0];
-  if (lateResults) {
-    add("cases", "bad", `Sur ${projName(lateResults.id)}, seulement ${fmtPct(lateResults.blocks.resultats)} des lecteurs arrivent jusqu'aux résultats. Un recruteur veut voir l'impact vite : annonce le chiffre clé dans le chapeau, avant la démarche.`);
-  } else {
-    const noRes = pr.find((x) => x.tracked >= 4 && x.blocks.resultats === undefined && x.blocks.probleme !== undefined);
-    if (noRes) add("cases", "ok", `Personne n'a atteint un bloc « Résultats » sur ${projName(noRes.id)}. S'il n'en a pas, ajoute ce qui a changé après ta livraison, même sans chiffre.`);
-  }
-  const skim = pr.filter((x) => x.readRate < 30).sort((a, b) => b.opens - a.opens)[0];
-  if (skim && skim.id !== lateResults?.id) add("cases", "bad", `${projName(skim.id)} est ouvert ${skim.opens} fois mais lu dans ${fmtPct(skim.readRate)} des cas (lecture médiane jusqu'à ${skim.medianScroll} % de la page, ${fmtDur(skim.medianActive)}). La carte promet sans doute autre chose que ce que la page montre en premier.`);
-  if (k.readers >= 5 && k.multiReadRate >= 30) add("cases", "good", `${fmtPct(k.multiReadRate)} des lecteurs lisent au moins deux études de cas : ceux qui commencent creusent. Le lien « Projet suivant » en bas de page fait son travail.`);
-  else if (k.readers >= 8 && k.multiReadRate < 15) add("cases", "ok", `Les lecteurs s'arrêtent presque tous à une seule étude de cas (${fmtPct(k.multiReadRate)} en lisent deux). Ce n'est pas un problème si la première est ta meilleure ; sinon, change l'ordre.`);
+  // Études de cas
+  const pr = d.projects.filter((x) => x.opens >= 3 && x.id !== "ia");
+  const mostRead = [...pr].sort((a, b) => b.reads - a.reads)[0];
+  if (mostRead && mostRead.reads > 0)
+    add("cases", "📖", `${projName(mostRead.id)} est l'étude de cas la plus lue : ${mostRead.reads} lecture${mostRead.reads > 1 ? "s" : ""} pour ${mostRead.opens} ouverture${mostRead.opens > 1 ? "s" : ""}. ${fmtPct(mostRead.thenCvRate)} des visites qui l'ont ouverte ont ensuite ouvert ton CV.`);
+  const lowRes = pr.filter((x) => x.tracked >= 3 && x.blocks.resultats !== undefined).sort((a, b) => a.blocks.resultats - b.blocks.resultats)[0];
+  if (lowRes && lowRes.blocks.resultats < 50)
+    add("cases", "🧱", `${projName(lowRes.id)} : le bloc « Résultats » est vu dans ${fmtPct(lowRes.blocks.resultats)} des ouvertures (sur ${lowRes.tracked} mesurées).`, "Annoncer le chiffre clé plus haut dans la page.");
+  const skim = pr.filter((x) => x.readRate < 30 && x.opens >= 4).sort((a, b) => b.opens - a.opens)[0];
+  if (skim && skim.id !== lowRes?.id)
+    add("cases", "👀", `${projName(skim.id)} : ouverte ${skim.opens} fois, lue dans ${fmtPct(skim.readRate)} des cas. Temps médian sur la page : ${fmtDur(skim.medianActive)}.`, "Vérifier que la carte annonce bien ce que montre la page.");
+  if (k.readers >= 3) add("cases", "📚", `${k.readers} visite${k.readers > 1 ? "s ont" : " a"} lu au moins une étude de cas ; ${fmtPct(k.multiReadRate)} d'entre elles en ont lu deux ou plus.`);
 
-  // ── Canaux ──
-  const qual = d.sources.filter((x) => x.visitors >= 8 && x.name !== "Direct / inconnu").sort((a, b) => b.qualifiedRate - a.qualifiedRate);
-  if (qual.length >= 2 && qual[0].qualifiedRate > 0) {
-    const big = [...qual].sort((a, b) => b.visitors - a.visitors)[0];
-    add("channels", "good", `${qual[0].name} amène les visites les plus sérieuses : ${fmtPct(qual[0].qualifiedRate)} lisent une étude de cas, ouvrent le CV ou te contactent${big.name !== qual[0].name ? `, contre ${fmtPct(big.qualifiedRate)} pour ${big.name} qui fait plus de volume` : ""}. C'est là que ton temps rapporte le plus.`);
-  }
-  const weak = d.sources.find((x) => x.visitors >= 10 && x.share >= 20 && x.qualifiedRate < 5);
-  if (weak) add("channels", "bad", `${weak.name} représente ${fmtPct(weak.share)} des visites mais presque aucune ne va jusqu'à une étude de cas ou au CV. Le message qui renvoie vers ton site ne vise peut-être pas les bonnes personnes.`);
+  // Provenance
+  const srcs = d.sources.filter((x) => x.name !== "Direct / inconnu" && x.qualifiedN > 0).sort((a, b) => b.qualifiedN - a.qualifiedN);
+  if (srcs.length) add("channels", "🧭", `${srcs[0].name} amène le plus de visites qualifiées : ${srcs[0].qualifiedN} sur ${srcs[0].visitors} visites (${fmtPct(srcs[0].qualifiedRate)}).`);
   const dir = d.sources.find((x) => x.name === "Direct / inconnu");
-  if (dir && n >= 10 && dir.share >= 45) add("channels", "ok", `${fmtPct(dir.share)} des visites n'ont pas de provenance connue (appli LinkedIn, PDF, messageries). Mets des liens tracés dans ton CV, ton profil LinkedIn et chaque candidature.`);
-  if (k.qualified >= 5 && k.qualifiedOfficeRate >= 55) add("channels", "good", `${fmtPct(k.qualifiedOfficeRate)} des visites qualifiées ont lieu en semaine aux heures de bureau : ce sont surtout des recruteurs et des managers, pas des curieux.`);
+  if (dir && n >= 10 && dir.share >= 40) add("channels", "❔", `${fmtPct(dir.share)} des visites arrivent sans provenance connue (le navigateur ne l'a pas transmise).`, "Utiliser des liens tracés dans ton CV, LinkedIn et tes messages.");
 
-  // ── Parcours sur le site ──
+  // Parcours
   const f = d.funnel;
-  const ADVICE = {
-    projects: "On part avant d'atteindre la grille des projets : l'intro est peut-être trop longue, ou les projets trop bas.",
-    open: "On voit la grille mais on ouvre peu d'études de cas : titre orienté résultat, visuel et chiffre clé sur chaque carte.",
-    read: "Les études de cas sont ouvertes mais rarement lues : un résumé en tête (rôle, problème, résultat) aide les lecteurs pressés.",
-    cv: "On lit tes projets sans ouvrir le CV : rends-le visible en fin d'étude de cas et dans le menu mobile.",
-  };
   if (n >= 10) {
     let worst = null;
-    // la dernière marche (CV → contact) est basse par nature : un recruteur rappelle souvent plus tard
     for (let i = 1; i < f.length - 1; i++) {
       if (f[i - 1].n < 5) break;
       const keep = f[i].n / f[i - 1].n;
       if (!worst || keep < worst.keep) worst = { keep, step: f[i], prevStep: f[i - 1] };
     }
-    if (worst && worst.keep < 0.6) add("site", "bad", `Plus grosse perte : « ${worst.prevStep.label} » → « ${worst.step.label} », ${Math.round(worst.keep * 100)} % passent. ${ADVICE[worst.step.key] || ""}`);
+    if (worst) add("site", "🚪", `Plus forte baisse du parcours : de « ${worst.prevStep.label} » (${worst.prevStep.n}) à « ${worst.step.label} » (${worst.step.n}), soit ${Math.round(worst.keep * 100)} % qui passent.`);
   }
-  if (k.medianTtfp >= 60) add("site", "bad", `Il faut en médiane ${fmtDur(k.medianTtfp)} avant d'ouvrir une première étude de cas. Un recruteur donne souvent moins d'une minute à un portfolio : rapproche les projets du haut de page.`);
-  else if (k.medianTtfp > 0 && k.projectRate >= 20) add("site", "good", `Les visiteurs ouvrent leur première étude de cas en ${fmtDur(k.medianTtfp)} (médiane) : ton travail est vite trouvé.`);
+  if (k.medianTtfp > 0) add("site", "⏱️", `Délai médian entre l'arrivée et l'ouverture d'une première étude de cas : ${fmtDur(k.medianTtfp)}.`);
   const mob = d.devices.find((x) => x.name === "Mobile"), desk = d.devices.find((x) => x.name === "Ordinateur");
-  if (mob && desk && mob.visitors >= 8 && desk.visitors >= 8 && desk.qualifiedRate - mob.qualifiedRate >= 10)
-    add("site", "bad", `Sur mobile, ${fmtPct(mob.qualifiedRate)} des visites sont qualifiées contre ${fmtPct(desk.qualifiedRate)} sur ordinateur, pour ${fmtPct(mob.share)} du trafic. Beaucoup de recruteurs ouvrent ton lien depuis l'appli LinkedIn : teste une étude de cas sur téléphone.`);
-  if (k.formStarts >= 3 && k.forms / k.formStarts < 0.5)
-    add("site", "bad", `${k.formStarts} visiteurs ont commencé le formulaire de contact, ${k.forms} l'ont envoyé. Trop de champs, ou une validation qui bloque ?`);
-  if (k.qualifiedReturning >= 2) add("site", "good", `${k.qualifiedReturning} visiteurs qualifiés sont revenus. Un retour précède souvent un entretien ou un partage en interne.`);
-
-  if (p.visitors >= 5 && p.qualified >= 3) {
-    const dq = Math.round(((k.qualified - p.qualified) / p.qualified) * 100);
-    if (Math.abs(dq) >= 25) add("sample", dq > 0 ? "good" : "bad", `Visites qualifiées ${dq > 0 ? "en hausse" : "en baisse"} de ${Math.abs(dq)} % (${p.qualified} → ${k.qualified}). ${dq > 0 ? "Repère quelle action (candidature, post) l'explique dans les canaux et les campagnes." : "Moins de candidatures envoyées, ou un lien qui ne tourne plus ?"}`);
-  }
+  if (mob && desk && mob.visitors >= 5 && desk.visitors >= 5 && Math.abs(desk.qualifiedRate - mob.qualifiedRate) >= 10)
+    add("site", "📱", `Visites qualifiées : ${fmtPct(mob.qualifiedRate)} sur mobile (${mob.visitors} visites), ${fmtPct(desk.qualifiedRate)} sur ordinateur (${desk.visitors} visites).`, mob.qualifiedRate < desk.qualifiedRate ? "Relire une étude de cas sur téléphone." : undefined);
+  if (k.formStarts >= 2) add("site", "✉️", `Formulaire de contact : commencé ${k.formStarts} fois, envoyé ${k.forms} fois.`);
+  if (k.qualifiedReturning >= 1) add("site", "🔁", `${k.qualifiedReturning} visite${k.qualifiedReturning > 1 ? "s" : ""} qualifiée${k.qualifiedReturning > 1 ? "s" : ""} d'une personne déjà venue sur le site.`);
   return out;
 }
 
@@ -357,6 +354,8 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
   const [ignored, setIgn] = useState(true);
   const [onlyQualified, setOnlyQualified] = useState(true);
   const [showAllVisits, setShowAllVisits] = useState(false);
+  const [tab, setTab] = useState("overview");
+  const [heatMode, setHeatMode] = useState("all");
 
   // Le navigateur est marqué « non compté » à la connexion au back-office (AdminPage)
   useEffect(() => { setIgn(isIgnored()); }, []);
@@ -413,13 +412,29 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
   const allJourneys = (data?.journeys || []).filter((j) => !onlyQualified || j.qualified).slice(0, 40);
   const journeys = showAllVisits ? allJourneys : allJourneys.slice(0, 3);
 
+  // Temps forts : faits mesurés, calculés à partir des données de la période
+  const hl = useMemo(() => {
+    if (!data?.heat) return {};
+    const dayTot = data.heat.map((r) => r.reduce((a, b) => a + b, 0));
+    const hourTot = Array.from({ length: 24 }, (_, h) => data.heat.reduce((a, r) => a + r[h], 0));
+    const d = dayTot.indexOf(Math.max(...dayTot)), h = hourTot.indexOf(Math.max(...hourTot));
+    const read = [...(data.projects || [])].filter((x) => x.reads > 0).sort((a, b) => b.reads - a.reads)[0];
+    const src = [...(data.sources || [])].filter((x) => x.qualifiedN > 0).sort((a, b) => b.qualifiedN - a.qualifiedN)[0];
+    const DN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+    return {
+      day: dayTot[d] ? { name: DN[d], n: dayTot[d] } : null,
+      hour: hourTot[h] ? { h, n: hourTot[h] } : null,
+      read, src,
+    };
+  }, [data]);
+
   return (
     <div>
       {/* En-tête */}
       <div className="ahd" style={{ marginBottom: 14, flexWrap: "wrap", gap: 12 }}>
         <div>
           <div className="atit">Dashboard</div>
-          <div className="asub">Ce que les recruteurs font sur ton portfolio · mesure anonyme · {PERIOD_CFG[period].sub} · heure de Paris</div>
+          <div className="asub">Ton portfolio en chiffres · mesure anonyme · {PERIOD_CFG[period].sub} · heure de Paris</div>
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
           {Object.keys(PERIOD_CFG).map((x) => <button key={x} style={btn(period === x)} onClick={() => setPeriod(x)}>{PERIOD_CFG[x].label}</button>)}
@@ -464,60 +479,64 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           <div style={{ color: "var(--tx3)", fontSize: 13 }}>Les visites apparaissent ici quelques secondes après leur passage. Essaie une période plus longue.</div>
         </div>
       ) : (<>
-        {/* Ce que disent tes données */}
-        {insights.length > 0 && (
-          <div style={{ ...card, marginBottom: 16 }}>
-            <div style={h3}>Ce que disent tes données</div>
-            <div style={help}>Lecture automatique, rangée par question qu'un candidat se pose. Ce sont des pistes à vérifier, pas des verdicts.</div>
-            {Object.keys(THEMES).filter((t) => insights.some((x) => x.theme === t)).map((t) => (
-              <div key={t} style={{ marginBottom: 10 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--tx2)", margin: "8px 0 2px" }}>{THEMES[t]}</div>
-                {insights.filter((x) => x.theme === t).map((it, i) => (
-                  <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "6px 0", borderTop: i ? "1px solid rgba(255,255,255,.04)" : "none" }}>
-                    <span style={{ flexShrink: 0, marginTop: 1 }}><Badge level={it.lvl} /></span>
-                    <span style={{ fontSize: 12.5, color: "var(--tx2)", lineHeight: 1.55 }}>{it.t}</span>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* KPI portfolio */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(150px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 12 }}>
-          <Kpi label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
-            bench={<Badge level={levelOf("qualifiedRate", k.qualifiedRate)} />} sub={`${fmtPct(k.qualifiedRate)} des ${k.visitors} visites · ${k.qualifiedPro} via LinkedIn, emploi ou candidature`}
-            info="Visite où la personne a lu une étude de cas, ouvert ton CV ou pris contact. C'est le comportement d'un recruteur ou d'un manager qui évalue ton profil, par opposition à un passage rapide. Repère indicatif : 10 % correct, 20 % bon." />
-          <Kpi label="Études de cas lues" value={k.caseReads} delta={<Delta cur={k.caseReads} prev={p.caseReads} />}
-            bench={<Badge level={levelOf("readerRate", k.readerRate)} />} sub={`par ${k.readers} visite${k.readers > 1 ? "s" : ""} · ${fmtPct(k.readRate)} des ouvertures`}
-            info="Une étude de cas est lue quand le visiteur atteint le bloc Résultats ou la fin, ou 75 % de la page, ou 60 s de lecture active. Une même visite peut en lire plusieurs. Le badge porte sur la part des visites qui lisent au moins une étude de cas (12 % correct, 25 % bon)." />
-          <Kpi label="CV ouverts" value={k.cvVisits} delta={<Delta cur={k.cvVisits} prev={p.cvVisits} />}
-            bench={<Badge level={levelOf("cvRate", k.cvRate)} />} sub={`${fmtPct(k.cvRate)} des visites`}
-            info="Visites qui ouvrent ton CV, quel que soit le bouton (menu, parcours, fin d'étude de cas, panneau Mission). Compté une fois par visite. C'est le signe le plus direct qu'on étudie ta candidature." />
-          <Kpi label="Prises de contact" value={k.contactVisits} delta={<Delta cur={k.contactVisits} prev={p.contactVisits} />}
-            bench={<Badge level={levelOf("contactRate", k.contactRate)} />} sub={`${k.forms} formulaire${k.forms > 1 ? "s" : ""} · ${k.linkedinVisits} LinkedIn · ${k.emailVisits} e-mail`}
-            info="Visites avec un formulaire envoyé, un clic vers ton LinkedIn ou un clic / copie de ton e-mail. Beaucoup de recruteurs écrivent plus tard sur LinkedIn : ce chiffre sous-estime l'effet réel." />
+        {/* Onglets */}
+        <div role="tablist" aria-label="Rubriques du dashboard" style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "1px solid var(--bdr)", overflowX: "auto" }}>
+          {TABS.map((t) => (
+            <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              style={{ background: "none", border: "none", borderBottom: `2px solid ${tab === t.id ? "var(--acc)" : "transparent"}`, color: tab === t.id ? "var(--tx1, #F0EDFF)" : "var(--tx2)",
+                padding: "10px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--fb)", whiteSpace: "nowrap", marginBottom: -1 }}>
+              <span aria-hidden="true" style={{ marginRight: 6 }}>{t.ico}</span>{t.label}
+            </button>
+          ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(150px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 16 }}>
-          <Kpi label="Délai avant un projet" value={k.medianTtfp ? fmtDur(k.medianTtfp) : "–"} delta={<Delta cur={k.medianTtfp} prev={p.medianTtfp || null} invert />}
-            bench={k.medianTtfp ? <Badge level={k.medianTtfp <= 30 ? "good" : k.medianTtfp <= 60 ? "ok" : "bad"} /> : null} sub="médiane, de l'arrivée à la 1re étude de cas"
-            info="Temps entre l'arrivée sur le site et l'ouverture de la première étude de cas, pour les visites qui en ouvrent une. Plus c'est court, plus ton travail est facile à trouver. Repère indicatif : 30 s bon, 60 s correct." />
-          <Kpi label="Atteignent les résultats" value={k.blockTracked ? fmtPct(k.resultsReach) : "–"} delta={<Delta cur={k.resultsReach} prev={p.blockTracked ? p.resultsReach : null} isRate />}
-            bench={k.blockTracked ? <Badge level={levelOf("resultsReach", k.resultsReach)} /> : null} sub="des études de cas ouvertes"
-            info="Part des études de cas ouvertes où le bloc « Les résultats » est resté au moins 1,5 s à l'écran. C'est là que se trouvent tes chiffres (-35 %, 4,6/5…) : s'ils sont peu vus, l'impact de ton travail passe inaperçu." />
-          <Kpi label="Lisent 2 projets ou plus" value={k.readers ? fmtPct(k.multiReadRate) : "–"} delta={<Delta cur={k.multiReadRate} prev={p.readers ? p.multiReadRate : null} isRate />}
-            sub="parmi les visites qui lisent"
-            info="Parmi les visites qui lisent au moins une étude de cas, part qui en lit une deuxième. Un recruteur qui compare plusieurs projets se fait une idée de ta façon de travailler, pas d'un seul livrable." />
-          <Kpi label="Qualifiés revenus" value={k.qualifiedReturning} delta={<Delta cur={k.qualifiedReturning} prev={p.qualifiedReturning} />}
-            sub={`${k.returning} visiteur${k.returning > 1 ? "s" : ""} revenu${k.returning > 1 ? "s" : ""} en tout`}
-            info="Visites qualifiées d'une personne déjà venue (moins de 13 mois), reconnue par une simple date dans son navigateur, sans identifiant. Un retour précède souvent un entretien ou un partage en interne." />
+
+        {tab === "overview" && (<>
+        {/* KPI */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(170px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 12 }}>
+          <Kpi accent label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
+            sub={`${fmtPct(k.qualifiedRate)} des ${k.visitors} visites`}
+            info="Visites où la personne a lu au moins une étude de cas, ouvert ton CV ou pris contact. La flèche compare à la période précédente de même durée." />
+          <Kpi label="Études de cas lues" value={k.caseReads} delta={<Delta cur={k.caseReads} prev={p.caseReads} />}
+            sub={`par ${k.readers} visite${k.readers > 1 ? "s" : ""} · ${fmtPct(k.readRate)} des ouvertures`}
+            info="Une étude de cas est lue quand le visiteur voit le bloc Résultats ou la fin de page, atteint 75 % de la page, ou reste 60 s actif dessus. Une même visite peut en lire plusieurs." />
+          <Kpi label="CV ouverts" value={k.cvVisits} delta={<Delta cur={k.cvVisits} prev={p.cvVisits} />}
+            sub={`${fmtPct(k.cvRate)} des visites`}
+            info="Visites qui ont ouvert ton CV, quel que soit le bouton (menu, parcours, fin d'étude de cas, panneau Mission). Comptées une fois par visite." />
+          <Kpi label="Prises de contact" value={k.contactVisits} delta={<Delta cur={k.contactVisits} prev={p.contactVisits} />}
+            sub={`${k.forms} formulaire${k.forms > 1 ? "s" : ""} · ${k.linkedinVisits} LinkedIn · ${k.emailVisits} e-mail`}
+            info="Visites avec un formulaire envoyé, un clic vers ton LinkedIn ou un clic / copie de ton e-mail. Un message envoyé plus tard directement sur LinkedIn n'est pas mesurable ici." />
+        </div>
+
+        {/* Temps forts */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 160px),1fr))", gap: 12, marginBottom: 16 }}>
+          {hl.day && <Highlight ico="📅" label="Jour le plus visité" value={hl.day.name} sub={`${hl.day.n} visite${hl.day.n > 1 ? "s" : ""}`} />}
+          {hl.hour && <Highlight ico="⏰" label="Heure la plus visitée" value={`${hl.hour.h} h - ${hl.hour.h + 1} h`} sub={`${hl.hour.n} visite${hl.hour.n > 1 ? "s" : ""}`} />}
+          {hl.read && <Highlight ico="📖" label="Étude de cas la plus lue" value={projName(hl.read.id)} sub={`${hl.read.reads} lecture${hl.read.reads > 1 ? "s" : ""}`} />}
+          {hl.src && <Highlight ico="🧭" label="Canal le plus qualifié" value={hl.src.name} sub={`${hl.src.qualifiedN} visite${hl.src.qualifiedN > 1 ? "s" : ""} qualifiée${hl.src.qualifiedN > 1 ? "s" : ""}`} />}
+          {k.maxActive > 0 && <Highlight ico="⏱️" label="Visite la plus longue" value={fmtDur(k.maxActive)} sub="de temps actif" />}
+          {k.medianTtfp > 0 && <Highlight ico="🚀" label="Délai avant un projet" value={fmtDur(k.medianTtfp)} sub="médiane, depuis l'arrivée" />}
+        </div>
+
+        {/* Jours × heures */}
+        <div style={{ ...card, marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+            <div>
+              <div style={h3}>Quels jours, à quelle heure</div>
+              <div style={help}>Nombre de {heatMode === "q" ? "visites qualifiées" : "visites"} par jour de la semaine et par heure (heure de Paris), sur la période.</div>
+            </div>
+            <div role="group" aria-label="Visites affichées" style={{ display: "flex", gap: 6 }}>
+              <button type="button" style={btn(heatMode === "all")} aria-pressed={heatMode === "all"} onClick={() => setHeatMode("all")}>Toutes les visites</button>
+              <button type="button" style={btn(heatMode === "q")} aria-pressed={heatMode === "q"} onClick={() => setHeatMode("q")}>Qualifiées</button>
+            </div>
+          </div>
+          <Heatmap heat={heatMode === "q" && data.heatQ ? data.heatQ : data.heat} unit={heatMode === "q" ? "visite qualifiée" : "visite"} />
         </div>
 
         {/* Entonnoir + évolution */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 12, marginBottom: 16 }}>
           <div style={card}>
             <div style={h3}>De la visite au contact</div>
-            <div style={help}>Chaque étape en nombre de visites. La flèche indique la part qui passe à l'étape suivante : la plus faible est le point à corriger en premier.</div>
+            <div style={help}>Chaque étape en nombre de visites. La flèche indique la part des visites qui passent à l'étape suivante.</div>
             {data.funnel.map((f, i) => {
               const base = data.funnel[0].n || 1;
               const prevN = i ? data.funnel[i - 1].n : null;
@@ -538,15 +557,41 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </div>
           <div style={card}>
             <div style={h3}>Visites et visites qualifiées <span style={{ fontSize:12, color: "var(--tx3)", fontWeight: 400, marginLeft: 6 }}>par {PERIOD_CFG[period].unit}</span></div>
-            <div style={help}>Un pic de visites qualifiées suit souvent une candidature, un post ou une relance : note tes actions pour relier cause et effet.</div>
-            <AreaChart data={chart} />
+            <div style={help}>Note tes candidatures et tes posts : tu pourras les comparer aux pics de cette courbe.</div>
+            <AreaChart data={chart} h={230} />
           </div>
         </div>
 
+        {/* Ce que disent tes données */}
+        {insights.length > 0 && (
+          <div style={{ ...card, marginBottom: 16 }}>
+            <div style={h3}>Ce que disent tes données</div>
+            <div style={help}>Uniquement des chiffres mesurés sur la période. Les pistes en violet sont des idées à tester, pas des mesures.</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 10 }}>
+              {Object.keys(THEMES).filter((t) => insights.some((x) => x.theme === t)).map((t) => (
+                <div key={t} style={{ background: "var(--bg2)", border: "1px solid var(--bdr)", borderRadius: 10, padding: "12px 14px" }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "var(--tx2)", marginBottom: 6 }}>{THEMES[t]}</div>
+                  {insights.filter((x) => x.theme === t).map((it, i) => (
+                    <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "6px 0", borderTop: i ? "1px solid rgba(255,255,255,.05)" : "none" }}>
+                      <span aria-hidden="true" style={{ flexShrink: 0, fontSize: 15, lineHeight: 1.4 }}>{it.ico}</span>
+                      <span style={{ fontSize: 12.5, color: "var(--tx2)", lineHeight: 1.55 }}>
+                        {it.t}
+                        {it.idea && <span style={{ display: "block", color: "var(--brand-300)", marginTop: 2 }}>Piste : {it.idea}</span>}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        </>)}
+
+        {tab === "cases" && (<>
         {/* Études de cas */}
         <div style={{ ...card, marginBottom: 16 }}>
           <div style={h3}>Études de cas : lues, et convaincantes ?</div>
-          <div style={help}>« Lue » = résultats ou fin atteints, 75 % de la page ou 60 s actives. « Puis CV » et « Puis contact » = part des visites qui passent à l'action après ce projet : c'est le projet qui convainc. « Arrivés direct » = lien partagé vers ce projet (candidature, message).</div>
+          <div style={help}>« Lue » = résultats ou fin atteints, 75 % de la page ou 60 s actives. « Puis CV » et « Puis contact » = part des visites qui ouvrent ton CV ou te contactent après avoir ouvert ce projet. « Arrivés direct » = lien partagé vers ce projet (candidature, message).</div>
           {data.projects.length === 0 ? <div style={{ color: "var(--tx3)", fontSize: 12 }}>Aucune étude de cas ouverte sur la période</div> : (<>
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -573,6 +618,9 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </>)}
         </div>
 
+        </>)}
+
+        {tab === "sources" && (<>
         {/* Provenance */}
         <div style={{ ...card, marginBottom: 16 }}>
           <div style={h3}>D'où viennent les visites qualifiées</div>
@@ -601,17 +649,20 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           <LinkBuilder projects={projects} />
         </div>
 
+        </>)}
+
+        {tab === "visits" && (<>
         {/* Visites */}
         <div style={{ ...card, marginBottom: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div style={h3}>{onlyQualified ? "Visites qualifiées récentes" : "Visites récentes"}</div>
             <button type="button" style={btn(onlyQualified)} onClick={() => setOnlyQualified((v) => !v)} aria-pressed={onlyQualified}>Qualifiées seulement</button>
           </div>
-          <div style={help}>Chaque ligne est une visite anonyme. 🔥 = signaux forts (lecture, CV, contact, retour, arrivée par LinkedIn ou une candidature) : très probablement un recruteur. Croise l'heure et la provenance avec tes candidatures en cours.</div>
+          <div style={help}>Chaque ligne est une visite anonyme. 🔥 = au moins une étude de cas lue et le CV ouvert ou un contact. 👀 = une étude de cas lue ou le CV ouvert.</div>
           {journeys.length === 0 && <div style={{ color: "var(--tx3)", fontSize: 12 }}>Aucune visite qualifiée sur la période.</div>}
           {journeys.map((j, i) => (
             <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", borderTop: i ? "1px solid rgba(255,255,255,.04)" : "none" }}>
-              <span style={{ width: 22, flexShrink: 0, fontSize: 14 }} title={`Score d'intérêt : ${j.score}`}>{j.score >= 6 ? "🔥" : j.score >= 3 ? "👀" : "·"}</span>
+              <span style={{ width: 22, flexShrink: 0, fontSize: 14 }} aria-hidden="true">{(j.reads || []).length && (j.cv || j.form || j.linkedin || j.email) ? "🔥" : (j.reads || []).length || j.cv ? "👀" : "·"}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12.5, color: "var(--tx2)", lineHeight: 1.5 }}>
                   <b>{j.source || "Direct / inconnu"}</b>{j.campaign ? ` · ${j.campaign}` : ""} · {{ mobile: "mobile", desktop: "ordinateur", tablet: "tablette" }[j.device] || "?"}{j.country ? ` · ${j.country}` : ""}
@@ -642,7 +693,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </div>
           <div style={card}>
             <div style={h3}>Contact</div>
-            <div style={help}>{k.contactAfterRead} prise{k.contactAfterRead > 1 ? "s" : ""} de contact sur {k.contactVisits} vien{k.contactAfterRead > 1 ? "nent" : "t"} de visites qui ont lu une étude de cas. Formulaire commencé puis abandonné = friction à corriger.</div>
+            <div style={help}>{k.contactAfterRead} prise{k.contactAfterRead > 1 ? "s" : ""} de contact sur {k.contactVisits} vien{k.contactAfterRead > 1 ? "nent" : "t"} de visites qui ont lu une étude de cas. </div>
             <BarList rows={[
               { name: "Formulaire commencé", n: k.formStarts },
               { name: "Formulaire envoyé", n: k.forms },
@@ -652,10 +703,9 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </div>
         </div>
 
-        {/* Audience et technique : utile, mais secondaire pour un portfolio */}
-        <details style={{ ...card, marginBottom: 16 }}>
-          <summary style={{ ...h3, cursor: "pointer", marginBottom: 0 }}>Audience et technique <span style={{ fontSize: 12, color: "var(--tx3)", fontWeight: 400, fontFamily: "var(--fb)" }}>· {k.visitors} visites, {fmtPct(k.engagedRate)} engagées, {fmtDur(k.medianActiveEngaged)} de temps actif médian</span></summary>
-          <div style={{ ...help, marginTop: 10 }}>Indicateurs d'un site web classique : ils expliquent le contexte (appareils, heures, défilement de l'accueil) mais ne disent pas à eux seuls si ton portfolio convainc.</div>
+        </>)}
+
+        {tab === "audience" && (<>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12, marginBottom: 12 }}>
             <div style={card}>
               <div style={h3}>Jusqu'où on descend sur l'accueil</div>
@@ -698,12 +748,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               <BarList rows={data.outbound.slice(0, 6).map((r) => ({ ...r, name: { linkedin: "LinkedIn", email: "E-mail", tel: "Téléphone" }[r.name] || r.name }))} />
             </div>
           </div>
-          <div style={card}>
-            <div style={h3}>Quand vient-on sur ton site ?</div>
-            <div style={help}>{fmtPct(data.officeShare)} des visites en semaine entre 9 h et 19 h. Utile pour choisir l'heure de tes posts et relances.</div>
-            <Heatmap heat={data.heat} />
-          </div>
-        </details>
+        </>)}
       </>)}
 
       {/* Avis visiteurs du PORTFOLIO (modale bas de page) — distinct des Témoignages */}
