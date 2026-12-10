@@ -220,7 +220,6 @@ function Heatmap({ heat }) {
 // et finit par une action concrète.
 const THEMES = {
   cases: "Tes études de cas",
-  apps: "Tes candidatures",
   channels: "D'où viennent les recruteurs",
   site: "Le parcours sur le site",
   sample: "Fiabilité",
@@ -255,17 +254,6 @@ function buildInsights(d, projName) {
   if (skim && skim.id !== lateResults?.id) add("cases", "bad", `${projName(skim.id)} est ouvert ${skim.opens} fois mais lu dans ${fmtPct(skim.readRate)} des cas (lecture médiane jusqu'à ${skim.medianScroll} % de la page, ${fmtDur(skim.medianActive)}). La carte promet sans doute autre chose que ce que la page montre en premier.`);
   if (k.readers >= 5 && k.multiReadRate >= 30) add("cases", "good", `${fmtPct(k.multiReadRate)} des lecteurs lisent au moins deux études de cas : ceux qui commencent creusent. Le lien « Projet suivant » en bas de page fait son travail.`);
   else if (k.readers >= 8 && k.multiReadRate < 15) add("cases", "ok", `Les lecteurs s'arrêtent presque tous à une seule étude de cas (${fmtPct(k.multiReadRate)} en lisent deux). Ce n'est pas un problème si la première est ta meilleure ; sinon, change l'ordre.`);
-
-  // ── Candidatures (liens tracés) ──
-  const apps = d.applications || [];
-  const hot = apps.filter((a) => a.cv || a.contact || a.returned);
-  if (hot.length) {
-    const names = hot.slice(0, 3).map((a) => `${a.name}${a.cv ? " (CV ouvert)" : a.returned ? " (revenu)" : ""}`).join(", ");
-    add("apps", "good", `Signal fort sur ${hot.length} candidature${hot.length > 1 ? "s" : ""} : ${names}. Quelqu'un évalue ton profil en ce moment : c'est le bon moment pour une relance courte.`);
-  }
-  const cold = apps.filter((a) => !a.opened.length && !a.cv);
-  if (cold.length) add("apps", "ok", `${cold.map((a) => a.name).slice(0, 3).join(", ")} : le lien a été ouvert mais aucune étude de cas consultée. Dans le message de candidature, mets plutôt un lien direct vers le projet le plus proche de leur besoin.`);
-  if (!apps.length && n >= 10) add("apps", "ok", "Aucune visite ne vient d'un lien de candidature tracé. Crée un lien par entreprise (outil sous « D'où viennent les visites qualifiées ») : un tableau de suivi apparaîtra dès qu'il sera ouvert.");
 
   // ── Canaux ──
   const qual = d.sources.filter((x) => x.visitors >= 8 && x.name !== "Direct / inconnu").sort((a, b) => b.qualifiedRate - a.qualifiedRate);
@@ -308,7 +296,7 @@ function buildInsights(d, projName) {
 
   if (p.visitors >= 5 && p.qualified >= 3) {
     const dq = Math.round(((k.qualified - p.qualified) / p.qualified) * 100);
-    if (Math.abs(dq) >= 25) add("sample", dq > 0 ? "good" : "bad", `Visites qualifiées ${dq > 0 ? "en hausse" : "en baisse"} de ${Math.abs(dq)} % (${p.qualified} → ${k.qualified}). ${dq > 0 ? "Repère quelle action (candidature, post) l'explique dans le suivi des candidatures et les canaux." : "Moins de candidatures envoyées, ou un lien qui ne tourne plus ?"}`);
+    if (Math.abs(dq) >= 25) add("sample", dq > 0 ? "good" : "bad", `Visites qualifiées ${dq > 0 ? "en hausse" : "en baisse"} de ${Math.abs(dq)} % (${p.qualified} → ${k.qualified}). ${dq > 0 ? "Repère quelle action (candidature, post) l'explique dans les canaux et les campagnes." : "Moins de candidatures envoyées, ou un lien qui ne tourne plus ?"}`);
   }
   return out;
 }
@@ -335,7 +323,7 @@ function LinkBuilder({ projects = [] }) {
   return (
     <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--bdr)" }}>
       <div style={{ ...h3, fontSize: 12 }}>Créer un lien tracé</div>
-      <div style={help}>Le site enlève ces paramètres de l'adresse dès l'arrivée : le visiteur ne voit qu'un lien normal, et toi tu sais d'où il vient. Un lien par entreprise : elle apparaît dans le suivi des candidatures dès qu'on l'ouvre. Pointe vers l'étude de cas la plus proche de leur besoin plutôt que vers l'accueil.</div>
+      <div style={help}>Le site enlève ces paramètres de l'adresse dès l'arrivée : le visiteur ne voit qu'un lien normal, et toi tu sais d'où il vient. Un lien par entreprise : elle apparaît dans les campagnes et sur chaque visite. Pointe vers l'étude de cas la plus proche de leur besoin plutôt que vers l'accueil.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <select value={i} onChange={(e) => setI(Number(e.target.value))} style={input} aria-label="Où sera placé le lien">
           {PRESETS.map((p, j) => <option key={j} value={j}>{p[2]}</option>)}
@@ -368,6 +356,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
   const [tick, setTick] = useState(0);
   const [ignored, setIgn] = useState(true);
   const [onlyQualified, setOnlyQualified] = useState(true);
+  const [showAllVisits, setShowAllVisits] = useState(false);
 
   // Le navigateur est marqué « non compté » à la connexion au back-office (AdminPage)
   useEffect(() => { setIgn(isIgnored()); }, []);
@@ -421,7 +410,8 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
     const [, m, dd] = key.split("-"); return `${dd}/${m}`;
   };
   const chart = (data?.series || []).map((b) => ({ v: b.visitors, e: b.qualified ?? 0, l: fmtKey(b.key) }));
-  const journeys = (data?.journeys || []).filter((j) => !onlyQualified || j.qualified).slice(0, 40);
+  const allJourneys = (data?.journeys || []).filter((j) => !onlyQualified || j.qualified).slice(0, 40);
+  const journeys = showAllVisits ? allJourneys : allJourneys.slice(0, 3);
 
   return (
     <div>
@@ -583,33 +573,6 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
           </>)}
         </div>
 
-        {/* Candidatures : affiché seulement quand un lien de candidature a servi */}
-        {(data.applications || []).length > 0 && (<div style={{ ...card, marginBottom: 16 }}>
-          <div style={h3}>Suivi des candidatures</div>
-          <div style={help}>Une ligne par lien tracé (une entreprise, une annonce). Tu vois si ta candidature a été ouverte, quand, ce qui a été lu, et si la personne est revenue : de quoi savoir quand relancer et quel projet mettre en avant à l'entretien.</div>
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead><tr><th style={th}>Candidature</th><th style={th}>Visites</th><th style={th}>Dernière</th><th style={th}>Temps total</th><th style={th}>Études de cas</th><th style={th}>CV</th><th style={th}>Contact</th><th style={th}>Revenu</th></tr></thead>
-                <tbody>
-                  {data.applications.map((a) => (
-                    <tr key={a.name}>
-                      <td style={{ ...td, fontWeight: 600 }}>{a.name}<span style={{ color: "var(--tx3)", fontWeight: 400 }}> · {a.source}</span></td>
-                      <td style={td}>{a.visits}</td>
-                      <td style={td}>{timeAgo(a.last)}</td>
-                      <td style={td}>{fmtDur(a.activeTotal)}</td>
-                      <td style={{ ...td, whiteSpace: "normal", minWidth: 160 }}>
-                        {a.opened.length ? a.opened.map((id) => <span key={id} style={{ marginRight: 8 }}>{projName(id)}{a.read.includes(id) ? <span style={{ color: "#06D6A0" }}> (lue)</span> : ""}</span>) : <span style={{ color: "var(--tx3)" }}>aucune</span>}
-                      </td>
-                      <td style={td}>{a.cv ? <span style={{ color: "#06D6A0" }}>✓ ouvert</span> : "–"}</td>
-                      <td style={td}>{a.contact ? <span style={{ color: "#06D6A0" }}>✓</span> : "–"}</td>
-                      <td style={td}>{a.returned ? <span style={{ color: "#06D6A0" }}>✓</span> : "–"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-        </div>)}
-
         {/* Provenance */}
         <div style={{ ...card, marginBottom: 16 }}>
           <div style={h3}>D'où viennent les visites qualifiées</div>
@@ -629,6 +592,12 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               </tbody>
             </table>
           </div>
+          {data.campaigns.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize:12, fontWeight: 600, color: "var(--tx3)", marginBottom: 6 }}>Campagnes (liens tracés)</div>
+              <BarList rows={data.campaigns.slice(0, 6)} valueKey="visitors" extra={(r) => <span style={{ color: "var(--tx3)", fontWeight: 400 }}> · {fmtPct(r.qualifiedRate ?? 0)} qualif.</span>} />
+            </div>
+          )}
           <LinkBuilder projects={projects} />
         </div>
 
@@ -657,6 +626,11 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
               <span style={{ fontSize:12, color: "var(--tx3)", flexShrink: 0 }}>{timeAgo(j.at)}</span>
             </div>
           ))}
+          {allJourneys.length > 3 && (
+            <button type="button" style={{ ...btn(false), marginTop: 10 }} aria-expanded={showAllVisits} onClick={() => setShowAllVisits((v) => !v)}>
+              {showAllVisits ? "Replier" : `Voir les ${allJourneys.length - 3} autres visites`}
+            </button>
+          )}
         </div>
 
         {/* CV et contact */}

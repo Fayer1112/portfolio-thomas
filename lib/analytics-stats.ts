@@ -256,25 +256,6 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
     blocks: Object.fromEntries(CASE_BLOCKS.filter((x) => r.blocks[x] !== undefined).map((x) => [x, pct(r.blocks[x], r.tracked)])),
   })).sort((a, b) => b.opens - a.opens);
 
-  // ── Candidatures : chaque lien tracé (campagne) = une entreprise ou une annonce ──
-  const camp = new Map<string, Flags[]>();
-  for (const f of cur) if (f.s.campaign) {
-    const k = f.s.campaign; const a = camp.get(k); if (a) a.push(f); else camp.set(k, [f]);
-  }
-  const applications = [...camp.entries()].map(([name, fs]) => {
-    const ts = fs.map((f) => f.t);
-    const opened = [...new Set(fs.flatMap((f) => f.projects))];
-    const read = [...new Set(fs.flatMap((f) => f.reads))];
-    return {
-      name, source: fs[0].s.source, visits: fs.length,
-      first: new Date(Math.min(...ts)).toISOString(), last: new Date(Math.max(...ts)).toISOString(),
-      activeTotal: fs.reduce((a, f) => a + f.s.active_seconds, 0),
-      opened, read, cv: fs.some((f) => f.cv), contact: fs.some((f) => f.contact),
-      // revenu = plusieurs visites sur ce lien, ou une visite marquée « déjà venu »
-      returned: fs.length > 1 || fs.some((f) => f.s.returning),
-    };
-  }).sort((a, b) => b.last.localeCompare(a.last));
-
   // Clics sur les cartes de l'accueil (intérêt « vitrine ») vs ouvertures réelles
   const cardClicks: Record<string, number> = {};
   for (const f of cur) for (const e of f.events) if (e.type === 'project_click') { const k = String(e.payload?.project || '?'); cardClicks[k] = (cardClicks[k] || 0) + 1; }
@@ -328,7 +309,7 @@ export function computeStats(sessions: SessionRow[], events: EventRow[], period:
   });
 
   return {
-    kpis, prevKpis, series: buckets, funnel, sources, applications, campaigns, devices, browsers, countries, landings,
+    kpis, prevKpis, series: buckets, funnel, sources, campaigns, devices, browsers, countries, landings,
     projects, cardClicks, sections, scrollDepth, homeVisits: home.length, cvFrom, outbound,
     heat, officeShare: pct(office, cur.length), mission, journeys,
   };
