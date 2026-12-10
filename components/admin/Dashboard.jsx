@@ -590,7 +590,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
         {tab === "cases" && (<>
         {/* Études de cas */}
         <div style={{ ...card, marginBottom: 16 }}>
-          <div style={h3}>Études de cas : lues, et convaincantes ?</div>
+          <div style={h3}>Études de cas : ouvertures, lecture et suite du parcours</div>
           <div style={help}>« Lue » = résultats ou fin atteints, 75 % de la page ou 60 s actives. « Puis CV » et « Puis contact » = part des visites qui ouvrent ton CV ou te contactent après avoir ouvert ce projet. « Arrivés direct » = lien partagé vers ce projet (candidature, message).</div>
           {data.projects.length === 0 ? <div style={{ color: "var(--tx3)", fontSize: 12 }}>Aucune étude de cas ouverte sur la période</div> : (<>
             <div style={{ overflowX: "auto" }}>
