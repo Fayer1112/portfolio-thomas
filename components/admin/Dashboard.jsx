@@ -351,7 +351,7 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   const [ignored, setIgn] = useState(true);
-  const [onlyQualified, setOnlyQualified] = useState(true);
+  const [onlyQualified, setOnlyQualified] = useState(false);
   const [showAllVisits, setShowAllVisits] = useState(false);
   const [tab, setTab] = useState("overview");
   const [heatMode, setHeatMode] = useState("all");
@@ -488,8 +488,11 @@ export default function Dashboard({ token, projects = [], demo: forceDemo = fals
 
         {tab === "overview" && (<>
         {/* KPI */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(170px, calc((100% - 36px) / 4)),1fr))", gap: 12, marginBottom: 12 }}>
-          <Kpi accent label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(max(160px, calc((100% - 48px) / 5)),1fr))", gap: 12, marginBottom: 12 }}>
+          <Kpi accent label="Visites" value={k.visitors} delta={<Delta cur={k.visitors} prev={p.visitors} />}
+            sub={`${String(k.pagesPerVisit).replace(".", ",")} page${k.pagesPerVisit > 1 ? "s" : ""} par visite · ${k.returning} déjà venu${k.returning > 1 ? "s" : ""}`}
+            info="Toutes les visites humaines, même courtes. Une visite = une personne qui navigue sans pause de plus de 30 min. Robots, tes propres visites et les aperçus sont exclus. La flèche compare à la période précédente de même durée." />
+          <Kpi label="Visites qualifiées" value={k.qualified} delta={<Delta cur={k.qualified} prev={p.qualified} />}
             sub={`${fmtPct(k.qualifiedRate)} des ${k.visitors} visites`}
             info="Visites où la personne a lu au moins une étude de cas, ouvert ton CV ou pris contact. La flèche compare à la période précédente de même durée." />
           <Kpi label="Études de cas lues" value={k.caseReads} delta={<Delta cur={k.caseReads} prev={p.caseReads} />}
