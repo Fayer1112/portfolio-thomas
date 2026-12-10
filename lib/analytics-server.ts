@@ -34,6 +34,9 @@ export function ensureAnalyticsSchema() {
       await sql`CREATE INDEX IF NOT EXISTS idx_asess_started ON analytics_sessions(started_at)`;
       await sql`ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS path VARCHAR(200)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics_events(session_id)`;
+      // Les aperçus de PR et le local ne sont plus enregistrés : on efface ce qu'ils avaient laissé
+      await sql`DELETE FROM analytics_events e USING analytics_sessions s WHERE s.id = e.session_id AND s.env <> 'production'`;
+      await sql`DELETE FROM analytics_sessions WHERE env <> 'production'`;
     })().catch((err) => { schemaReady = null; throw err; });
   }
   return schemaReady;
@@ -51,7 +54,7 @@ export function detectEnv(host: string | null): string {
 }
 
 // ── Robots : on ne garde que les humains ─────────────────────────────────────
-const BOT_UA = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|skype|vercel|curl|wget|python|axios|node-fetch|undici|go-http|java\/|okhttp|phantom|puppeteer|playwright|selenium|ahrefs|semrush|mj12|yandex|baidu|bytespider|petal|gptbot|claudebot|perplexity|chatgpt-user|bingpreview|google-inspectiontool|apis-google|feedfetcher|validator/i;
+const BOT_UA = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|skype|vercel|curl|wget|python|axios|node-fetch|undici|go-http|java\/|okhttp|phantom|puppeteer|playwright|selenium|ahrefs|semrush|mj12|yandex|baidu|bytespider|petal|gptbot|claudebot|claude-user|claude-searchbot|anthropic|oai-searchbot|perplexity|chatgpt-user|bingpreview|google-inspectiontool|apis-google|feedfetcher|validator/i;
 export function isBotUA(ua: string | null): boolean {
   if (!ua || ua.length < 20) return true; // les vrais navigateurs envoient toujours un UA complet
   return BOT_UA.test(ua);
