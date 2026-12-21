@@ -49,6 +49,7 @@
 .pm-img{position:relative;inset:auto;flex:none;height:auto;aspect-ratio:16/9;overflow:hidden;background:var(--space-1)}
 .pcard:hover .pcard-img{transform:none}
 .pm-img img,.pm-img .hz{width:100%;height:100%;object-fit:cover;transition:transform var(--dur-4) var(--ease-out)}
+.pm-img img{object-position:top}   /* les couvertures portent le logo de l'application en haut */
 .pcard:hover .pm-img :is(img,.hz){transform:scale(1.03)}
 .pm-body,.po .pm-body,.po .pm-card-ai .pm-body{position:static;flex:1;padding:var(--sp-5);gap:var(--sp-3)}
 .pm-title{font:600 24px/1.2 var(--font-title);letter-spacing:-.015em}
