@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import HorizonCover from "../brand/HorizonCover";
 import { FEATURED_IDS, OTHER_IDS } from "./portfolioContent";
 
 /*
@@ -35,7 +36,7 @@ function Tags({ ids, getTag, max = 2 }) {
   );
 }
 
-function ProjectCard({ p, getTag, open, Cover, slot, i = 0 }) {
+function ProjectCard({ p, getTag, open, slot, i = 0 }) {
   const kpi = kpiOf(p);
   return (
     <li className={`pm-item${slot ? ` po-${slot}` : ""}`} style={{ "--i": i }}>
@@ -43,9 +44,8 @@ function ProjectCard({ p, getTag, open, Cover, slot, i = 0 }) {
         <div className="pcard-img pm-img" aria-hidden="true">
           {p.coverImage
             ? <img src={p.coverImage} alt="" loading="lazy"/>
-            : <Cover type={p.coverType || "cabin"}/>}
+            : <HorizonCover id={p.id} frame={i}/>}
         </div>
-        <div className="pm-ov" aria-hidden="true"/>
         <span className="pcard-arr" aria-hidden="true">→</span>
         <div className="pm-body">
           <span className="pm-cat">
@@ -67,7 +67,8 @@ function AICard({ onTrack, slot, i = 0 }) {
     <li className={`pm-item${slot ? ` po-${slot}` : ""}`} style={{ "--i": i }}>
       <a href="#ia" className="pcard pm-card pm-card-ai"
         onClick={(e) => { e.preventDefault(); document.getElementById("ia")?.scrollIntoView({ behavior: "smooth" }); if (onTrack) onTrack("project_click", { project: "ia" }); }}>
-        <svg className="pm-ai-art" viewBox="0 0 320 90" aria-hidden="true">
+        <div className="pm-img" aria-hidden="true">
+        <svg className="pm-ai-art" viewBox="0 0 320 90">
           <path d="M28 34H292" className="pm-ai-line"/>
           {["Contexte", "IA", "Test", "Décision"].map((l, i) => {
             const x = 28 + i * 88, on = l === "IA";
@@ -80,6 +81,7 @@ function AICard({ onTrack, slot, i = 0 }) {
             );
           })}
         </svg>
+        </div>
         <span className="pcard-arr" aria-hidden="true">→</span>
         <div className="pm-body">
           <span className="pm-cat">IA · Design Ops</span>
@@ -100,7 +102,7 @@ function otherSpan(i, n) {
   return i >= n - 2 ? 6 : 4;
 }
 
-export default function ProjectsSection({ projects, tags, onProject, onTrack, Cover, Planet }) {
+export default function ProjectsSection({ projects, tags, onProject, onTrack, Planet }) {
   const orbitRef = useRef(null);
   const [anim, setAnim] = useState("");   // "" (sans JS) → "js-anim" → "js-anim is-in"
 
@@ -149,7 +151,7 @@ export default function ProjectsSection({ projects, tags, onProject, onTrack, Co
           )}
           {orbit.map((p, i) => p.isAI
             ? <AICard key={p.id} i={i} slot={slots?.[i]} onTrack={onTrack}/>
-            : <ProjectCard key={p.id} i={i} slot={slots?.[i]} p={p} getTag={getTag} open={open} Cover={Cover}/>)}
+            : <ProjectCard key={p.id} i={i} slot={slots?.[i]} p={p} getTag={getTag} open={open}/>)}
         </ul>
       )}
       {others.length > 0 && (<>

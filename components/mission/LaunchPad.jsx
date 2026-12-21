@@ -161,7 +161,6 @@ export default function LaunchPad({ cvHref }) {
 
   return (
     <section className={`sec lp lp-${seq}${boostRun || (seq === "done" && m.boosted) ? " lp-boosted" : ""}`} id="launchpad" aria-labelledby="lp-title">
-      <div className="seye rv">Mission</div>
       <h2 className="stit rv" id="lp-title">Pas de tir</h2>
       <div className="lp-grid">
         <div className="lp-stage" ref={stageRef}>

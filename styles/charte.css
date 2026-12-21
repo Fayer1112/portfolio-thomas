@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHARTE GRAPHIQUE — application (chargé en dernier)
+   Trois rôles : le neutre se lit, le violet se clique, l'ambre mesure.
+   Une lumière, une police de texte, Syne pour les grands titres seulement.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Typographie ── */
+.stit{font-weight:700;font-size:clamp(34px,4.4vw,60px);letter-spacing:-.02em;line-height:1.04;max-width:16ch;margin-bottom:var(--sp-4)}
+.pd-h1{font-weight:700;letter-spacing:-.03em}
+.nmob-nav-link{font-weight:700;letter-spacing:-.02em}
+.others-title,.edu-title{font:600 var(--fs-5)/1.25 var(--font-title)}
+.xp-total-n,.pd-metric-val,.pm-result b,.other-kpi b,.abs-badge-n,.mp-pill-val{font-variant-numeric:lining-nums tabular-nums}
+
+/* ── Navigation ── */
+.nlinks{gap:var(--sp-5);font-size:15px;font-weight:500;letter-spacing:0;text-transform:none}
+.nlinks button{color:var(--ink-2)}
+
+/* ── Boutons : un aplat, sans lueur ni reflet ── */
+.btn-pri,.ncv,.ncv-mobile,.cform-submit,.fbk-send,.mob-cta-proj,.mob-cta-contact{background:var(--brand-600);color:#fff;border-radius:var(--radius-m);font-weight:600;box-shadow:none;text-shadow:none;filter:none}
+.btn-pri,.ncv{min-height:44px;padding:0 var(--sp-5);font-size:15px;display:inline-flex;align-items:center}
+.btn-pri:hover,.ncv:hover,.cform-submit:hover,.fbk-send:hover{background:var(--brand-700);box-shadow:none;filter:none;transform:none}
+.btn-pri:active,.ncv:active,.cform-submit:active{transform:translateY(1px)}
+@media (max-width:1024px){.nav .ncv{display:none}}
+.btn-ds{font-size:15px}
+
+/* ── Hero ── */
+.hero-outer::before{background:radial-gradient(ellipse 60% 60% at 50% 100%,rgba(124,58,237,.12) 0%,transparent 70%)}
+.hero-h1c{color:var(--ink-1)}
+.hero-line2{filter:drop-shadow(0 4px 18px rgba(8,9,13,.8))}
+.hero-castro{filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.hero-h1-sub{font-style:normal;font-weight:500;letter-spacing:-.01em;color:var(--ink-1);-webkit-text-fill-color:currentColor;text-shadow:none}
+.hero-desc{font-size:17px;color:var(--ink-2);max-width:62ch;text-wrap:balance}
+.hero-desc strong{color:var(--ink-1)}
+.hero-spec{font:500 var(--fs-2)/1.6 var(--font-text);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+
+/* ── Présentation : le gras suffit, le violet reste aux liens ── */
+.about-txt .hl{color:var(--ink-1)}
+.about-manifesto{padding:0;font:500 var(--fs-5)/1.4 var(--font-title);letter-spacing:-.01em;color:var(--ink-1)}
+.about-manifesto::before{content:none}
+.about-txt p{font-size:17px;color:var(--ink-2);line-height:1.7}
+.abs-badge-n{color:var(--energy-300)}
+
+/* ── Projets : l'image d'abord, le texte dessous, jamais l'un sur l'autre ── */
+.po{grid-auto-rows:auto}
+.pcard,.pcard:hover{transform:none;box-shadow:none}
+.pcard{border-radius:var(--radius-l);border:1px solid var(--line-2);background:var(--space-2)}
+.pcard:hover{border-color:var(--brand-400)}
+.pm-card,.po .pm-card{display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+.pm-img{position:relative;inset:auto;flex:none;height:auto;aspect-ratio:16/9;overflow:hidden;background:var(--space-1)}
+.pcard:hover .pcard-img{transform:none}
+.pm-img img,.pm-img .hz{width:100%;height:100%;object-fit:cover;transition:transform var(--dur-4) var(--ease-out)}
+.pcard:hover .pm-img :is(img,.hz){transform:scale(1.03)}
+.pm-body,.po .pm-body,.po .pm-card-ai .pm-body{position:static;flex:1;padding:var(--sp-5);gap:var(--sp-3)}
+.pm-title{font:600 24px/1.2 var(--font-title);letter-spacing:-.015em}
+.pm-sub{font-size:var(--fs-3)}
+.pm-result,.other-kpi{font-size:var(--fs-2);line-height:1.4;display:flex;align-items:baseline;gap:var(--sp-2)}
+.pm-result b,.other-kpi b{font:600 28px/1 var(--font-title);letter-spacing:-.02em;color:var(--energy-300);margin:0;white-space:nowrap}
+.pm-tags{margin-top:auto;padding-top:var(--sp-1);gap:var(--sp-2)}
+.pm-tags .ptag{background:transparent;border-color:var(--line-2);color:var(--ink-2);font-weight:500;padding:3px var(--sp-2)}
+.pm-card-ai .pm-img{display:grid;place-items:center}
+.pm-img .pm-ai-art{position:static;width:68%;height:auto;overflow:visible}
+.pm-ai-lbl{font:500 11px/1 var(--font-text)}
+.pm-ai-lbl-on{fill:var(--ink-1)}
+.other-title{letter-spacing:-.01em}
+.po-planet{align-self:center;height:300px}
+@media (prefers-reduced-motion: reduce){.pm-img img,.pm-img .hz{transition:none}}
+
+/* ── Surfaces : une seule, un seul rayon, un seul trait ── */
+.cform-wrap,.diag-wrap,.ai-panel,.ai-level,.ai-flow-wrap,.tq,.other-btn,.pd-cta{background:var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-l);box-shadow:none}
+.ai-level-bar{display:none}
+.ai-level-n{font:600 var(--fs-3)/1 var(--font-title);color:var(--ink-3)}
+.ai-keep i{color:var(--ink-3)}
+.ai-loop-c,.ai-loop-n{font-family:var(--font-text)}
+.ai-loop-node.on{fill:var(--brand-600);stroke:var(--brand-400)}
+.tq-avt{background:var(--space-3);color:var(--ink-1)}
+
+/* ── Champs : bordure visible à 3:1 ── */
+.cform-label{text-transform:none;letter-spacing:0;font-size:var(--fs-2);font-weight:500;color:var(--ink-2)}
+.cform-input,.cform-select,.fbk-ta{border:1px solid var(--color-border-control);border-radius:var(--radius-m);background:var(--space-1);font-size:var(--fs-3)}
+
+/* ── Parcours ── */
+.xp-total-n{font-weight:600;color:var(--energy-300)}
+.xpl-when{font:500 var(--fs-2)/1.5 var(--font-text)}
+.xpl-title{font-size:var(--fs-4)}
+.xpl-take{font-size:var(--fs-3)}
+
+/* ── Mission et contact : l'ambre, sans majuscules espacées ── */
+.lp-status-title,.mp-eyebrow,.ms-tag,.cbar-k{font-family:var(--font-text);letter-spacing:0;text-transform:none;font-size:var(--fs-2)}
+
+/* ── Études de cas ── */
+.pd-cat{text-transform:none;letter-spacing:0;color:var(--ink-3);font-size:var(--fs-3);font-weight:500}
+.pd-cat::before{content:none}
+.pd-content .pd-slbl{font:700 var(--fs-6)/1.1 var(--font-display);letter-spacing:-.02em}
+.pd-content .pd-slbl-num,.pd-method-num{font:500 var(--fs-3)/1 var(--font-text);color:var(--ink-3)}
+.pd-next-lbl{font-family:var(--font-text)}
+.pd-brief-lbl,.pd-nav-lbl{text-transform:none;letter-spacing:0;font-weight:500;font-size:var(--fs-2)}
+.pd-metric::before{content:none}
+.pd-metric-val{color:var(--energy-300)}
+.pd-tag,.pd-conf{background:transparent;border:1px solid var(--line-2);color:var(--ink-2);font-weight:500;font-size:var(--fs-2)}
+.pdbk{background:transparent;border-color:var(--line-2);border-radius:var(--radius-m);font-weight:600;min-height:44px}
+.pd-cover{margin-left:0;margin-right:0;border:0;border-radius:0}
+.pd-cover .hz{display:block;width:100%;aspect-ratio:3/1;border:1px solid var(--line-2);border-radius:var(--radius-l)}
+.pd-subnav{background:var(--space-1);border-bottom-color:var(--line-1)}
+.pd-cta{border-color:var(--line-2)}

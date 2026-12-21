@@ -17,12 +17,13 @@ const AdminPage = lazy(() => import("./admin/AdminPanel"));
 import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PROJECTS, DEFAULT_TESTIMONIALS } from "./admin/shared";
 import { applyContent, EDUCATION } from "./content/portfolioContent";
 import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, splitExperiences } from "./content/experiences";
+import HorizonCover from "./brand/HorizonCover";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
 import { ContactBar, Terminal } from "./content/ContactTerminal";
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap";
 
 const LOGO_SVG = `<svg width="32" height="31" viewBox="0 0 145 141" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.2424 62.3826L54.8959 107.036L44.6981 117.234L0.0446684 72.5803L10.2424 62.3826Z" fill="#FCFCFC"/><path d="M0.00135188 72.6236L72.6251 0.000149158L82.7914 10.1664L10.1676 82.7899L0.00135188 72.6236Z" fill="#FCFCFC"/><path fill-rule="evenodd" clip-rule="evenodd" d="M75.525 87.0488C62.8414 74.3653 62.8575 53.7851 75.5609 41.0816C88.2643 28.3782 108.845 28.3621 121.528 41.0457C130.303 49.8206 132.999 62.375 129.622 73.4859C128.402 79.2203 122.983 86.7874 119.893 89.5015L68.416 140.979L58.2293 130.792L92.9425 96.0792C86.5618 94.9822 80.4485 91.9723 75.525 87.0488ZM84.721 77.8528C92.3337 85.4655 104.686 85.4558 112.311 77.8312C119.935 70.2067 119.945 57.8544 112.332 50.2417C104.719 42.6291 92.3672 42.6387 84.7426 50.2633C77.118 57.8879 77.1083 70.2401 84.721 77.8528Z" fill="#750CFF"/></svg>`;
 
@@ -49,13 +50,6 @@ const TOKENS = Object.freeze({
 
 
 // ── CONSTANTS ─────────────────────────────────────────────────────────────────
-const COVER_DEFS = {
-  cabin:  { g1:"#050B28", g2:"#0B2E70", g3:"#1549A8" },
-  skylib: { g1:"#021812", g2:"#054D3C", g3:"#0A9070" },
-  ds:     { g1:"#020410", g2:"#181640", g3:"var(--brand-600)" },
-  sncf:   { g1:"#180A00", g2:"#3D1800", g3:"var(--energy-800)" },
-  kara:   { g1:"#0A0320", g2:"var(--brand-900)", g3:"var(--brand-600)" },
-};
 
 // ── HOOKS ─────────────────────────────────────────────────────────────────────
 // Un seul observateur pour toute la page : chaque bloc .rv apparaît une fois, y compris ceux
@@ -141,70 +135,15 @@ function ProjectSubNav({ sections }) {
   );
 }
 
-// ── STARS + CONSTELLATION BACKGROUND ─────────────────────────────────────────
-// Constellations outils design — v2 : positions dégagées du hero, formes Cursor & Layers ajoutées
-const CONSTELLATIONS = [
-  { x:13, y:11, scale:2.2, label:"Pen",
-    pts:[[0,3],[1.2,-0.5],[3.2,-0.5],[4.4,2.2]],
-    conns:[[0,1],[2,3],[0,3]], handles:[1,2] },
-  { x:86, y:50, scale:2.1, label:"Component",
-    pts:[[2,0],[4,2],[2,4],[0,2]],
-    conns:[[0,1],[1,2],[2,3],[3,0]] },
-  { x:5, y:40, scale:2, label:"Type",
-    pts:[[0,0],[4,0],[2,0],[2,4.5]],
-    conns:[[0,1],[2,3]] },
-  { x:7, y:64, scale:1.7, label:"Frame",
-    pts:[[0,0],[1.6,0],[0,1.6],[4.2,0],[5.8,0],[5.8,1.6],[0,4.4],[0,6],[1.6,6],[4.2,6],[5.8,6],[5.8,4.4]],
-    conns:[[0,1],[0,2],[3,4],[4,5],[6,7],[7,8],[9,10],[10,11]] },
-  { x:88, y:76, scale:1.9, label:"AutoLayout",
-    pts:[[0,0],[4.5,0],[4.5,2.8],[0,2.8],[2.25,0],[2.25,2.8],[0,1.4],[4.5,1.4]],
-    conns:[[0,1],[1,2],[2,3],[3,0],[4,5],[6,7]] },
-  { x:46, y:14, scale:1.9, label:"Align",
-    pts:[[0,2],[4,2],[2,0],[2,4],[0,0],[4,0],[0,4],[4,4]],
-    conns:[[0,1],[2,3],[4,5],[6,7]] },
-  { x:70, y:88, scale:1.7, label:"Grid",
-    pts:[[0,0],[2,0],[4,0],[0,2],[2,2],[4,2],[0,4],[2,4],[4,4]],
-    conns:[[0,2],[6,8],[0,6],[2,8],[3,5],[1,7]] },
-  { x:30, y:80, scale:2, label:"Cursor",
-    pts:[[0,0],[0,4.6],[1.3,3.4],[2.2,5.2],[3,4.8],[2.1,3],[3.6,2.9]],
-    conns:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]] },
-  { x:57, y:5, scale:1.9, label:"Layers",
-    pts:[[2,0],[4,1],[2,2],[0,1],[4,2.4],[2,3.4],[0,2.4],[4,3.8],[2,4.8],[0,3.8]],
-    conns:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[7,8],[8,9]] },
-];
-
-const STATIC_STARS = Object.freeze([]);
-
-// Variantes d'ambiance du fond — chaque page projet a sa teinte et son agencement de constellations
-const hexRgb = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
-};
-// Texte de tag : la couleur (libre, choisie en DB) éclaircie de 55% vers le blanc —
-// garantit un contraste AA ≥4.5:1 sur fond sombre quelle que soit la teinte d'origine
-const tagTxt = (hex) => {
-  try {
-    const n = parseInt(hex.slice(1), 16);
-    const mix = (c) => Math.round(c + (255 - c) * 0.55);
-    return `rgb(${mix((n >> 16) & 255)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
-  } catch { return "#E4E1F5"; }
-};
-// trailHue = teinte HSL des étoiles filantes ; scrollHue = dérive de teinte au scroll ; holes = trous noirs décoratifs
+// ── FOND : ÉTOILES ───────────────────────────────────────────────────────────
+// Un seul ciel pour tout le site. trailHue = teinte HSL des étoiles filantes.
 const BG_VARIANTS = {
-  home:   { accent:"var(--brand-500)", hueMin:240, hueMax:305, trailHue:263, scrollHue:65, subset:[0,1,2,3,4,5,6,7,8], shift:{x:0,y:0},  flip:false },
-  cabin:  { accent:"var(--brand-400)", hueMin:210, hueMax:250, trailHue:222, scrollHue:30, subset:[0,2,4,8],           shift:{x:3,y:5},  flip:true  },
-  skylib: { accent:"var(--success)", hueMin:150, hueMax:195, trailHue:162, scrollHue:30, subset:[1,3,5,7],           shift:{x:6,y:8},  flip:false },
-  ds:     { accent:"#5B8AF5", hueMin:215, hueMax:255, trailHue:224, scrollHue:30, subset:[1,2,5,8],           shift:{x:-4,y:10},flip:true  },
-  sncf:   { accent:"var(--energy-600)", hueMin:18,  hueMax:45,  trailHue:25,  scrollHue:22, subset:[0,3,6,7],           shift:{x:8,y:-3}, flip:false },
-  kara:   { accent:"var(--brand-400)", hueMin:255, hueMax:290, trailHue:262, scrollHue:40, subset:[0,1,4,7],           shift:{x:-6,y:6}, flip:true  },
+  home: { hueMin:235, hueMax:275, trailHue:258, scrollHue:0 },
 };
 
 function BgCanvas({ variant = "home" }) {
   const canvasRef = useRef(null);
-  const svgRef = useRef(null);
   const cfg = BG_VARIANTS[variant] || BG_VARIANTS.home;
-  const acc = cfg.accent;
-  const accRgb = hexRgb(acc);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -226,19 +165,11 @@ function BgCanvas({ variant = "home" }) {
     const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const coarse = !!window.matchMedia?.("(pointer: coarse)").matches;
     let hueShift = 0; // dérive de teinte au fil du scroll — le fond évolue le long de la page
-    let lastHue = -1;
 
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? window.scrollY / max : 0;
       hueShift = progress * cfg.scrollHue;
-      // hue-rotate quantisé au degré : re-filtrer le SVG plein écran à chaque frame rame (surtout Firefox)
-      const hq = Math.round(hueShift);
-      // écran tactile : pas de re-filtrage du SVG plein écran pendant le défilement
-      if (hq !== lastHue && svgRef.current && !coarse) {
-        lastHue = hq;
-        svgRef.current.style.filter = `hue-rotate(${hq}deg)`;
-      }
     };
 
     const init = () => {
@@ -255,7 +186,7 @@ function BgCanvas({ variant = "home" }) {
           speed: 0.3 + Math.random() * 0.9,
           bright: 0.12 + Math.random() * 0.52,
           hue: cfg.hueMin + Math.random() * (cfg.hueMax - cfg.hueMin),
-          sat: 15 + Math.random() * 55,
+          sat: 8 + Math.random() * 22,
           drift: 0.0025 + depth * depth * 0.018,
         };
       });
@@ -450,56 +381,6 @@ function BgCanvas({ variant = "home" }) {
   return (
     <div className="bg-canvas" aria-hidden="true">
       <canvas ref={canvasRef} style={{position:'absolute',inset:0,width:'100%',height:'100%'}}/>
-      <svg ref={svgRef} width="100%" height="100%" style={{position:'absolute',inset:0}} viewBox="0 0 100 100" preserveAspectRatio="none">
-        <defs>
-          <filter id="cst-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="0.25" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        {cfg.subset.map((cstIdx, ci) => {
-          const cst = CONSTELLATIONS[cstIdx];
-          const sc = cst.scale || 2;
-          const ax = (cfg.flip ? 90 - cst.x : cst.x) + cfg.shift.x;
-          const ay = cst.y + cfg.shift.y;
-          const px = i => ax + cst.pts[i][0] * sc;
-          const py = i => ay + cst.pts[i][1] * sc;
-          const conns = cst.conns || cst.pts.slice(0,-1).map((_,i)=>[i,i+1]);
-          return (
-            <g key={cstIdx} opacity=".6" filter="url(#cst-glow)" style={{animation:`cstDrift ${11 + ci * 2.3}s ${ci * 0.8}s ease-in-out infinite`}}>
-              {conns.map(([a,b], li) => {
-                const isHandle = cst.handles && (cst.handles.includes(a) || cst.handles.includes(b));
-                return (
-                  <line key={li}
-                    x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)}
-                    stroke={isHandle ? `rgba(${accRgb},.32)` : `rgba(${accRgb},.42)`}
-                    strokeWidth={isHandle ? '.07' : '.09'}
-                    strokeDasharray={isHandle ? '.3 .5' : 'none'}
-                    style={{animation:`constellationDraw ${2.8 + li * 0.35}s ${ci * 0.5 + li * 0.18}s ease both`}}
-                  />
-                );
-              })}
-              {/* halo sur l'étoile-clé (premier nœud) */}
-              <circle cx={px(0)} cy={py(0)} r=".85" fill={`rgba(${accRgb},.1)`}/>
-              {cst.pts.map((_, pi) => {
-                const isHandle = cst.handles?.includes(pi);
-                const rr = isHandle ? .15 : pi === 0 ? .34 : .18 + ((pi * 29) % 3) * .05;
-                return (
-                  <circle key={pi}
-                    cx={px(pi)} cy={py(pi)}
-                    r={rr}
-                    fill={isHandle ? 'none' : pi === 0 ? '#fff' : `rgba(${accRgb},.9)`}
-                    stroke={`rgba(${accRgb},${isHandle ? '.5' : '.35'})`}
-                    strokeWidth='.07'
-                    style={{animation:`starBlink ${2.5 + pi * 0.6}s ${ci * 0.35 + pi * 0.25}s ease-in-out infinite`}}
-                  />
-                );
-              })}
-              {cst.label && <text x={ax} y={ay - 1.1} fontSize=".68" fill={`rgba(${accRgb},.24)`} fontFamily="Syne,sans-serif" letterSpacing=".18">{cst.label}</text>}
-            </g>
-          );
-        })}
-      </svg>
     </div>
   );
 }
@@ -854,59 +735,29 @@ function MosaicPlanet() {
 }
 
 // Planète sous l'arc du parcours (WebGL, en pause hors écran)
-function ProjectCoverSVG({ type = "cabin", featured = false }) {
-  const d = COVER_DEFS[type] || COVER_DEFS.cabin;
-  const W = 800, H = featured ? 340 : 480;
-  // useId : stable entre SSR et hydratation (Math.random() créait un mismatch)
-  const uid = `cv_${type}_${featured ? "f" : "n"}_${useId().replace(/:/g, "")}`;
-  const grid = Array.from({ length: 11 }, (_, i) => [
-    <line key={`h${i}`} x1="0" y1={H*i/10} x2={W} y2={H*i/10} stroke="white" strokeOpacity=".022" strokeWidth="1"/>,
-    <line key={`v${i}`} x1={W*i/10} y1="0" x2={W*i/10} y2={H} stroke="white" strokeOpacity=".022" strokeWidth="1"/>,
-  ]);
-  const M = {
-    cabin:(<g opacity=".55"><rect x="255" y="38" width="290" height="385" rx="20" fill="none" stroke="#4B7FFA" strokeWidth="1.5" strokeOpacity=".35"/><rect x="263" y="56" width="274" height="350" rx="6" fill="#09113A" fillOpacity=".7"/><rect x="263" y="56" width="274" height="26" fill="#1535A8" fillOpacity=".8"/><circle cx="280" cy="69" r="5" fill="white" fillOpacity=".2"/>{[106,134,162,188,216,242,268,296,324,352].map((y,i)=><rect key={i} x="277" y={y} width={220*(0.3+((i*41)%100)/135)} height="8" rx="4" fill="#4B7FFA" fillOpacity=".14"/>)}<rect x="277" y="106" width="80" height="8" rx="4" fill={TOKENS.acc} fillOpacity=".4"/><circle cx="400" cy="200" r="50" fill="none" stroke="#4B7FFA" strokeWidth="1" strokeOpacity=".18"/><rect x="367" y="394" width="66" height="4" rx="2" fill="white" fillOpacity=".12"/></g>),
-    skylib:(<g opacity=".55"><rect x="95" y="58" width="610" height="320" rx="12" fill="none" stroke="#0A9070" strokeWidth="1.5" strokeOpacity=".4"/><rect x="95" y="58" width="610" height="36" rx="12" fill="#042E1C" fillOpacity=".85"/>{[116,128,140].map((x,i)=><circle key={i} cx={x} cy={76} r={5} fill="white" fillOpacity=".1"/>)}<rect x="196" y="66" width="310" height="20" rx="10" fill="white" fillOpacity=".05"/>{[0,1,2,3,4,5,6].map(c=>[0,1,2,3,4].map(r=><rect key={`${c}-${r}`} x={110+c*84} y={108+r*50} width="76" height="40" rx="6" fill={c===3&&r===2?"#0A9070":"white"} fillOpacity={c===3&&r===2?.22:.04}/>))}<rect x="140" y="106" width="520" height="34" rx="9" fill="#0A9070" fillOpacity=".1" stroke="#0A9070" strokeOpacity=".2" strokeWidth="1"/></g>),
-    ds:(<g opacity=".5"><rect x="290" y="28" width="220" height="420" rx="28" fill="none" stroke="#2E5BE8" strokeWidth="1.5" strokeOpacity=".5"/><rect x="296" y="48" width="208" height="388" rx="18" fill="#050820" fillOpacity=".85"/><circle cx="400" cy="180" r="85" fill="none" stroke="#2E5BE8" strokeWidth="1" strokeOpacity=".12"/><circle cx="400" cy="180" r="60" fill="none" stroke="#2E5BE8" strokeWidth="1.5" strokeOpacity=".28"/><path d="M320 280 Q400 150 480 280" fill="none" stroke="#2E5BE8" strokeWidth="1.5" strokeOpacity=".4"/><text x="400" y="186" textAnchor="middle" fill="#2E5BE8" fontSize="30" fontWeight="900" fontFamily="Syne" fillOpacity=".5">87%</text><text x="400" y="207" textAnchor="middle" fill="white" fontSize="11" fontFamily="DM Sans" fillOpacity=".2">Autonomie restante</text>{[0,1,2,3,4].map(i=><rect key={i} x={308+i*41} y={412} width="32" height="18" rx="6" fill={i===2?"#7C3AED":"white"} fillOpacity={i===2?.3:.05}/>)}</g>),
-    sncf:(<g opacity=".55"><rect x="278" y="38" width="244" height="424" rx="26" fill="none" stroke="#C45C00" strokeWidth="1.5" strokeOpacity=".5"/><rect x="284" y="54" width="232" height="396" rx="16" fill="#180A00" fillOpacity=".75"/>{[278,320,370,428,478,510].map((x,i)=><g key={i}><circle cx={x} cy="200" r={i===0||i===5?8:5} fill={i===0?"#7C3AED":i===5?"#C45C00":"#3D1800"} fillOpacity=".9"/><circle cx={x} cy="200" r={i===0||i===5?4:2} fill="white" fillOpacity=".8"/></g>)}<line x1="278" y1="200" x2="510" y2="200" stroke="#C45C00" strokeWidth="1.5" strokeOpacity=".35" strokeDasharray="8 4"/><rect x="284" y="54" width="232" height="32" fill="#C45C00" fillOpacity=".12"/><rect x="292" y="384" width="224" height="58" rx="12" fill="#3D1800" fillOpacity=".5" stroke="#C45C00" strokeOpacity=".2" strokeWidth="1"/></g>),
-    kara:(<g opacity=".55"><rect x="136" y="48" width="528" height="384" rx="16" fill="none" stroke="#7040CC" strokeWidth="1.5" strokeOpacity=".4"/><rect x="136" y="48" width="528" height="50" rx="16" fill="#14053A" fillOpacity=".85"/><circle cx="172" cy="73" r="16" fill="#26135A" stroke="#7040CC" strokeWidth="1" strokeOpacity=".5"/><text x="172" y="79" textAnchor="middle" fill={TOKENS.acc} fontSize="14" fontFamily="Syne" fontWeight="800">K</text><rect x="197" y="64" width="80" height="9" rx="4" fill="white" fillOpacity=".14"/><rect x="155" y="120" width="280" height="42" rx="12" fill="#26135A" fillOpacity=".85"/><rect x="155" y="172" width="220" height="34" rx="12" fill="#26135A" fillOpacity=".65"/><rect x="355" y="222" width="265" height="42" rx="12" fill="#18063A" fillOpacity=".85" stroke="#7040CC" strokeWidth=".5" strokeOpacity=".4"/><rect x="355" y="274" width="200" height="34" rx="12" fill="#18063A" fillOpacity=".65" stroke="#7040CC" strokeWidth=".5" strokeOpacity=".3"/>{[[163,134,185],[163,184,140],[363,236,165],[363,286,125]].map(([x,y,w],i)=><rect key={i} x={x} y={y} width={w*(.5+i*.08)} height="7" rx="3" fill="white" fillOpacity=".1"/>)}<rect x="144" y="400" width="512" height="28" rx="14" fill="#26135A" fillOpacity=".5" stroke="#7040CC" strokeOpacity=".2" strokeWidth="1"/><circle cx="640" cy="414" r="10" fill={TOKENS.acc} fillOpacity=".6"/></g>),
-  };
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style={{ width:"100%", height:"100%", display:"block" }}>
-      <defs>
-        <linearGradient id={`g_${uid}`} x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor={d.g1}/><stop offset="55%" stopColor={d.g2}/><stop offset="100%" stopColor={d.g3}/></linearGradient>
-        <radialGradient id={`rg_${uid}`} cx="50%" cy="38%" r="58%"><stop offset="0%" stopColor={d.g3} stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></radialGradient>
-      </defs>
-      <rect width={W} height={H} fill={`url(#g_${uid})`}/>
-      <rect width={W} height={H} fill={`url(#rg_${uid})`}/>
-      {grid}
-      {M[type] || M.cabin}
-    </svg>
-  );
-}
-
 // ── COMPETENCE DIAGRAM ───────────────────────────────────────────────────────
 /* Contact : une fiche éditoriale (mail en grand, puis un registre ligne à ligne)
    au lieu de cartes à pastille d'icône. */
 function DoubleHatTree({ visible }) {
   const leaves = [
-    { x:52, y:74, color:TOKENS.blue, t1:"UX",       t2:"Research",  r:52 },
-    { x:170, y:74, color:TOKENS.blue, t1:"UI /",     t2:"Figma",     r:52 },
-    { x:288, y:74, color:"var(--success)", t1:"Design",   t2:"Ops",       r:52 },
-    { x:452, y:74, color:"var(--energy-500)", t1:"Logique",  t2:null,        r:52 },
-    { x:570, y:74, color:"var(--brand-300)", t1:"Contrainte",t2:null,       r:52 },
-    { x:688, y:74, color:"var(--brand-300)", t1:"Dev",      t2:"collab",    r:52 },
+    { x:52, y:74, color:"var(--color-border-control)", t1:"UX",       t2:"Research",  r:52 },
+    { x:170, y:74, color:"var(--color-border-control)", t1:"UI /",     t2:"Figma",     r:52 },
+    { x:288, y:74, color:"var(--color-border-control)", t1:"Design",   t2:"Ops",       r:52 },
+    { x:452, y:74, color:"var(--color-border-control)", t1:"Logique",  t2:null,        r:52 },
+    { x:570, y:74, color:"var(--color-border-control)", t1:"Contrainte",t2:null,       r:52 },
+    { x:688, y:74, color:"var(--color-border-control)", t1:"Dev",      t2:"collab",    r:52 },
   ];
 
   const lines = [
-    { x1:66, y1:126, x2:148, y2:162, color:TOKENS.blue, delay:0.05, len:89.6 },
-    { x1:170, y1:126, x2:170, y2:162, color:TOKENS.blue, delay:0.1, len:36.0 },
-    { x1:274, y1:126, x2:192, y2:162, color:"var(--success)", delay:0.15, len:89.6 },
-    { x1:466, y1:126, x2:548, y2:162, color:"var(--energy-500)", delay:0.05, len:89.6 },
-    { x1:570, y1:126, x2:570, y2:162, color:"var(--brand-300)", delay:0.1, len:36.0 },
-    { x1:674, y1:126, x2:592, y2:162, color:"var(--brand-300)", delay:0.15, len:89.6 },
-    { x1:244, y1:258, x2:294, y2:418, color:TOKENS.blue, delay:0.3, len:167.6 },
-    { x1:496, y1:258, x2:446, y2:418, color:"var(--brand-300)", delay:0.3, len:167.6 },
-    { x1:370, y1:530, x2:370, y2:562, color:TOKENS.blue, delay:0.46, len:32.0 },
+    { x1:66, y1:126, x2:148, y2:162, color:"var(--color-border-control)", delay:0.05, len:89.6 },
+    { x1:170, y1:126, x2:170, y2:162, color:"var(--color-border-control)", delay:0.1, len:36.0 },
+    { x1:274, y1:126, x2:192, y2:162, color:"var(--color-border-control)", delay:0.15, len:89.6 },
+    { x1:466, y1:126, x2:548, y2:162, color:"var(--color-border-control)", delay:0.05, len:89.6 },
+    { x1:570, y1:126, x2:570, y2:162, color:"var(--color-border-control)", delay:0.1, len:36.0 },
+    { x1:674, y1:126, x2:592, y2:162, color:"var(--color-border-control)", delay:0.15, len:89.6 },
+    { x1:244, y1:258, x2:294, y2:418, color:"var(--color-border-control)", delay:0.3, len:167.6 },
+    { x1:496, y1:258, x2:446, y2:418, color:"var(--color-border-control)", delay:0.3, len:167.6 },
+    { x1:370, y1:530, x2:370, y2:562, color:"var(--color-border-control)", delay:0.46, len:32.0 },
   ];
 
   const ns = (delay) => ({
@@ -929,13 +780,6 @@ function DoubleHatTree({ visible }) {
     <div>
       <div className="diag-wrap rv">
         <svg viewBox="0 0 740 672" width="100%" style={{ display:"block", overflow:"visible" }}>
-          <defs>
-            <linearGradient id="boxGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#8B5CF6"/>
-              <stop offset="100%" stopColor="#4B7FFA"/>
-            </linearGradient>
-          </defs>
-
           {/* Lines */}
           {lines.map((l, i) => (
             <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
@@ -947,17 +791,17 @@ function DoubleHatTree({ visible }) {
           {leaves.map((n, i) => (
             <g key={i} style={ns(0.12 + i * 0.07)}>
               <circle cx={n.x} cy={n.y} r={n.r}
-                fill={n.color} fillOpacity=".1" stroke={n.color} strokeWidth="2"/>
+                fill="var(--space-1)" stroke={n.color} strokeWidth="2"/>
               {n.t2 ? (
                 <>
                   <text x={n.x} y={n.y - 8} textAnchor="middle"
-                    fill={n.color} fontSize="15" fontFamily="Syne" fontWeight="700">{n.t1}</text>
+                    fill="var(--ink-1)" fontSize="15" fontWeight="600">{n.t1}</text>
                   <text x={n.x} y={n.y + 12} textAnchor="middle"
-                    fill={n.color} fontSize="15" fontFamily="Syne" fontWeight="700">{n.t2}</text>
+                    fill="var(--ink-1)" fontSize="15" fontWeight="600">{n.t2}</text>
                 </>
               ) : (
                 <text x={n.x} y={n.y + 6} textAnchor="middle"
-                  fill={n.color} fontSize="15" fontFamily="Syne" fontWeight="700">{n.t1}</text>
+                  fill="var(--ink-1)" fontSize="15" fontWeight="600">{n.t1}</text>
               )}
             </g>
           ))}
@@ -965,43 +809,43 @@ function DoubleHatTree({ visible }) {
           {/* Left branch — Design */}
           <g style={ns(0.32)}>
             <circle cx={170} cy={236} r={74}
-              fill="#8B5CF61A" stroke="#8B5CF6" strokeWidth="2.2"/>
+              fill="var(--space-1)" stroke="var(--ink-2)" strokeWidth="2.2"/>
             <text x={170} y={224} textAnchor="middle"
-              fill="#8B5CF6" fontSize="26" fontFamily="Syne" fontWeight="800">Design</text>
+              fill="var(--ink-1)" fontSize="26" fontWeight="600">Design</text>
             <text x={170} y={254} textAnchor="middle"
-              fill="#8B5CF6" fontSize="15" fontFamily="DM Sans" fontWeight="500" opacity=".8">UX / UI</text>
+              fill="var(--ink-2)" fontSize="15" fontWeight="500">UX / UI</text>
           </g>
 
           {/* Right branch — Dev */}
           <g style={ns(0.32)}>
             <circle cx={570} cy={236} r={74}
-              fill="#4B7FFA1A" stroke="#4B7FFA" strokeWidth="2.2"/>
+              fill="var(--space-1)" stroke="var(--ink-2)" strokeWidth="2.2"/>
             <text x={570} y={224} textAnchor="middle"
-              fill="#4B7FFA" fontSize="26" fontFamily="Syne" fontWeight="800">Dev</text>
+              fill="var(--ink-1)" fontSize="26" fontWeight="600">Dev</text>
             <text x={570} y={254} textAnchor="middle"
-              fill="#4B7FFA" fontSize="15" fontFamily="DM Sans" fontWeight="500" opacity=".8">Full Stack</text>
+              fill="var(--ink-2)" fontSize="15" fontWeight="500">Full Stack</text>
           </g>
 
           {/* Center — Product Designer */}
           <g style={ns(0.50)}>
             <circle cx={370} cy={442} r={88}
-              fill="rgba(34,40,52,.95)" stroke="#8B5CF6" strokeWidth="2.5"/>
+              fill="var(--space-1)" stroke="var(--brand-400)" strokeWidth="2.5"/>
             <circle cx={370} cy={442} r={72}
-              fill="none" stroke="#4B7FFA" strokeWidth="1.6" strokeDasharray="7 4"/>
+              fill="none" stroke="var(--line-2)" strokeWidth="1.6" strokeDasharray="7 4"/>
             <text x={370} y={430} textAnchor="middle"
-              fill="#F0EDFF" fontSize="28" fontFamily="Syne" fontWeight="800">Product</text>
+              fill="var(--ink-1)" fontSize="28" fontWeight="600">Product</text>
             <text x={370} y={462} textAnchor="middle"
-              fill="#8B5CF6" fontSize="17" fontFamily="DM Sans" fontWeight="500">Designer</text>
+              fill="var(--ink-2)" fontSize="17" fontWeight="500">Designer</text>
           </g>
 
           {/* Bottom box */}
           <g style={ns(0.64)}>
             <rect x={180} y={562} width={380} height={92} rx="18"
-              fill="rgba(41,36,52,.95)" stroke="url(#boxGrad2)" strokeWidth="2.2"/>
+              fill="var(--space-1)" stroke="var(--brand-400)" strokeWidth="2.2"/>
             <text x={370} y={596} textAnchor="middle"
-              fill="#F0EDFF" fontSize="26" fontFamily="Syne" fontWeight="800">Double expertise</text>
+              fill="var(--ink-1)" fontSize="26" fontWeight="600">Double expertise</text>
             <text x={370} y={624} textAnchor="middle"
-              fill="#8B5CF6" fontSize="16" fontFamily="DM Sans" fontWeight="500">Designer x Engineering</text>
+              fill="var(--ink-2)" fontSize="16" fontWeight="500">Designer x Engineering</text>
           </g>
         </svg>
       </div>
@@ -1090,7 +934,7 @@ function Nav({ scrolled, onBack, onTrack, onNavigate, hidden, cvUrl }) {
         <ul className="nlinks" ref={nlinksRef}>
           {links.map(([id,lbl]) => <li key={id}><button className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined} onClick={() => go(id)}>{lbl}</button></li>)}
         </ul>
-        <a className="ncv btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
+        <a className="ncv" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"nav_cv" }); }}>Mon CV ↗</a>
         <a className="ncv-mobile" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"mobile_cv" }); }}>CV ↗</a>
         {!mobOpen && (
           <button className="nhb" onClick={openMenu} aria-label="Ouvrir le menu"><i className="bx bx-menu"/></button>
@@ -1231,9 +1075,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           driver={heroDriver} wake={heroWake}/>
       </div>
       <div className="hero-outer" ref={heroRef} onMouseMove={handleHeroMouse} onMouseLeave={handleHeroLeave}>
-        {/* Background atmosphere */}
-        <div className="hero-spotlight"/>
-        <div className="hero-blob"/>
 
         <section className="hero hero-c" id="hero">
           <div className="hero-cwrap">
@@ -1247,8 +1088,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
                 </div>
               </div>
               <h1 className="hero-h1c">
-                <span className="hero-name-grad hero-line1">Thomas</span>{" "}
-                <span className="hero-name-grad hero-line2">Leloup</span>
+                <span className="hero-line1">Thomas</span>{" "}
+                <span className="hero-line2">Leloup</span>
               </h1>
             </div>
             <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>
@@ -1265,11 +1106,10 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             </p>
             {/* Un seul bouton CV : celui de la barre de navigation, visible dès le premier écran */}
             <div className="hero-acts afu d4">
-              <button className="btn-pri btn-rf" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
+              <button className="btn-pri" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>
                 Voir mes projets →
               </button>
             </div>
-            <div className="hero-scroll-hint afu d5">Scroll pour explorer</div>
           </div>
 
         </section>
@@ -1278,7 +1118,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── QUI SUIS-JE ── */}
       <section className="sec" id="presentation">
-        <div className="seye rv">Présentation</div>
         <h2 className="stit rv">Qui suis-je ?</h2>
         <div className="about-grid">
           <div className="about-img-wrap rv">
@@ -1299,14 +1138,12 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       <section className="sec" id="projets">
         <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
           <div>
-            <div className="seye rv">Portfolio</div>
             <h2 className="stit rv">Projets</h2>
           </div>
-          <img src="/astro-tablet.webp" alt="" aria-hidden="true" loading="lazy" width="377" height="606" className="rv" style={{ width:170, height:"auto", opacity:.92, flexShrink:0, marginBottom:-8, filter:"drop-shadow(0 12px 32px rgba(124,58,237,.25))", animation:"floatY 8s ease-in-out infinite" }}/>
         </div>
         <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite.</p>
         <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
-          Cover={ProjectCoverSVG} Planet={MosaicPlanet}/>
+          Planet={MosaicPlanet}/>
       </section>
 
       {/* ── TRANSITION TROU NOIR — aspiration au scroll, après les projets ── */}
@@ -1320,10 +1157,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <div>
           <div style={{ display:"flex", alignItems:"center", gap:32, marginBottom:0 }}>
             <div style={{ flex:1 }}>
-              <div className="seye rv">Double expertise</div>
               <h2 className="stit rv">Design × Engineering</h2>
             </div>
-            <img src="/astro-research.webp" alt="" aria-hidden="true" loading="lazy" width="402" height="572" className="rv" style={{ width:180, height:"auto", flexShrink:0, filter:"drop-shadow(0 12px 32px rgba(75,127,250,.2))", animation:"floatY 9s ease-in-out infinite", animationDelay:"1.5s" }}/>
           </div>
           <p style={{ fontSize:15, color:"var(--tx2)", maxWidth:580, lineHeight:1.8, marginTop:14 }} className="rv">
             Derrière ces projets, il y a un passé de développeur full stack (BTS SIO, stage chez MozArtsduWeb). Je lis le code des équipes avec qui je travaille, et je prépare mes maquettes en tenant compte de ce qu'il permet.
@@ -1336,7 +1171,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── PARCOURS ── */}
       <section className="sec" id="parcours">
-        <div className="seye rv">Parcours</div>
         <h2 className="stit rv">Mon parcours</h2>
         <div className="xp-head rv">
           <p className="xp-total">
@@ -1367,7 +1201,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials">
-        <div className="seye rv">Recommandations</div>
         <h2 className="stit rv">Ce qu'on dit de moi</h2>
         <TestimonialsSection testimonials={testimonials}/>
       </section>
@@ -1377,7 +1210,6 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── CONTACT ── */}
       <section className="sec" id="contact" style={{ paddingTop:0 }}>
-        <div className="seye rv">Contact</div>
         <h2 className="stit rv">Travaillons ensemble.</h2>
         <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
@@ -1473,7 +1305,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
 
   return (
     <div className="pd-page">
-      <BgCanvas variant={p.coverType || "cabin"}/>
+      <BgCanvas />
       <Nav scrolled={scrolled} onBack={()=>onBack()} onTrack={onTrack} onNavigate={(id)=>onBack(id)} hidden={navHidden} cvUrl={cvUrl}/>
       {subSections.length > 0 && (
         <div style={{
@@ -1496,7 +1328,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
             <h1 className="pd-h1 afu d1">{p.title}</h1>
             <p className="pd-subtitle afu d2">{p.subtitle}</p>
             <div className="pd-taglist afu d3">
-              {p.tags?.map((tid) => { const t=getTag(tid); return t?<span key={tid} className="pd-tag" style={{ background:t.color+"1A", color:tagTxt(t.color), border:`1px solid ${t.color}30` }}>{t.name}</span>:null; })}
+              {p.tags?.map((tid) => { const t=getTag(tid); return t?<span key={tid} className="pd-tag">{t.name}</span>:null; })}
               {p.confidential && <span className="pd-tag pd-conf"><i className="bx bx-lock-alt" style={{ verticalAlign:"-2px" }}/> Confidentiel</span>}
             </div>
           </div>
@@ -1513,7 +1345,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         {p.coverImage ? (
           <img src={p.coverImage} alt={`Aperçu de ${p.title}`} style={{ width:"100%", maxHeight:480, objectFit:"cover", borderRadius:16, display:"block" }}/>
         ) : (
-          <ProjectCoverSVG type={p.coverType||"cabin"} featured={true}/>
+          <HorizonCover id={p.id}/>
         )}
       </div>
 
@@ -1618,8 +1450,8 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
         <div className="pd-cta-t">Ce process vous parle ?</div>
         <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, ou passez par LinkedIn.</div>
         <div className="pd-cta-btns">
-          <button className="btn-pri btn-rf" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
-          <a className="btn-sec btn-rf" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
+          <button className="btn-pri" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
+          <a className="btn-sec" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
         </div>
       </div>
       {nextCase && (
@@ -1767,7 +1599,7 @@ function ContactForm({ onTrack }) {
             <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
           </div>
         </div>
-        <button className="cform-submit btn-rf" onClick={send} disabled={status === "sending"}>
+        <button className="cform-submit" onClick={send} disabled={status === "sending"}>
           {status === "sending" ? <><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Envoi en cours…</> : "Envoyer le message →"}
         </button>
       </div>

@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 const S = {
   page: {
     minHeight: '100vh',
-    background: '#07080F',
-    color: '#B8B4D8',
-    fontFamily: "'DM Sans', system-ui, -apple-system, sans-serif",
+    background: '#08090D',
+    color: '#C6C6D0',
+    fontFamily: "'Instrument Sans', system-ui, -apple-system, sans-serif",
     padding: '80px 24px 64px',
     lineHeight: 1.75,
     fontSize: 15,
@@ -22,15 +22,15 @@ const S = {
   h1: {
     fontSize: 32,
     fontWeight: 800,
-    color: '#F0EDFF',
+    color: '#F5F4F7',
     letterSpacing: '-0.5px',
     marginBottom: 8,
   } as React.CSSProperties,
-  updated: { fontSize: 12.5, color: '#A9A6CF', marginBottom: 40 } as React.CSSProperties,
+  updated: { fontSize: 12.5, color: '#A9AAB8', marginBottom: 40 } as React.CSSProperties,
   h2: {
     fontSize: 18,
     fontWeight: 700,
-    color: '#F0EDFF',
+    color: '#F5F4F7',
     marginTop: 40,
     marginBottom: 12,
   } as React.CSSProperties,
@@ -40,9 +40,9 @@ const S = {
     marginBottom: 40,
     padding: '8px 18px',
     borderRadius: 8,
-    border: '1px solid #1C1D2E',
+    border: '1px solid #32343F',
     background: 'rgba(124,58,237,.08)',
-    color: '#A78BFA',
+    color: '#C4B5FD',
     fontSize: 13,
     fontWeight: 600,
     textDecoration: 'none',
@@ -60,7 +60,7 @@ export default function MentionsLegales() {
 
         <h2 style={S.h2}>Éditeur du site</h2>
         <p>
-          Ce site est édité par <strong style={{ color: '#F0EDFF' }}>Thomas Leloup</strong>, Product
+          Ce site est édité par <strong style={{ color: '#F5F4F7' }}>Thomas Leloup</strong>, Product
           Designer.
           <br />
           Contact : <a style={S.a} href="mailto:leloupthomas.pro@gmail.com">leloupthomas.pro@gmail.com</a>
@@ -68,7 +68,7 @@ export default function MentionsLegales() {
 
         <h2 style={S.h2}>Hébergement</h2>
         <p>
-          Le site est hébergé par <strong style={{ color: '#F0EDFF' }}>Vercel Inc.</strong>, 440 N
+          Le site est hébergé par <strong style={{ color: '#F5F4F7' }}>Vercel Inc.</strong>, 440 N
           Barranca Ave #4133, Covina, CA 91723, États-Unis —{' '}
           <a style={S.a} href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.
           Les données sont servies depuis des serveurs situés dans l'Union européenne lorsque cela est
@@ -86,14 +86,14 @@ export default function MentionsLegales() {
 
         <h2 style={S.h2}>Données personnelles</h2>
         <p>
-          <strong style={{ color: '#F0EDFF' }}>Formulaire de contact</strong> — les informations
+          <strong style={{ color: '#F5F4F7' }}>Formulaire de contact</strong> — les informations
           transmises (nom, e-mail, message) servent uniquement à répondre à votre demande. Elles sont
           envoyées par e-mail et ne sont pas conservées en base de données. Pour limiter le spam,
           une empreinte irréversible de votre adresse IP (un hachage, pas l'adresse elle-même) est
           gardée 24 heures, puis supprimée.
         </p>
         <p>
-          <strong style={{ color: '#F0EDFF' }}>Mesure d'audience</strong> — ce site utilise une mesure
+          <strong style={{ color: '#F5F4F7' }}>Mesure d'audience</strong> — ce site utilise une mesure
           d'audience développée en interne, configurée selon les conditions d'exemption de consentement
           de la CNIL : elle sert uniquement à produire des statistiques de fréquentation pour l'éditeur du
           site, sans cookie, sans partage avec des tiers ni recoupement avec d'autres données. Aucune
@@ -106,7 +106,7 @@ export default function MentionsLegales() {
         </p>
         <AnalyticsOptOut />
         <p>
-          <strong style={{ color: '#F0EDFF' }}>Cookies</strong> — le site ne dépose aucun cookie tiers.
+          <strong style={{ color: '#F5F4F7' }}>Cookies</strong> — le site ne dépose aucun cookie tiers.
           Seuls votre choix concernant la mesure d'audience et les éléments décrits ci-dessus sont mémorisés localement dans votre navigateur.
         </p>
 

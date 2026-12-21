@@ -3,23 +3,26 @@
    Une seule source de vérité. Aucun composant ne doit contenir de valeur en dur
    (couleur, taille, rayon, durée) : il référence un token ci-dessous.
    Principe DA : un seul ciel, une seule lumière (le soleil, en haut à droite).
-   - brand  = la marque (violet)            → identité, liens, focus
-   - energy = l'énergie (chaud, le soleil)  → progression, allumage, décollage UNIQUEMENT
+   Trois rôles, jamais mélangés :
+   - ink    = le neutre                     → tout ce qui se lit
+   - brand  = la marque (violet)            → tout ce qui se clique, et la planète
+   - energy = le soleil (ambre)             → tout ce qui est mesuré ou avance : chiffres, mission, décollage
+   Syne n'apparaît que dans les grands titres : 800 pour le nom, 700 pour les titres de page et de section.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   /* ── Espace (fonds, du plus profond au plus proche) ── */
-  --space-0: #07080F;
-  --space-1: #0C0D18;
-  --space-2: #111220;
-  --space-3: #171826;
-  --line-1: #1C1D2E;           /* séparateurs discrets */
-  --line-2: #282940;           /* bordures de surface */
-  --color-border-control: #63628F; /* bordure des champs, 3:1 sur space-1 */
+  --space-0: #08090D;
+  --space-1: #0E0F15;
+  --space-2: #14151C;
+  --space-3: #1B1C25;
+  --line-1: #22232D;           /* séparateurs discrets */
+  --line-2: #32343F;           /* bordures de surface */
+  --color-border-control: #6E7080; /* bordure des champs, 3:1 sur space-1 */
 
   /* ── Encre (texte) — AAA : 7:1 minimum sur space-0 à line-1 (mesuré) ── */
-  --ink-1: #F0EDFF;            /* titres, texte fort      15,3:1 sur space-3 */
-  --ink-2: #B9B3D9;            /* texte courant           8,8:1 sur space-3 */
-  --ink-3: #A9A6CF;            /* texte secondaire, méta  7,6:1 sur space-3 (était #8F8DB8, 5,6:1) */
+  --ink-1: #F5F4F7;            /* titres, texte fort      15,3:1 sur space-3 */
+  --ink-2: #C6C6D0;            /* texte courant           8,8:1 sur space-3 */
+  --ink-3: #A9AAB8;            /* texte secondaire, méta  7,6:1 sur space-3 (était #8F8DB8, 5,6:1) */
 
   /* ── Marque ── */
   --brand-200: #DDD6FE;
@@ -45,7 +48,8 @@
 
   /* ── Typographie ── */
   --font-display: 'Syne', sans-serif;
-  --font-text: 'DM Sans', sans-serif;
+  --font-text: 'Instrument Sans', system-ui, sans-serif;
+  --font-title: var(--font-text);   /* titres de carte, chiffres, libellés forts */
   --font-mono: 'DM Mono', ui-monospace, monospace;
   --fs-1: 12px;
   --fs-2: 14px;
@@ -70,14 +74,13 @@
 
   /* ── Lumière (remplace les ombres : dans l'espace, on éclaire) ── */
   --rim: inset 0 1px 0 rgba(255,255,255,.06);
-  --glow-brand: 0 0 24px rgba(124,58,237,.35);
   --glow-energy: 0 0 32px rgba(245,158,11,.45);
-  --scrim: radial-gradient(ellipse at center, rgba(7,8,15,.82) 0%, rgba(7,8,15,.55) 55%, rgba(7,8,15,0) 80%);
+  --scrim: radial-gradient(ellipse at center, rgba(8,9,13,.82) 0%, rgba(8,9,13,.55) 55%, rgba(8,9,13,0) 80%);
   --focus-ring: 0 0 0 2px var(--space-0), 0 0 0 4px var(--brand-300);
 
   /* ── Surfaces ── */
-  --surface-1: rgba(17,18,32,.8);
-  --surface-2: rgba(23,24,38,.92);
+  --surface-1: rgba(20,21,28,.86);
+  --surface-2: rgba(27,28,37,.94);
   --surface-blur: blur(12px);
 
   /* ── Mouvement ── */
