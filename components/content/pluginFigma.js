@@ -2,8 +2,8 @@
   Étude de cas du plugin Figma, définie dans le code comme Recours et Crewline.
   Règles de contenu :
   - Le nom du plugin reste hors du site tant qu'Exalt n'a pas donné son accord.
-  - Thomas renseigne les informations ; les développeurs, la BA et le PO les lisent.
-    Ne pas écrire que l'équipe « utilise » le plugin.
+  - Des designers utilisent le plugin ; les développeurs, la BA et le PO lisent les informations.
+  - La diffusion à tous les designers de la MAIF n'a pas eu lieu : ne pas l'annoncer comme faite.
   - Aucun gain chiffré : rien n'a été mesuré.
   - Les écrans sont fictifs (voir PluginFigma.jsx) et signalés comme tels.
 */
@@ -34,7 +34,7 @@ export const PLUGIN_FIGMA = {
     { num: "01", title: "Partir d'un manque vécu", desc: "J'ai repéré ce problème de suivi pendant ma mission. J'ai lancé le plugin de ma propre initiative, sur mon temps libre." },
     { num: "02", title: "Cadrer avec l'IA", desc: "J'ai travaillé avec Claude sur l'étude du besoin, le plan d'action et les pistes d'amélioration. Je n'ai pas délégué les arbitrages de design." },
     { num: "03", title: "Sortir une première version", desc: "En octobre 2026, elle réunissait le statut de chaque écran, les catégories masquables, le lien Jira, le commentaire, le designer et la date." },
-    { num: "04", title: "La faire tester", desc: "8 à 9 designers ont testé le plugin. De mon côté, je m'en suis servi sur les maquettes de ma mission." },
+    { num: "04", title: "Partager avant de diffuser", desc: "J'ai d'abord créé le plugin pour moi, puis je l'ai partagé à la communauté design de la MAIF. Plusieurs designers l'utilisent et me font des retours, avant une diffusion à tous les designers de la MAIF." },
   ],
   decisions: [
     {
@@ -52,7 +52,7 @@ export const PLUGIN_FIGMA = {
   ],
   metrics: [{ value: "8 à 9", label: "Designers testeurs du plugin" }],
   resultNote:
-    "Je renseigne les informations. Les développeurs, la BA et le PO les lisent dans la maquette. Les développeurs et les BA savent maintenant que les maquettes qu'ils utilisent sont les dernières versions. La passation entre designers est aussi plus simple, surtout quand on gère plusieurs projets en même temps. Ce sont mes constats en mission : je n'ai pas mesuré de gain de temps.",
+    "Sur ma mission, je renseigne les informations, et les développeurs, la BA et le PO les lisent dans la maquette. Les développeurs et les BA savent maintenant que les maquettes qu'ils utilisent sont les dernières versions. La passation entre designers est aussi plus simple, surtout quand on gère plusieurs projets en même temps. Ce sont mes constats en mission : je n'ai pas mesuré de gain de temps.",
   tools: ["Figma", "Jira", "Claude"],
   plusValues: [],
   tags: ["figma", "b2e", "ai"],
