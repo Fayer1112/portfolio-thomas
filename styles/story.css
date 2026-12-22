@@ -29,7 +29,7 @@
 /* la roche reste opaque : un voile noir posé par-dessus la fond dans la page. Le masque n'agit que sur la bande déjà noire */
 .rock::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,13,1) 6%,rgba(8,9,13,0.93) 14.7%,rgba(8,9,13,0.74) 23.3%,rgba(8,9,13,0.5) 32%,rgba(8,9,13,0.26) 40.7%,rgba(8,9,13,0.07) 49.3%,rgba(8,9,13,0) 58%)}
 .rock img{position:absolute;inset:0 -4%;width:108%;max-width:none;height:100%;object-fit:cover;object-position:50% 100%}
-.rock-back{position:absolute;inset:0;isolation:isolate;transform:translateY(calc(var(--k) * 6%))}
+.rock-back{position:absolute;inset:0;isolation:isolate;transform:translateY(calc(2% + (var(--k) + 1) * 5%))}   /* toujours vers le bas : vers le haut, le sommet des blocs serait coupé */
 .rock-chaud{mix-blend-mode:screen;opacity:calc(.55 + var(--k) * .45)}
 .rock .rock-devant{transform:translateY(calc(var(--k) * -10%)) scale(1.04);transform-origin:50% 100%}
 .rock + .sec{padding-top:var(--sp-5)}
