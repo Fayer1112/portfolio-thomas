@@ -1141,7 +1141,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
               «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé, et même l'imprévu est calculé.&nbsp;»
             </div>
             <p className="rv">J'ai commencé par la modélisation 3D à 12 ans, puis le <span className="hl">développement full stack</span>, avant de choisir le Product Design.</p>
-            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
+            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Le <span className="hl">Design Ops</span>, je l'ai appris en autodidacte, en menant mes propres expériences. C'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
           </div>
         </div>
         <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>

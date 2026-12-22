@@ -25,7 +25,9 @@
 
 /* ═══ PLANS DE ROCHE — respirations en pleine largeur (space/RockBreak.jsx) ═══ */
 /* --k va de -1 (entrée par le bas) à 1 (sortie par le haut) ; sans script ou en mouvement réduit, il reste à 0 */
-.rock{--k:0;position:relative;z-index:1;height:max(45vw,320px);margin-block:calc(-1 * var(--sp-9)) 0;overflow:clip;pointer-events:none;-webkit-mask-image:linear-gradient(#000 58%,transparent 98%);mask-image:linear-gradient(#000 58%,transparent 98%)}
+.rock{--k:0;position:relative;z-index:1;height:max(45vw,320px);margin-block:calc(-1 * var(--sp-9)) 0;overflow:clip;pointer-events:none;-webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
+/* la roche reste opaque : un voile noir posé par-dessus la fond dans la page. Le masque n'agit que sur la bande déjà noire */
+.rock::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,13,1) 6%,rgba(8,9,13,0.93) 14.7%,rgba(8,9,13,0.74) 23.3%,rgba(8,9,13,0.5) 32%,rgba(8,9,13,0.26) 40.7%,rgba(8,9,13,0.07) 49.3%,rgba(8,9,13,0) 58%)}
 .rock img{position:absolute;inset:0 -4%;width:108%;max-width:none;height:100%;object-fit:cover;object-position:50% 100%}
 .rock-back{position:absolute;inset:0;isolation:isolate;transform:translateY(calc(var(--k) * 6%))}
 .rock-chaud{mix-blend-mode:screen;opacity:calc(.55 + var(--k) * .45)}
@@ -90,16 +92,19 @@ body:not(.tl-countdown,.bht-active):has(.nav.sc) .sun-behind{opacity:.25}
   .contact-layout>.term{bottom:calc(var(--scene) * -.05)}
 }
 @media (min-width:1950px){
-  .contact-layout>.term{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 88%,transparent)}
+  .contact-layout>.term{-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+  .contact-layout>.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,13,1) 3%,rgba(8,9,13,0.93) 4.8%,rgba(8,9,13,0.74) 6.7%,rgba(8,9,13,0.5) 8.5%,rgba(8,9,13,0.26) 10.3%,rgba(8,9,13,0.07) 12.2%,rgba(8,9,13,0) 14%,rgba(8,9,13,0) 86%,rgba(8,9,13,0.07) 87.8%,rgba(8,9,13,0.26) 89.7%,rgba(8,9,13,0.5) 91.5%,rgba(8,9,13,0.74) 93.3%,rgba(8,9,13,0.93) 95.2%,rgba(8,9,13,1) 97%)}
 }
 @media (max-width:1024px){
   .contact-layout>.term{width:min(100vw,900px);margin:calc(-1 * var(--sp-6)) auto 0;left:50%;transform:translateX(-50%);justify-self:start;overflow:clip;
-    -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+    -webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
+  .contact-layout>.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,9,13,1) 5%,rgba(8,9,13,0.93) 9.2%,rgba(8,9,13,0.74) 13.3%,rgba(8,9,13,0.5) 17.5%,rgba(8,9,13,0.26) 21.7%,rgba(8,9,13,0.07) 25.8%,rgba(8,9,13,0) 30%)}
 }
 /* scène plus étroite que l'écran : les côtés se fondent aussi */
 @media (min-width:901px) and (max-width:1024px){
-  .contact-layout>.term{-webkit-mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;
-    mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+  .contact-layout>.term{-webkit-mask-image:linear-gradient(#000 95%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(#000 95%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+  .contact-layout>.term::after{background:linear-gradient(0deg,rgba(8,9,13,1) 5%,rgba(8,9,13,0.93) 9.2%,rgba(8,9,13,0.74) 13.3%,rgba(8,9,13,0.5) 17.5%,rgba(8,9,13,0.26) 21.7%,rgba(8,9,13,0.07) 25.8%,rgba(8,9,13,0) 30%),linear-gradient(90deg,rgba(8,9,13,1) 3%,rgba(8,9,13,0.93) 4.8%,rgba(8,9,13,0.74) 6.7%,rgba(8,9,13,0.5) 8.5%,rgba(8,9,13,0.26) 10.3%,rgba(8,9,13,0.07) 12.2%,rgba(8,9,13,0) 14%,rgba(8,9,13,0) 86%,rgba(8,9,13,0.07) 87.8%,rgba(8,9,13,0.26) 89.7%,rgba(8,9,13,0.5) 91.5%,rgba(8,9,13,0.74) 93.3%,rgba(8,9,13,0.93) 95.2%,rgba(8,9,13,1) 97%)}
 }
 @media (max-width:768px){
   .contact-layout>.term{width:100vw}
