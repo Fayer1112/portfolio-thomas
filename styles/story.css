@@ -1,0 +1,24 @@
+/* ═══ FIL CONDUCTEUR — en-têtes de chapitre et sonde (content/Chapter.jsx, space/Probe.jsx) ═══ */
+.ch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--sp-7);align-items:center;margin-bottom:var(--sp-7)}
+.ch-txt{display:flex;flex-direction:column;gap:var(--sp-4)}
+.ch-txt :is(.stit,.proj-lead,.ai-lead){margin:0}
+.ch-story{margin:0;font:500 var(--fs-4)/1.45 var(--font-text);color:var(--ink-1);max-width:34ch;text-wrap:pretty}
+.probe{min-width:0}
+.probe canvas{display:block;width:100%;height:clamp(300px,31vw,460px);-webkit-mask-image:radial-gradient(ellipse 52% 58% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 52% 58% at 50% 50%,#000 62%,transparent 100%)}
+.probe-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-1);max-width:560px;margin:0 auto;padding:0;list-style:none}
+.probe-bar li{padding:var(--sp-1) var(--sp-2);background:var(--space-2);border-radius:var(--radius-s);font:500 var(--fs-1)/1.5 var(--font-text);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.probe-bar .is-done{background:var(--line-2);color:var(--ink-1)}
+.probe-bar .is-now{background:var(--brand-600);color:#fff}
+@media (max-width:1024px){
+  .ch{grid-template-columns:1fr;gap:var(--sp-5)}
+  .probe canvas{height:clamp(240px,46vw,400px)}
+  .ch-story{max-width:46ch}
+}
+@media (max-width:768px){
+  .probe-bar li span{display:none}
+  .probe-bar li{padding:0;height:4px;border-radius:var(--radius-full)}
+}
+/* lueur derrière la sonde : elle change de côté d'un chapitre à l'autre */
+.probe{position:relative;isolation:isolate}
+.probe::before{content:"";position:absolute;z-index:-1;inset:-12% -6%;pointer-events:none;background:radial-gradient(ellipse 32% 42% at 74% 62%,var(--glow-orange),transparent),radial-gradient(ellipse 36% 48% at 56% 54%,var(--glow-rose),transparent),radial-gradient(ellipse 42% 52% at 34% 44%,var(--glow-violet),transparent);opacity:.75}
+.sec:nth-of-type(even) .probe::before{transform:scaleX(-1)}

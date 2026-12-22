@@ -7,6 +7,7 @@
    - ink    = le neutre                     → tout ce qui se lit
    - brand  = la marque (violet)            → tout ce qui se clique, et la planète
    - energy = le soleil (ambre)             → tout ce qui est mesuré ou avance : chiffres, mission, décollage
+   La lueur orange et rosée éclaire le décor (hero, planète, sonde) sans porter d'information.
    Syne n'apparaît que dans les grands titres : 800 pour le nom, 700 pour les titres de page et de section.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
@@ -41,6 +42,13 @@
   --energy-600: #F97316;
   --energy-800: #C45C00;
   --energy-a20: rgba(245,158,11,.2);
+
+  /* ── Lueur (orange → rose → violet) : la chaleur du soleil sur le décor.
+     20 % de l'image au plus. Jamais dans un texte, un bouton ou un champ. ── */
+  --rose-400: #F08BB4;
+  --glow-orange: rgba(249,115,22,.20);
+  --glow-rose: rgba(219,70,139,.16);
+  --glow-violet: rgba(124,58,237,.16);
 
   /* ── États (formulaires uniquement) ── */
   --success: #34D399;

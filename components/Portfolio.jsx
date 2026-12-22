@@ -22,6 +22,7 @@ import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
 import { ContactBar, Terminal } from "./content/ContactTerminal";
 import ContactFlow from "./content/ContactFlow";
+import Chapter from "./content/Chapter";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap";
 
@@ -1092,7 +1093,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
                 <span className="hero-line2">Leloup</span>
               </h1>
             </div>
-            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Design, Engineering &amp; IA</span>
+            <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Curieux de ce qui n'existe pas encore.</span>
 
             {/* Spécialisations */}
             <p className="hero-spec afu d2">
@@ -1101,8 +1102,8 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
             <div className="hero-scrim" aria-hidden="true"/>
             <p className="hero-desc afu d3">
-              <strong>Product Designer B2B : design systems, accessibilité et code.</strong>{" "}
-              Je conçois des outils métier que les équipes adoptent vraiment, et j'utilise l'IA pour aller plus vite sans perdre en rigueur.
+              <strong>Product Designer B2B.</strong>{" "}
+              Je conçois des outils métier que les équipes adoptent, avec du code et de l'IA.
             </p>
             {/* Un seul bouton CV : celui de la barre de navigation, visible dès le premier écran */}
             <div className="hero-acts afu d4">
@@ -1118,7 +1119,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── QUI SUIS-JE ── */}
       <section className="sec" id="presentation">
-        <h2 className="stit rv">Qui suis-je ?</h2>
+        <Chapter part={0} title="Qui suis-je ?" story="J'ai choisi l'espace parce qu'il ressemble à ma façon de travailler : une curiosité, puis la technologie pour aller voir.">
+          <p className="xp-lead rv">Avec l'IA, une partie de ce qui paraissait futuriste est déjà dans mes outils. Au fil de la page, une sonde se construit, pièce après pièce. Voici la première : l'optique, pour observer avant de concevoir.</p>
+        </Chapter>
         <div className="about-grid">
           <div className="about-img-wrap rv">
             <AboutScene years={xpYears}/>
@@ -1136,12 +1139,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── PROJETS ── */}
       <section className="sec" id="projets">
-        <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24 }}>
-          <div>
-            <h2 className="stit rv">Projets</h2>
-          </div>
-        </div>
+        <Chapter part={1} title="Projets" story="Les panneaux captent l'énergie. La mienne vient du terrain.">
         <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite.</p>
+        </Chapter>
         <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
           Planet={MosaicPlanet}/>
       </section>
@@ -1171,7 +1171,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── PARCOURS ── */}
       <section className="sec" id="parcours">
-        <h2 className="stit rv">Mon parcours</h2>
+        <Chapter part={3} title="Mon parcours" story="Le propulseur donne l'élan. Chaque poste m'a poussé un peu plus loin."/>
         <div className="xp-head rv">
           <p className="xp-total">
             <span className="xp-total-n">{xpYears} ans</span>
@@ -1201,7 +1201,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials">
-        <h2 className="stit rv">Ce qu'on dit de moi</h2>
+        <Chapter part={4} title="Ce qu'on dit de moi" story="L'antenne reçoit les signaux. Voici ceux des équipes avec qui j'ai travaillé."/>
         <TestimonialsSection testimonials={testimonials}/>
       </section>
 
@@ -1210,7 +1210,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── CONTACT ── */}
       <section className="sec" id="contact" style={{ paddingTop:0 }}>
-        <h2 className="stit rv">Travaillons ensemble.</h2>
+        <Chapter part={5} title="Travaillons ensemble." story="La sonde est complète et à l'écoute. À vous d'émettre."/>
         <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
           {/* Gauche : le terminal (toutes les coordonnées) ; droite : les questions */}

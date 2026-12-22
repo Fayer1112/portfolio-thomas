@@ -186,7 +186,7 @@ export default function LaunchPad({ cvHref }) {
         </div>
         <div className="lp-side">
           <p className="lp-lead">
-            Trois étapes suffisent pour lancer la fusée. Le message est un boost : il rend le décollage plus puissant, mais personne n'est obligé d'écrire pour voir la fin.
+            La sonde est complète, il reste à la lancer. Trois étapes suffisent. Le message est un boost : il rend le décollage plus puissant, mais personne n'est obligé d'écrire pour voir la fin.
           </p>
           <MissionSteps m={m} cvHref={cvHref}/>
           {status}

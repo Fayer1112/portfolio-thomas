@@ -177,8 +177,8 @@ export function heroDriver(o, api) {
 let palCache = null;
 function setPal(api, e) {
   if (!palCache) {
-    const a = { deep: "#1A0B45", mid: "#5B2BC2", hi: "#C4B5FD", rim: "#8B5CF6", sun: "#FFD29A" };
-    const b = { deep: "#140A33", mid: "#46239A", hi: "#A78BFA", rim: "#7C3AED", sun: "#FFC27A" };
+    const a = { deep: "#1A0B45", mid: "#5B2BC2", hi: "#E2B3F2", rim: "#8B5CF6", sun: "#FF9E78" };
+    const b = { deep: "#140A33", mid: "#46239A", hi: "#CB8FE0", rim: "#7C3AED", sun: "#FF9468" };
     palCache = ["deep", "mid", "hi", "rim", "sun"].map((k) => [hex(a[k]), hex(b[k])]);
   }
   const q = Math.round(e * 100) / 100;

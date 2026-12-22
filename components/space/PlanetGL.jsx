@@ -137,8 +137,8 @@ const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255)
 
 // Palettes alignées sur les tokens brand/energy
 const PALETTES = {
-  violet: { deep: "#1A0B45", mid: "#5B2BC2", hi: "#C4B5FD", rim: "#8B5CF6", sun: "#FFD29A" },
-  dusk:   { deep: "#140A33", mid: "#46239A", hi: "#A78BFA", rim: "#7C3AED", sun: "#FFC27A" },
+  violet: { deep: "#1A0B45", mid: "#5B2BC2", hi: "#E2B3F2", rim: "#8B5CF6", sun: "#FF9E78" },
+  dusk:   { deep: "#140A33", mid: "#46239A", hi: "#CB8FE0", rim: "#7C3AED", sun: "#FF9468" },
 };
 
 // horloge commune : deux planètes de même période tournent en phase (raccord du vol hero → Présentation)

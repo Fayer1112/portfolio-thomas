@@ -24,11 +24,11 @@
 .btn-ds{font-size:15px}
 
 /* ── Hero ── */
-.hero-outer::before{background:radial-gradient(ellipse 60% 60% at 50% 100%,rgba(124,58,237,.12) 0%,transparent 70%)}
+.hero-outer::before{background:radial-gradient(ellipse 30% 52% at 4% 58%,var(--glow-orange) 0%,transparent 100%),radial-gradient(ellipse 34% 60% at 24% 60%,var(--glow-rose) 0%,transparent 100%),radial-gradient(ellipse 60% 70% at 58% 78%,var(--glow-violet) 0%,transparent 100%)}
 .hero-h1c{color:var(--ink-1)}
 .hero-line2{filter:drop-shadow(0 4px 18px rgba(8,9,13,.8))}
 .hero-castro{filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
-.hero-h1-sub{font-style:normal;font-weight:500;letter-spacing:-.01em;color:var(--ink-1);-webkit-text-fill-color:currentColor;text-shadow:none}
+.hero-h1-sub{text-wrap:balance;font-style:normal;font-weight:500;letter-spacing:-.01em;color:var(--ink-1);-webkit-text-fill-color:currentColor;text-shadow:none}
 .hero-desc{font-size:17px;color:var(--ink-2);max-width:62ch;text-wrap:balance}
 .hero-desc strong{color:var(--ink-1)}
 .hero-spec{font:500 var(--fs-2)/1.6 var(--font-text);letter-spacing:0;text-transform:none;color:var(--ink-2)}

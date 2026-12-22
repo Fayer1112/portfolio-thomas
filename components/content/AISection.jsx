@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Chapter from "./Chapter";
 
 /*
   Section IA : peu de texte, trois schémas.
@@ -64,10 +65,11 @@ function Loop() {
 export default function AISection() {
   return (
     <section className="sec ai" id="ia" aria-labelledby="ia-title" style={{ paddingTop: 0 }}>
-      <h2 className="stit rv" id="ia-title">Jusqu'où je pousse l'IA.</h2>
+      <Chapter part={2} id="ia-title" title="Jusqu'où je pousse l'IA." story="L'ordinateur de bord calcule. Je décide.">
       <p className="ai-lead rv">
         Je la teste sur des cas réels de designer, je mesure, et je ne garde que ce qui fait gagner du temps sans baisser la qualité. Je me forme en continu, en pratiquant.
       </p>
+      </Chapter>
 
       {/* 1. Paliers */}
       <ol className="ai-levels rv" aria-label="Jusqu'où je pousse l'IA">

@@ -6,6 +6,7 @@ import "../styles/refonte.css";
 import "../styles/grid.css";
 import "../styles/charte.css";
 import "../styles/contact.css";
+import "../styles/story.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const HOME_TITLE = "Thomas Leloup · Product Designer B2B à Niort et en région parisienne";
