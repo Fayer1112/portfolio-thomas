@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // projets définis dans le code, pas en base
-  for (const id of ['recours-sinistres', 'crewline']) if (!projets.some((p) => p.id === id)) projets.push({ id });
+  for (const id of ['recours-sinistres', 'plugin-figma', 'crewline']) if (!projets.some((p) => p.id === id)) projets.push({ id });
 
   const projectUrls: MetadataRoute.Sitemap = projets.map((p) => ({
     url: `${BASE}/projets/${p.id}`,

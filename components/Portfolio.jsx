@@ -17,6 +17,7 @@ import { useStorage, fromDbProject, fromDbTestimonial, DEFAULT_TAGS, DEFAULT_PRO
 import { applyContent, EDUCATION } from "./content/portfolioContent";
 import { DEFAULT_EXPERIENCES, parseStoredExperiences, experienceYears, splitExperiences } from "./content/experiences";
 import HorizonCover from "./brand/HorizonCover";
+import { CASE_FIGURES } from "./content/caseFigures";
 import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
@@ -1308,6 +1309,9 @@ function ProjectPage({ project, allProjects, tags, testimonials = [], onBack, on
   // Projet suivant : on boucle sur le premier après le dernier
   const nextCase = next || (sorted[0]?.id !== p.id ? sorted[0] : null);
 
+  // Figures propres à certaines études (démo, schémas)
+  const { hero: HeroFigure, problem: ProblemFigure } = CASE_FIGURES[p.id] || {};
+
   // Six blocs au plus, numérotés dans l'ordre d'affichage
   let secN = 0;
   const num = () => String(++secN).padStart(2, "0");
@@ -1368,7 +1372,7 @@ function ProjectPage({ project, allProjects, tags, testimonials = [], onBack, on
       <div className="pd-cover rv">
         {p.coverImage ? (
           <img src={p.coverImage} alt={`Aperçu de ${p.title}`} className="pd-cover-img"/>
-        ) : (
+        ) : HeroFigure ? <HeroFigure/> : (
           <HorizonCover id={p.id}/>
         )}
       </div>
@@ -1413,6 +1417,7 @@ function ProjectPage({ project, allProjects, tags, testimonials = [], onBack, on
               )}
             </div>
           )}
+          {ProblemFigure && <ProblemFigure/>}
         </section>)}
 
         {p.processSteps?.length > 0 && (<section className="pd-block" aria-labelledby="pds-demarche">
