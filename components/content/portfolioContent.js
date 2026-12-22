@@ -260,7 +260,7 @@ export function applyContent(projects = []) {
 // ── Parcours ─────────────────────────────────────────────────────────────────
 // Le CV donne le détail daté ; ici, une trajectoire courte et ce que chaque étape m'a apporté.
 export const EDUCATION = [
-  { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris, spécialisation Design Ops", main: true },
+  { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris", main: true },
   { year: "2021 – 2022", title: "Bachelor Designer UX/UI", school: "Digital Campus Paris" },
   { year: "2019 – 2021", title: "BTS SIO", school: "Lycée St-Vincent, Senlis : développement full stack React et Node.js" },
   { year: "2016 – 2019", title: "Bac STI2D", school: "Lycée Jean Monnet : Arduino et électronique" },

@@ -734,7 +734,7 @@ function SunSweep() {
 // Tuile décorative de la grille projets — orbe planète, anneaux, satellite en orbite
 // Planète au centre de la mosaïque des projets (WebGL, se met en pause hors écran)
 function MosaicPlanet() {
-  return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.34} period={90} parallax={6} scrollParallax={0}/>;
+  return <PlanetGL ring detail="leger" palette="violet" tilt={0.38} view={0.22} scale={0.34} period={90} parallax={6} scrollParallax={0}/>;
 }
 
 // Planète sous l'arc du parcours (WebGL, en pause hors écran)
@@ -1082,7 +1082,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       {/* Planète du hero : hors du cadre du hero (qui coupe ce qui dépasse) pour pouvoir
           descendre jusqu'à l'anneau de « Qui suis-je » au scroll, et en remonter. */}
       <div className="hero-planet-layer" aria-hidden="true">
-        <PlanetGL className="hero-planet3" scale={HERO.scale} view={HERO.view} tilt={HERO.tilt} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/hero-planet/f_0001.webp" onReady={markHeroReady}
+        <PlanetGL className="hero-planet3" scale={HERO.scale} view={HERO.view} tilt={HERO.tilt} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/planete/fixe-hero.webp" onReady={markHeroReady}
           driver={heroDriver} wake={heroWake}/>
       </div>
       <div className="hero-outer" ref={heroRef} onMouseMove={handleHeroMouse} onMouseLeave={handleHeroLeave}>
@@ -1142,7 +1142,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
               «&nbsp;Rien n'est laissé au hasard&nbsp;: chaque détail est pensé, chaque usage anticipé, et même l'imprévu est calculé.&nbsp;»
             </div>
             <p className="rv">J'ai commencé par la modélisation 3D à 12 ans, puis le <span className="hl">développement full stack</span>, avant de choisir le Product Design.</p>
-            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Mon Mastère Lead Designer UX/UI était spécialisé en <span className="hl">Design Ops</span>, et c'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
+            <p className="rv">J'ai {xpYears} ans d'expérience : des applications métier chez Air France et à la MAIF, un <span className="hl">design system</span> qui a aligné trois applications, des <span className="hl">audits d'accessibilité</span> chez Urbilog. Le <span className="hl">Design Ops</span>, je l'ai appris en autodidacte, en menant mes propres expériences. C'est encore ce qui m'occupe le plus : outiller les équipes, aujourd'hui aussi avec l'IA.</p>
           </div>
         </div>
         <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>

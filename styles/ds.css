@@ -93,17 +93,21 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 /* ── Pas de tir ─────────────────────────────────────────────────────────── */
 .lp{overflow:visible}
 .lp-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);gap:var(--sp-8);align-items:center;margin-top:var(--sp-7)}
-.lp-stage{position:relative;max-width:420px;width:100%;justify-self:center;aspect-ratio:360/520}
+.lp-stage{--lp-bleed:-12%;position:relative;max-width:420px;width:100%;justify-self:center;aspect-ratio:360/520}
 .lp-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* pas de tir rendu dans Blender : plan fixe, une seule couche visible à la fois (jamais de fondu entre images) */
-.lp-pad{position:absolute;inset:0;border-radius:var(--radius-l);overflow:hidden;background:var(--space-0);-webkit-mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%)}
+.lp-pad{position:absolute;inset:var(--lp-bleed);overflow:hidden;background:var(--space-0);
+  -webkit-mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+/* voile noir sur les quatre côtés : le rendu et la fumée se fondent dans la page, sans bord visible. Le masque n'agit que sur la bande déjà noire */
+.lp-pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,9,13,1) 5%,rgba(8,9,13,0.93) 8.7%,rgba(8,9,13,0.74) 12.3%,rgba(8,9,13,0.5) 16%,rgba(8,9,13,0.26) 19.7%,rgba(8,9,13,0.07) 23.3%,rgba(8,9,13,0) 27%),linear-gradient(180deg,rgba(8,9,13,1) 4%,rgba(8,9,13,0.93) 6%,rgba(8,9,13,0.74) 8%,rgba(8,9,13,0.5) 10%,rgba(8,9,13,0.26) 12%,rgba(8,9,13,0.07) 14%,rgba(8,9,13,0) 16%),linear-gradient(90deg,var(--space-0) 5%,rgba(8,9,13,.5) 10%,rgba(8,9,13,0) 18%,rgba(8,9,13,0) 82%,rgba(8,9,13,.5) 90%,var(--space-0) 95%),radial-gradient(54% 68% at 52% 42%,rgba(8,9,13,0) 62.0%,rgba(8,9,13,0.07) 67.8%,rgba(8,9,13,0.26) 73.7%,rgba(8,9,13,0.5) 79.5%,rgba(8,9,13,0.74) 85.3%,rgba(8,9,13,0.93) 91.2%,rgba(8,9,13,1) 97.0%)}
 .lp-pad-v,.lp-pad-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
 .lp-pad.is-dock :is(.lp-pad-open,.lp-pad-dock),.lp-pad.is-docked .lp-pad-docked,.lp-pad.is-lift .lp-pad-lift,.lp-pad.is-empty .lp-pad-empty{visibility:visible}
 .lp-ring{position:absolute;left:54.5%;top:49.7%;width:80%;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;pointer-events:none}
 .lp-ring circle{fill:none;stroke:var(--energy-500);stroke-width:.6;stroke-linecap:round;stroke-dasharray:1 1;opacity:.6;transition:stroke-dashoffset 900ms var(--ease-out),opacity var(--dur-4)}
 .lp-idle .lp-ring circle,.lp-done .lp-ring circle{opacity:0}
 /* le cercle passe derrière la tour et la fusée (silhouette tirée du rendu) ; il s'efface quand la fusée quitte le pas de tir */
-.lp-ring-wrap{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;transition:opacity 500ms var(--ease-out)}
+.lp-ring-wrap{position:absolute;inset:var(--lp-bleed);pointer-events:none;-webkit-mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;mask:url(/3d/rocket/ring-mask.png) center/100% 100% no-repeat;transition:opacity 500ms var(--ease-out)}
 .lp-lift .lp-ring-wrap{opacity:0}
 .lp-light{fill:var(--line-2);transition:fill var(--dur-4) var(--ease-standard),filter var(--dur-4)}
 .lp-light.on{fill:var(--energy-500);filter:drop-shadow(0 0 6px var(--energy-500))}
@@ -124,6 +128,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .lp-boosted.lp-lift .lp-stage{animation:lpShakeB 800ms linear both}
 @keyframes lpShake{0%,100%{transform:none}20%{transform:translate(-2px,1px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,2px)}80%{transform:translate(1px,-2px)}}
 @keyframes lpShakeB{0%,100%{transform:none}10%{transform:translate(-4px,2px)}25%{transform:translate(4px,-2px)}40%{transform:translate(-3px,3px)}55%{transform:translate(3px,-3px)}70%{transform:translate(-2px,2px)}85%{transform:translate(2px,-1px)}}
+
+.lp .stit,.lp-side{position:relative;z-index:1}
 
 /* page autour : s'assombrit pendant le compte à rebours, lumière chaude au décollage */
 body.tl-countdown :is(.hero-outer,.sec:not(#launchpad),.bht-wrap,.foot,.nav,.sun-layer){filter:brightness(.4);transition:filter var(--dur-4) var(--ease-standard)}
