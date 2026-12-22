@@ -14,12 +14,12 @@ export const PLUGIN_FIGMA = {
   category: "Outil métier",
   year: "2026",
   role: "Product Designer, à l'origine du plugin",
-  duration: "Première version en octobre 2026",
+  duration: "Sur mon temps libre, version 0 en octobre 2026",
   platform: "Figma et Jira",
   client: "Initiative personnelle, mission MAIF (Exalt)",
   problematique: "Le ticket Jira menait à la maquette. Depuis la maquette, rien ne ramenait au ticket.",
   context:
-    "Pendant ma mission à la MAIF, les liens Figma étaient dans les tickets, mais pas l'inverse. Pour dire où en était un écran, nous rangions les pages par sections dans le bandeau gauche de Figma : « In progress », « Ready to dev ». Il fallait passer par cette liste pour connaître le statut d'une maquette.",
+    "Pendant ma mission à la MAIF, les liens Figma étaient dans les tickets, mais pas l'inverse. Pour dire où en était un écran, nous rangions les pages par sections dans le bandeau gauche de Figma : « In progress », « Ready to dev ». Le statut se lisait dans cette liste, pas sur l'écran.",
   objectifs: [
     "Que les développeurs, la BA et le PO lisent l'état d'une maquette sur la maquette elle-même.",
     "Pouvoir aller du ticket à la maquette, et de la maquette au ticket.",
@@ -46,11 +46,11 @@ export const PLUGIN_FIGMA = {
     {
       title: "Le lien Jira fonctionne dans les deux sens",
       goal: "Retrouver la demande d'origine depuis l'écran.",
-      challenge: "Seul le ticket contenait un lien. En partant de Figma, il fallait chercher le ticket dans Jira.",
+      challenge: "Seul le ticket contenait un lien. En partant de Figma, rien ne menait au ticket.",
       decision: "Le ticket s'ouvre en un clic depuis la maquette. Le lien du ticket vers Figma reste en place.",
     },
   ],
-  metrics: [{ value: "8 à 9", label: "Designers ont testé le plugin" }],
+  metrics: [{ value: "8 à 9", label: "Designers testeurs du plugin" }],
   resultNote:
     "Je renseigne les informations. Les développeurs, la BA et le PO les lisent dans la maquette. Les développeurs et les BA savent maintenant que les maquettes qu'ils utilisent sont les dernières versions. La passation entre designers est aussi plus simple, surtout quand on gère plusieurs projets en même temps. Ce sont mes constats en mission : je n'ai pas mesuré de gain de temps.",
   tools: ["Figma", "Jira", "Claude"],

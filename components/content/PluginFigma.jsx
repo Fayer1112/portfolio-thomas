@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useId, useRef, useState } from "react";
+import { getLenis } from "../space/smoothScroll";
 
 /*
   Figures de l'étude de cas du plugin Figma. Tout est fictif et l'interface le dit :
@@ -53,7 +54,7 @@ function StatusTag({ status }) {
   return <span className={`fp-tag fp-${status}`}><i className={`bx ${s.icon}`} aria-hidden="true"/>{s.label}</span>;
 }
 
-const Fictif = () => <span className="fp-fake">Écran fictif</span>;
+const Fictif = () => <span className="fp-fake">Écrans fictifs</span>;
 
 /** Démo à manipuler, à la place de la couverture. */
 export function PluginDemo() {
@@ -65,13 +66,23 @@ export function PluginDemo() {
   const goRef = useRef(null);
   const moved = useRef(false);
   const go = (v) => { moved.current = true; setView(v); };
-  useEffect(() => { if (moved.current) goRef.current?.focus({ preventScroll: true }); }, [view]);
+  const winRef = useRef(null);
+  useEffect(() => {
+    if (!moved.current) return;
+    goRef.current?.focus({ preventScroll: true });
+    // Sur téléphone, les deux vues n'ont pas la même hauteur : la démo revient sous la barre de navigation
+    const win = winRef.current;
+    if (!win || win.getBoundingClientRect().top >= 130) return;
+    const lenis = getLenis();   // un défilement amorti en cours annulerait un scrollIntoView
+    if (lenis) lenis.scrollTo(win, { immediate: true, force: true });
+    else win.scrollIntoView({ block: "start" });
+  }, [view]);
   const cur = screens.find((s) => s.id === sel);
   const patch = (o) => setScreens((l) => l.map((s) => (s.id === sel ? { ...s, ...o } : s)));
 
   return (
     <figure className="fp-demo" aria-labelledby={`${uid}-c`}>
-      <div className="fp-win">
+      <div className="fp-win" ref={winRef}>
         <div className="fp-bar">
           <span className="fp-bar-t">{view === "figma" ? "Maquette" : "Ticket"}</span>
           <Fictif/>
@@ -125,7 +136,7 @@ export function PluginDemo() {
         )}
       </div>
       <figcaption id={`${uid}-c`}>
-        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle.
+        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle. Les catégories masquables n'y figurent pas.
       </figcaption>
     </figure>
   );
