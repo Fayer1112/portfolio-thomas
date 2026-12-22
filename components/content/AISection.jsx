@@ -102,7 +102,7 @@ export default function AISection() {
       <figure className="ai-flow-wrap rv" aria-labelledby="ia-flow-t">
         <figcaption>
           <h3 className="ai-panel-t" id="ia-flow-t">Cas concret : un plugin Figma pour suivre l'état des écrans</h3>
-          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Je l'utilise sur les maquettes, et les développeurs, BA et PO y lisent les informations. Testé par 8 à 9 designers.</p>
+          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Créé d'abord pour moi, puis partagé à la communauté design de la MAIF : plusieurs designers l'utilisent et me font des retours. Les développeurs, BA et PO y lisent les informations.</p>
         </figcaption>
         <ol className="ai-flow">
           {FLOW.map((f) => (
