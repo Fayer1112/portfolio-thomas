@@ -118,3 +118,8 @@ body:not(.tl-countdown,.bht-active):has(.nav.sc) .sun-behind{opacity:.25}
 /* la flèche des cartes se voit sans survol : elles s'ouvrent, et ça doit se comprendre tout de suite */
 .pm-card .pcard-arr{opacity:1;transform:none;background:rgba(8,9,13,.78);border:1px solid var(--line-2);transition:background-color var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard)}
 .pm-card:is(:hover,:focus-visible) .pcard-arr{background:var(--brand-600);border-color:var(--brand-600)}
+
+/* ── Hero : la planète a maintenant du relief et passe derrière le texte ; voile plus dense, le bas reste en pleine lumière ── */
+@media (min-width:769px){
+  .hero-scrim{width:min(1120px,96vw);height:430px;bottom:-30px;background:radial-gradient(ellipse at 50% 46%,rgba(8,9,13,.8) 0%,rgba(8,9,13,.66) 48%,rgba(8,9,13,.3) 66%,transparent 80%)}
+}

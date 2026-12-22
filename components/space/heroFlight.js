@@ -6,7 +6,7 @@
   deux PlanetGL (hero et Présentation) : aucune mise à jour React pendant le scroll.
   Mouvement réduit : jamais activé, chaque planète reste à sa place.
 */
-import { reducedMotion } from "./PlanetGL";
+import { PALETTES, reducedMotion } from "./PlanetGL";
 
 export const flight = { on: false, compositor: false, raw: 0, e: 0, target: null };
 
@@ -179,8 +179,7 @@ export function heroDriver(o, api) {
 let palCache = null;
 function setPal(api, e) {
   if (!palCache) {
-    const a = { deep: "#1A0B45", mid: "#5B2BC2", hi: "#E2B3F2", rim: "#8B5CF6", sun: "#FF9E78" };
-    const b = { deep: "#140A33", mid: "#46239A", hi: "#CB8FE0", rim: "#7C3AED", sun: "#FF9468" };
+    const a = PALETTES.violet, b = PALETTES.dusk;
     palCache = ["deep", "mid", "hi", "rim", "sun"].map((k) => [hex(a[k]), hex(b[k])]);
   }
   const q = Math.round(e * 100) / 100;

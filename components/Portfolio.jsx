@@ -733,7 +733,7 @@ function SunSweep() {
 // Tuile décorative de la grille projets — orbe planète, anneaux, satellite en orbite
 // Planète au centre de la mosaïque des projets (WebGL, se met en pause hors écran)
 function MosaicPlanet() {
-  return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.34} period={90} parallax={6} scrollParallax={0}/>;
+  return <PlanetGL ring detail="leger" palette="violet" tilt={0.38} view={0.22} scale={0.34} period={90} parallax={6} scrollParallax={0}/>;
 }
 
 // Planète sous l'arc du parcours (WebGL, en pause hors écran)
@@ -1081,7 +1081,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       {/* Planète du hero : hors du cadre du hero (qui coupe ce qui dépasse) pour pouvoir
           descendre jusqu'à l'anneau de « Qui suis-je » au scroll, et en remonter. */}
       <div className="hero-planet-layer" aria-hidden="true">
-        <PlanetGL className="hero-planet3" scale={HERO.scale} view={HERO.view} tilt={HERO.tilt} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/hero-planet/f_0001.webp" onReady={markHeroReady}
+        <PlanetGL className="hero-planet3" scale={HERO.scale} view={HERO.view} tilt={HERO.tilt} period={110} parallax={12} scrollParallax={0.08} fallback="/3d/planete/fixe-hero.webp" onReady={markHeroReady}
           driver={heroDriver} wake={heroWake}/>
       </div>
       <div className="hero-outer" ref={heroRef} onMouseMove={handleHeroMouse} onMouseLeave={handleHeroLeave}>
