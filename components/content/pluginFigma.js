@@ -34,7 +34,7 @@ export const PLUGIN_FIGMA = {
     { num: "01", title: "Partir d'un manque vécu", desc: "J'ai repéré ce problème de suivi pendant ma mission. J'ai lancé le plugin de ma propre initiative, sur mon temps libre." },
     { num: "02", title: "Cadrer avec l'IA", desc: "J'ai travaillé avec Claude sur l'étude du besoin, le plan d'action et les pistes d'amélioration. Je n'ai pas délégué les arbitrages de design." },
     { num: "03", title: "Sortir une première version", desc: "En octobre 2026, elle réunissait le statut de chaque écran, les catégories masquables, le lien Jira, le commentaire, le designer et la date." },
-    { num: "04", title: "Partager avant de diffuser", desc: "J'ai d'abord créé le plugin pour moi, puis je l'ai partagé à la communauté design de la MAIF. Plusieurs designers l'utilisent et me font des retours, avant une diffusion à tous les designers de la MAIF." },
+    { num: "04", title: "Partager avant de diffuser", desc: "J'ai d'abord créé le plugin pour moi, puis je l'ai partagé à la communauté design de la MAIF. Plusieurs designers l'utilisent et me font des retours, avant une diffusion prévue aux 80 designers de la MAIF." },
   ],
   decisions: [
     {
