@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import HorizonCover from "../brand/HorizonCover";
+import { CASE_FIGURES } from "./caseFigures";
 import { FEATURED_IDS, OTHER_IDS } from "./portfolioContent";
 
 /*
@@ -38,13 +39,14 @@ function Tags({ ids, getTag, max = 2 }) {
 
 function ProjectCard({ p, getTag, open, slot, i = 0 }) {
   const kpi = kpiOf(p);
+  const Card = CASE_FIGURES[p.id]?.card;
   return (
     <li className={`pm-item${slot ? ` po-${slot}` : ""}`} style={{ "--i": i }}>
       <a href={`/projets/${p.id}`} className="pcard pm-card" onClick={(e) => { e.preventDefault(); open(p.id); }}>
         <div className="pcard-img pm-img" aria-hidden="true">
           {p.coverImage
             ? <img src={p.coverImage} alt="" loading="lazy"/>
-            : <HorizonCover id={p.id} frame={i}/>}
+            : Card ? <Card/> : <HorizonCover id={p.id} frame={i}/>}
         </div>
         <span className="pcard-arr" aria-hidden="true">→</span>
         <div className="pm-body">

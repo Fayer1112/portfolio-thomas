@@ -8,6 +8,8 @@
   le back-office reste visible tant qu'elle ne touche pas un champ surchargé ici.
 */
 
+import { PLUGIN_FIGMA } from "./pluginFigma";
+
 // Méthode de mesure : une seule formulation, affichée sous chaque chiffre concerné
 export const MEASURE_NOTE =
   "Mesuré lors de tests chronométrés auprès de 35 testeurs et personnels métier, avec des retours recueillis à chaud après les ateliers de test, puis en continu via le support utilisateur après chaque livraison par lot.";
@@ -18,7 +20,7 @@ const AF_ROLE =
 // Études de cas mises en avant sur l'accueil, dans cet ordre
 export const FEATURED_IDS = ["cabin", "ds-bluebird", "skylib"];
 // Tout le reste passe dans « Autres projets », dans cet ordre
-export const OTHER_IDS = ["recours-sinistres", "crewline", "portfolio", "sncf-connect", "kara"];
+export const OTHER_IDS = ["recours-sinistres", "plugin-figma", "crewline", "portfolio", "sncf-connect", "kara"];
 export const ACADEMIC_IDS = ["sncf-connect", "kara"];
 
 const replaceIn = (s, from, to) => (typeof s === "string" ? s.split(from).join(to) : s);
@@ -244,7 +246,7 @@ export const RECOURS = {
 };
 
 // Projets définis dans le code, absents de la base
-export const CODE_PROJECTS = [RECOURS, CREWLINE];
+export const CODE_PROJECTS = [RECOURS, PLUGIN_FIGMA, CREWLINE];
 
 export function applyContent(projects = []) {
   const list = projects.map((p) => {
