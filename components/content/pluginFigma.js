@@ -31,7 +31,7 @@ export const PLUGIN_FIGMA = {
     "Des catégories que l'on peut masquer.",
   ],
   processSteps: [
-    { num: "01", title: "Partir d'un manque vécu", desc: "J'ai repéré ce problème de suivi en mission, sur les écrans que je livrais. J'ai lancé le plugin de ma propre initiative, sur mon temps libre." },
+    { num: "01", title: "Partir d'un manque vécu", desc: "J'ai repéré ce problème de suivi pendant ma mission. J'ai lancé le plugin de ma propre initiative, sur mon temps libre." },
     { num: "02", title: "Cadrer avec l'IA", desc: "J'ai travaillé avec Claude sur l'étude du besoin, le plan d'action et les pistes d'amélioration. Je n'ai pas délégué les arbitrages de design." },
     { num: "03", title: "Sortir une première version", desc: "En octobre 2026, elle réunissait le statut de chaque écran, les catégories masquables, le lien Jira, le commentaire, le designer et la date." },
     { num: "04", title: "La faire tester", desc: "8 à 9 designers ont testé le plugin. De mon côté, je m'en suis servi sur les maquettes de ma mission." },

@@ -122,6 +122,7 @@ export default function AISection() {
             <dd>Les développeurs et les BA savent qu'ils travaillent sur la dernière version. La passation entre designers est plus simple, surtout avec plusieurs projets en même temps.</dd>
           </div>
         </dl>
+        <p className="ai-more"><a href="/projets/plugin-figma">Lire l'étude de cas du plugin</a></p>
       </figure>
 
       {/* 4. Le site lui-même comme terrain d'essai */}

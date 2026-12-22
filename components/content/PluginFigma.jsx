@@ -1,5 +1,5 @@
 "use client";
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 /*
   Figures de l'étude de cas du plugin Figma. Tout est fictif et l'interface le dit :
@@ -61,6 +61,11 @@ export function PluginDemo() {
   const [screens, setScreens] = useState(SCREENS);
   const [sel, setSel] = useState("detail");
   const [view, setView] = useState("figma");   // "figma" | "jira"
+  // Le bouton cliqué disparaît avec sa vue : le focus passe à celui de la vue ouverte
+  const goRef = useRef(null);
+  const moved = useRef(false);
+  const go = (v) => { moved.current = true; setView(v); };
+  useEffect(() => { if (moved.current) goRef.current?.focus({ preventScroll: true }); }, [view]);
   const cur = screens.find((s) => s.id === sel);
   const patch = (o) => setScreens((l) => l.map((s) => (s.id === sel ? { ...s, ...o } : s)));
 
@@ -103,7 +108,7 @@ export function PluginDemo() {
                 <label htmlFor={`${uid}-n`}>Commentaire</label>
                 <textarea id={`${uid}-n`} rows={3} maxLength={120} value={cur.note} onChange={(e) => patch({ note: e.target.value })}/>
               </div>
-              <button type="button" className="btn-ds btn-ds-ghost fp-go" onClick={() => setView("jira")}>
+              <button type="button" className="btn-ds btn-ds-ghost fp-go" ref={goRef} onClick={() => go("jira")}>
                 <i className="bx bx-link-external" aria-hidden="true"/>Ouvrir le ticket {cur.ticket}
               </button>
             </div>
@@ -113,14 +118,14 @@ export function PluginDemo() {
             <p className="fp-ticket-k">{cur.ticket}</p>
             <p className="fp-ticket-t">{cur.name}</p>
             <p className="fp-ticket-x">Le ticket garde son lien vers la maquette, comme avant le plugin.</p>
-            <button type="button" className="btn-ds btn-ds-ghost fp-go" onClick={() => setView("figma")}>
+            <button type="button" className="btn-ds btn-ds-ghost fp-go" ref={goRef} onClick={() => go("figma")}>
               <i className="bx bx-link-external" aria-hidden="true"/>Ouvrir la maquette
             </button>
           </div>
         )}
       </div>
       <figcaption id={`${uid}-c`}>
-        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle.
+        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle.
       </figcaption>
     </figure>
   );
