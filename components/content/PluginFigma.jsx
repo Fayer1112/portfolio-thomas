@@ -14,9 +14,9 @@ const STATUS = {
 };
 
 const SCREENS = [
-  { id: "liste", name: "Liste des demandes", ticket: "DEMO-101", status: "ready", note: "", who: "Alex", date: "12 oct." },
-  { id: "detail", name: "Détail d'une demande", ticket: "DEMO-102", status: "progress", note: "Le message d'erreur reste à valider avec la BA.", who: "Alex", date: "14 oct." },
-  { id: "envoi", name: "Confirmation d'envoi", ticket: "DEMO-103", status: "progress", note: "", who: "Sam", date: "14 oct." },
+  { id: "liste", name: "Liste des demandes", ticket: "DEMO-101", status: "ready", on: true, note: "", who: "Alex", date: "12 oct." },
+  { id: "detail", name: "Détail d'une demande", ticket: "DEMO-102", status: "progress", on: true, note: "Le message d'erreur reste à valider avec la BA.", who: "Alex", date: "14 oct." },
+  { id: "envoi", name: "Confirmation d'envoi", ticket: "DEMO-103", status: "progress", on: true, note: "", who: "Sam", date: "14 oct." },
 ];
 
 // Écran fil de fer : des blocs, aucun texte, pour ne rien laisser croire
@@ -94,8 +94,10 @@ export function PluginDemo() {
                 <li key={s.id}>
                   <button type="button" className="fp-frame" aria-pressed={s.id === sel} onClick={() => setSel(s.id)}>
                     <span className="fp-frame-tag">
-                      <StatusTag status={s.status}/>
-                      {s.note.trim() && <span className="fp-note-i"><i className="bx bx-comment-detail" aria-hidden="true"/><span className="sr-only">Avec commentaire</span></span>}
+                      {s.on ? (<>
+                        <StatusTag status={s.status}/>
+                        {s.note.trim() && <span className="fp-note-i"><i className="bx bx-comment-detail" aria-hidden="true"/><span className="sr-only">Avec commentaire</span></span>}
+                      </>) : <span className="sr-only">Sans bandeau</span>}
                     </span>
                     <Wire kind={s.id}/>
                     <span className="fp-frame-n">{s.name}</span>
@@ -106,6 +108,11 @@ export function PluginDemo() {
             </ul>
             <div className="fp-panel" role="group" aria-label={`Informations de l'écran ${cur.name}`}>
               <p className="fp-panel-t">{cur.name}</p>
+              <label className="fp-check">
+                <input type="checkbox" checked={cur.on} onChange={(e) => patch({ on: e.target.checked })}/>
+                Afficher le bandeau
+              </label>
+              {cur.on && (<>
               <fieldset className="fp-field">
                 <legend>Statut</legend>
                 {Object.entries(STATUS).map(([k, s]) => (
@@ -122,6 +129,7 @@ export function PluginDemo() {
               <button type="button" className="btn-ds btn-ds-ghost fp-go" ref={goRef} onClick={() => go("jira")}>
                 <i className="bx bx-link-external" aria-hidden="true"/>Ouvrir le ticket {cur.ticket}
               </button>
+              </>)}
             </div>
           </div>
         ) : (
@@ -136,7 +144,7 @@ export function PluginDemo() {
         )}
       </div>
       <figcaption id={`${uid}-c`}>
-        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle. Les catégories masquables n'y figurent pas.
+        <strong>Démonstration à manipuler.</strong> Choisissez un écran, changez son statut, retirez son bandeau, ouvrez son ticket. L'interface, les écrans et les données sont fictifs : la démo montre le principe du plugin, pas son apparence réelle. Les catégories masquables n'y figurent pas.
       </figcaption>
     </figure>
   );
