@@ -2,25 +2,24 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 /*
-  Contact : un moniteur rétro rendu dans Blender (public/3d/terminal/monitor.webp),
+  Contact : un ordinateur posé sur la roche, rendu dans Blender (public/3d/terminal/pc-*.webp),
   et un écran en HTML posé dessus en perspective (matrix3d calculée à partir des
   4 coins de la dalle projetés par la caméra Blender). Le texte reste du vrai texte :
   lisible par les lecteurs d'écran, liens cliquables, sélectionnable.
-  Sous 768 px : pas d'image, l'écran s'affiche à plat, en pleine largeur.
+  Deux cadrages : la scène large, derrière les questions, et un cadrage serré sous 1025 px.
 */
 
 export const MAIL = "leloupthomas.pro@gmail.com";
 export const LINKEDIN = "https://www.linkedin.com/in/thomas--leloup/";
 
-// Coins de la dalle dans l'image (en fraction de 1020 × 1240 px), relevés dans Blender
-const CORNERS = [
-  [144.4 / 1020, 275.1 / 1240], // haut gauche
-  [815.3 / 1020, 283.8 / 1240], // haut droit
-  [808.1 / 1020, 807.6 / 1240], // bas droit
-  [152.0 / 1020, 765.5 / 1240], // bas gauche
-];
-// Taille de référence de l'écran HTML avant projection
-const SCREEN_W = 480, SCREEN_H = 380;
+// Coins de la dalle en fraction de l'image (haut gauche, haut droit, bas droit, bas gauche), relevés dans Blender
+const CORNERS = {
+  large: [[0.12431, 0.17293], [0.37956, 0.17315], [0.38377, 0.52152], [0.13723, 0.51568]],
+  serre: [[0.23296, 0.10789], [0.74068, 0.10704], [0.73268, 0.51752], [0.24147, 0.50138]],
+};
+// Taille de référence de l'écran HTML avant projection. Quand la dalle est petite à l'écran,
+// on garde l'essentiel dans un écran plus petit : le texte ne descend jamais sous 12 px.
+const FULL = { w: 480, h: 380 }, COMPACT = { w: 320, h: 250 }, TINY = { w: 262, h: 212 };
 
 // Homographie qui envoie le rectangle (0,0)-(w,h) sur 4 points quelconques
 function homography(w, h, pts) {
@@ -66,32 +65,33 @@ export function ContactBar({ onTrack }) {
 }
 
 const ROWS = [
-  { k: "Nom", v: "Thomas Leloup" },
-  { k: "Poste", v: "Product Designer B2B" },
+  { k: "Nom", v: "Thomas Leloup", short: true },
+  { k: "Poste", v: "Product Designer B2B", short: true },
   { k: "LinkedIn", v: "in/thomas--leloup", href: LINKEDIN, ext: true, track: "linkedin_terminal" },
   { k: "E-mail", v: MAIL, href: "mailto:" + MAIL, track: "email_terminal" },
   { k: "Base", v: "Niort, région parisienne et mobilité nationale" },
   { k: "Fuseau", v: "UTC+1" },
-  { k: "Statut", v: "Prêt au décollage le 24.12.2026", hot: true },
+  { k: "Statut", v: "Prêt au décollage le 24.12.2026", hot: true, short: true },
 ];
 
 export function Terminal({ onTrack }) {
   const wrapRef = useRef(null);
-  const [tf, setTf] = useState(null);
+  const [screen, setScreen] = useState(null);
   const [run, setRun] = useState(false);
 
   const fit = useCallback(() => {
     const el = wrapRef.current; if (!el) return;
-    if (window.matchMedia("(max-width: 768px)").matches) { setTf(null); return; }
-    const { width, height } = el.getBoundingClientRect();
-    setTf(homography(SCREEN_W, SCREEN_H, CORNERS.map(([x, y]) => [x * width, y * height])));
+    const pts = CORNERS[window.matchMedia("(min-width: 1025px)").matches ? "large" : "serre"];
+    const { offsetWidth: w, offsetHeight: h } = el;
+    const px = (pts[1][0] - pts[0][0]) * w;
+    const ref = px >= 384 ? FULL : px >= 270 ? COMPACT : TINY;
+    setScreen({ cls: ref === FULL ? "" : ref === COMPACT ? " is-compact" : " is-compact is-tiny", style: { width: ref.w, height: ref.h, transform: homography(ref.w, ref.h, pts.map(([x, y]) => [x * w, y * h])) } });
   }, []);
 
   useEffect(() => {
     fit();
     const ro = new ResizeObserver(fit); if (wrapRef.current) ro.observe(wrapRef.current);
-    const mq = window.matchMedia("(max-width: 768px)"); mq.addEventListener("change", fit);
-    return () => { ro.disconnect(); mq.removeEventListener("change", fit); };
+    return () => ro.disconnect();
   }, [fit]);
 
   // La « recherche » se tape une seule fois, quand le moniteur arrive à l'écran
@@ -103,15 +103,20 @@ export function Terminal({ onTrack }) {
   }, []);
 
   return (
-    <div className={`term${tf ? " is-3d" : ""}${run ? " is-run" : ""}`} ref={wrapRef}>
-      <img className="term-img" src="/3d/terminal/monitor.webp" alt="" aria-hidden="true" width="1020" height="1240" loading="lazy" decoding="async"/>
-      <div className="term-screen" style={tf ? { width: SCREEN_W, height: SCREEN_H, transform: tf } : undefined}>
+    <div className={`term${run ? " is-run" : ""}${screen?.cls || ""}`}>
+      <div className="term-scene" ref={wrapRef}>
+      <picture>
+        <source media="(min-width: 1025px)" srcSet="/3d/terminal/pc-1600.webp 1600w, /3d/terminal/pc-2400.webp 2400w" sizes="112vw"/>
+        <img className="term-img" src="/3d/terminal/pc-m-1200.webp" srcSet="/3d/terminal/pc-m-760.webp 760w, /3d/terminal/pc-m-1200.webp 1200w"
+          sizes="(max-width: 768px) 120vw, 720px" alt="" aria-hidden="true" loading="lazy" decoding="async"/>
+      </picture>
+      <div className="term-screen" style={screen ? screen.style : { visibility: "hidden" }}>
         <div className="term-in">
-          <p className="term-l term-cmd" style={{ "--i": 0 }}><span aria-hidden="true">&gt; </span>recherche --profil "product designer"</p>
+          <p className="term-l term-cmd" style={{ "--i": 0 }}><span aria-hidden="true">&gt; </span>recherche <span className="term-opt">--profil </span>"product designer"</p>
           <p className="term-l term-dim" style={{ "--i": 1 }}>1 correspondance trouvée</p>
           <dl className="term-dl">
             {ROWS.map((r, i) => (
-              <div className={`term-l term-row${r.hot ? " term-hot" : ""}`} key={r.k} style={{ "--i": i + 2 }}>
+              <div className={`term-l term-row${r.hot ? " term-hot" : ""}${r.short ? "" : " term-opt"}`} key={r.k} style={{ "--i": i + 2 }}>
                 <dt>{r.k}</dt>
                 <dd>
                   {r.href ? (
@@ -127,6 +132,7 @@ export function Terminal({ onTrack }) {
           <p className="term-l term-cmd" style={{ "--i": ROWS.length + 2 }} aria-hidden="true">&gt; <span className="term-cursor"/></p>
         </div>
         <div className="term-fx" aria-hidden="true"/>
+      </div>
       </div>
     </div>
   );

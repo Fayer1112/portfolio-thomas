@@ -1146,7 +1146,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>
       </section>
 
-      <RockBreak name="crete"/>
+      <RockBreak name="essaim"/>
 
       {/* ── PROJETS ── */}
       <section className="sec" id="projets">
@@ -1210,7 +1210,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         </ol>
       </section>
 
-      <RockBreak name="falaise"/>
+      <RockBreak name="crateres"/>
 
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials">
@@ -1226,12 +1226,11 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <Chapter part={5} title="Travaillons ensemble." story="La sonde est à l'écoute. À vous d'envoyer le premier signal."/>
         <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
-          {/* Gauche : le terminal (toutes les coordonnées) ; droite : les questions */}
+          {/* Gauche : l'ordinateur posé sur la roche (toutes les coordonnées) ; droite : les questions */}
           <Terminal onTrack={onTrack}/>
           <ContactFlow onTrack={onTrack} projects={projects} onProject={onProject}/>
         </div>
       </section>
-      <RockBreak name="sol"/>
       </main>
 
       {/* ── FOOTER ── */}
