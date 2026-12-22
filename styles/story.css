@@ -3,22 +3,54 @@
 .ch-txt{display:flex;flex-direction:column;gap:var(--sp-4)}
 .ch-txt :is(.stit,.proj-lead,.ai-lead){margin:0}
 .ch-story{margin:0;font:500 var(--fs-4)/1.45 var(--font-text);color:var(--ink-1);max-width:34ch;text-wrap:pretty}
-.probe{min-width:0}
-.probe canvas{display:block;width:100%;height:clamp(300px,31vw,460px);-webkit-mask-image:radial-gradient(ellipse 52% 58% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 52% 58% at 50% 50%,#000 62%,transparent 100%)}
-.probe-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-1);max-width:560px;margin:0 auto;padding:0;list-style:none}
-.probe-bar li{padding:var(--sp-1) var(--sp-2);background:var(--space-2);border-radius:var(--radius-s);font:500 var(--fs-1)/1.5 var(--font-text);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.probe-bar .is-done{background:var(--line-2);color:var(--ink-1)}
-.probe-bar .is-now{background:var(--brand-600);color:#fff}
+/* la vue déborde de sa boîte et s'éteint avant son bord : aucun cadre visible */
+.probe{min-width:0;margin:0;position:relative;isolation:isolate}
+.probe-view{position:relative;height:clamp(280px,26vw,400px)}
+.probe-view canvas{position:absolute;top:-18%;left:calc(-1 * var(--grid-margin));width:calc(100% + 2 * var(--grid-margin));height:136%;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.probe-view::before{content:"";position:absolute;z-index:-1;inset:-34% calc(-1 * var(--grid-margin));pointer-events:none;background:radial-gradient(closest-side at 64% 56%,var(--glow-orange),transparent),radial-gradient(closest-side at 54% 52%,var(--glow-rose),transparent),radial-gradient(closest-side at 40% 46%,var(--glow-violet),transparent);-webkit-mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.7) 35%,rgba(0,0,0,.22) 68%,transparent);mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.7) 35%,rgba(0,0,0,.22) 68%,transparent)}
+.sec:nth-of-type(even) .probe-view::before{transform:scaleX(-1)}
+/* légende : la trajectoire en cinq points, puis ce que la pièce représente */
+.probe-cap{position:relative;margin-top:var(--sp-5);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2) var(--sp-4);font:500 var(--fs-3)/1.5 var(--font-text);color:var(--ink-1);text-align:center}
+.probe-path{display:flex;align-items:center}
+.probe-path i{position:relative;width:8px;height:8px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 1.5px var(--color-border-control)}
+.probe-path i + i{margin-left:24px}
+.probe-path i + i::before{content:"";position:absolute;right:calc(100% + 6px);top:3.5px;width:12px;height:1px;background:var(--color-border-control)}
+.probe-path .is-done{background:var(--ink-3);box-shadow:none}
+.probe-path .is-now{background:var(--brand-400);box-shadow:0 0 0 3px var(--space-0),0 0 0 4.5px var(--brand-400)}
 @media (max-width:1024px){
   .ch{grid-template-columns:1fr;gap:var(--sp-5)}
-  .probe canvas{height:clamp(240px,46vw,400px)}
+  .probe-view{height:clamp(210px,44vw,360px)}
   .ch-story{max-width:46ch}
 }
+
+/* ═══ PLANS DE ROCHE — respirations en pleine largeur (space/RockBreak.jsx) ═══ */
+/* --k va de -1 (entrée par le bas) à 1 (sortie par le haut) ; sans script ou en mouvement réduit, il reste à 0 */
+.rock{--k:0;position:relative;z-index:1;height:max(45vw,320px);margin-block:calc(-1 * var(--sp-9)) 0;overflow:clip;pointer-events:none;-webkit-mask-image:linear-gradient(#000 58%,transparent 98%);mask-image:linear-gradient(#000 58%,transparent 98%)}
+.rock img{position:absolute;inset:0 -4%;width:108%;max-width:none;height:100%;object-fit:cover;object-position:50% 100%}
+.rock-back{position:absolute;inset:0;isolation:isolate;transform:translateY(calc(var(--k) * 6%))}
+.rock-chaud{mix-blend-mode:screen;opacity:calc(.55 + var(--k) * .45)}
+.rock .rock-devant{transform:translateY(calc(var(--k) * -10%)) scale(1.04);transform-origin:50% 100%}
+.rock + .sec{padding-top:var(--sp-5)}
+.rock--sol{height:max(38vw,300px);margin-block:calc(-1 * var(--sec-y)) calc(-1 * var(--sp-7))}
+body.tl-countdown .rock{filter:brightness(.4)}
+
+/* ═══ LISIBILITÉ — le décor ne passe jamais devant la lecture ═══ */
+/* passé le hero, le soleil traverse derrière des textes : il baisse pour garder au moins 4,5:1 */
+body:not(.tl-countdown,.bht-active):has(.nav.sc) .sun-behind{opacity:.25}
+.sun-layer{transition:opacity var(--dur-4) var(--ease-standard)}
+.stit,.ch-story,.bridge{text-wrap:balance}
+.xp-lead,.proj-lead,.ai-lead{text-wrap:pretty}
+.dh-svg{display:block}.dh-mini{display:none}
 @media (max-width:768px){
-  .probe-bar li span{display:none}
-  .probe-bar li{padding:0;height:4px;border-radius:var(--radius-full)}
+  /* une seule ligne d'actions flottantes : le bouton au centre, la mission réduite à son anneau */
+  .mp{bottom:20px;right:var(--grid-margin)}
+  .mp-pill{padding:3px;gap:0}
+  .mp-pill-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dh-svg{display:none}
+  .dh-mini{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5) var(--grid-gutter);padding:var(--sp-2)}
+  .dh-mini h3{margin:0 0 var(--sp-2);font:600 var(--fs-4)/1.3 var(--font-text);color:var(--ink-1)}
+  .dh-mini ul{list-style:none;margin:0;padding:0;font:400 var(--fs-3)/1.8 var(--font-text);color:var(--ink-2)}
+  .dh-mini p{grid-column:1 / -1;margin:0;padding-top:var(--sp-4);border-top:1px solid var(--line-2);font:400 var(--fs-2)/1.6 var(--font-text);color:var(--ink-2)}
+  .dh-mini strong{display:block;font:600 var(--fs-4)/1.4 var(--font-text);color:var(--ink-1)}
+  .pm-ai-lbl{font-size:17px}
 }
-/* lueur derrière la sonde : elle change de côté d'un chapitre à l'autre */
-.probe{position:relative;isolation:isolate}
-.probe::before{content:"";position:absolute;z-index:-1;inset:-12% -6%;pointer-events:none;background:radial-gradient(ellipse 32% 42% at 74% 62%,var(--glow-orange),transparent),radial-gradient(ellipse 36% 48% at 56% 54%,var(--glow-rose),transparent),radial-gradient(ellipse 42% 52% at 34% 44%,var(--glow-violet),transparent);opacity:.75}
-.sec:nth-of-type(even) .probe::before{transform:scaleX(-1)}

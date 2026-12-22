@@ -115,7 +115,7 @@ const thruster = {
 const DISH = [0, 0.18, 0.36, 0.52, 0.64], DZ = (r) => 1.02 + r * r * 0.75, DY = 0.62;
 const dishPt = (r, a) => [r * Math.cos(a), DY + r * Math.sin(a), DZ(r)];
 const antenna = {
-  dir: [0, 0.7, 1.7], side: -1, anchor: [-0.45, DY + 0.45, DZ(0.64)], look: [0, 0.45, 0.8], zoom: 1.7, feed: [0, DY, 1.62],
+  dir: [0, 0.7, 1.7], anchor: [-0.45, DY + 0.45, DZ(0.64)], look: [0, 0.45, 0.8], zoom: 1.7, feed: [0, DY, 1.62],
   lines: [
     ...DISH.slice(1).map((r) => Array.from({ length: 37 }, (_, i) => dishPt(r, (i / 36) * TAU))),
     ...Array.from({ length: 12 }, (_, i) => DISH.map((r) => dishPt(r, (i / 12) * TAU))),
@@ -129,9 +129,9 @@ const antenna = {
 
 export const BODY = body;
 export const PARTS = [
-  { id: "optique", name: "Optique", ...optic },
-  { id: "panneaux", name: "Panneaux", ...panels },
-  { id: "ordinateur", name: "Ordinateur", ...computer },
-  { id: "propulseur", name: "Propulseur", ...thruster },
-  { id: "antenne", name: "Antenne", ...antenna },
+  { id: "optique", means: "L'optique, c'est ma curiosité.", ...optic },
+  { id: "panneaux", means: "Les panneaux, ce sont mes projets.", ...panels },
+  { id: "ordinateur", means: "L'ordinateur de bord, c'est l'IA.", ...computer },
+  { id: "propulseur", means: "Le propulseur, c'est mon parcours.", ...thruster },
+  { id: "antenne", means: "L'antenne, c'est la parole des équipes.", ...antenna },
 ];

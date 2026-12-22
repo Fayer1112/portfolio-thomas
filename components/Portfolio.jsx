@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef, useId, useImperativeHandle, Suspense, lazy } from "react";
 import PlanetGL from "./space/PlanetGL";
 import { HERO, heroDriver, heroWake, startHeroFlight } from "./space/heroFlight";
 import { startSmoothScroll } from "./space/smoothScroll";
@@ -23,6 +23,7 @@ import TestimonialsSection from "./content/TestimonialsSection";
 import { ContactBar, Terminal } from "./content/ContactTerminal";
 import ContactFlow from "./content/ContactFlow";
 import Chapter from "./content/Chapter";
+import RockBreak from "./space/RockBreak";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap";
 
@@ -780,7 +781,14 @@ function DoubleHatTree({ visible }) {
   return (
     <div>
       <div className="diag-wrap rv">
-        <svg viewBox="0 0 740 672" width="100%" style={{ display:"block", overflow:"visible" }}>
+        {/* téléphone : le schéma réduit devenait illisible, le même contenu se lit en deux colonnes */}
+        <div className="dh-mini">
+          {[["Design", ["UX Research", "UI / Figma", "Design Ops"]], ["Dev", ["Logique", "Contrainte", "Dev collab"]]].map(([t, l]) => (
+            <div key={t}><h3>{t}</h3><ul>{l.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          ))}
+          <p><strong>Product Designer</strong> Double expertise, design et développement</p>
+        </div>
+        <svg className="dh-svg" viewBox="0 0 740 672" width="100%" style={{ overflow:"visible" }} role="img" aria-label="Design et développement se rejoignent dans le métier de Product Designer">
           {/* Lines */}
           {lines.map((l, i) => (
             <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
@@ -1021,11 +1029,12 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       const heroEl = document.getElementById("hero");
       const projEl = document.getElementById("projets");
       const heroPast = heroEl ? heroEl.getBoundingClientRect().bottom < 0 : window.scrollY > 500;
-      setMobCtaVisible(heroPast);
-      if (projEl) {
-        const projBottom = projEl.getBoundingClientRect().bottom;
-        setMobCtaMode(projBottom < 0 ? "contact" : "projects");
-      }
+      // le bouton flottant s'efface quand sa destination est déjà à l'écran
+      const vh = window.innerHeight;
+      const seen = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top < vh * 0.8 && r.bottom > vh * 0.3; };
+      const arrived = seen(projEl) || (document.getElementById("contact")?.getBoundingClientRect().top ?? Infinity) < vh;
+      setMobCtaVisible(heroPast && !arrived);
+      if (projEl && !arrived) setMobCtaMode(projEl.getBoundingClientRect().top < 0 ? "contact" : "projects");
     };
     window.addEventListener("scroll", fn, { passive:true });
     return () => window.removeEventListener("scroll", fn);
@@ -1120,7 +1129,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
       {/* ── QUI SUIS-JE ── */}
       <section className="sec" id="presentation">
         <Chapter part={0} title="Qui suis-je ?" story="J'ai choisi l'espace parce qu'il ressemble à ma façon de travailler : une curiosité, puis la technologie pour aller voir.">
-          <p className="xp-lead rv">Avec l'IA, une partie de ce qui paraissait futuriste est déjà dans mes outils. Au fil de la page, une sonde se construit, pièce après pièce. Voici la première : l'optique, pour observer avant de concevoir.</p>
+          <p className="xp-lead rv">Avec l'IA, une partie de ce qui paraissait futuriste est déjà dans mes outils. Au fil de la page, une sonde se construit : à chaque sujet, une pièce.</p>
         </Chapter>
         <div className="about-grid">
           <div className="about-img-wrap rv">
@@ -1137,9 +1146,11 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <p className="bridge rv">Le mieux est de juger sur pièces. Voici ce que j'ai livré, et ce que ça a changé pour les équipes.</p>
       </section>
 
+      <RockBreak name="crete"/>
+
       {/* ── PROJETS ── */}
       <section className="sec" id="projets">
-        <Chapter part={1} title="Projets" story="Les panneaux captent l'énergie. La mienne vient du terrain.">
+        <Chapter part={1} title="Projets" story="Une sonde tire son énergie du soleil. Moi, du terrain.">
         <p className="proj-lead rv">Des outils métier pour Air France et la MAIF. Pour chacun : le problème de départ, ce que j'ai testé avec les utilisateurs, et ce qui a changé ensuite.</p>
         </Chapter>
         <ProjectsSection projects={projects} tags={tags} onProject={onProject} onTrack={onTrack}
@@ -1171,7 +1182,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── PARCOURS ── */}
       <section className="sec" id="parcours">
-        <Chapter part={3} title="Mon parcours" story="Le propulseur donne l'élan. Chaque poste m'a poussé un peu plus loin."/>
+        <Chapter part={3} title="Mon parcours" story="Chaque poste m'a poussé un peu plus loin."/>
         <div className="xp-head rv">
           <p className="xp-total">
             <span className="xp-total-n">{xpYears} ans</span>
@@ -1199,9 +1210,11 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         </ol>
       </section>
 
+      <RockBreak name="falaise"/>
+
       {/* ── TÉMOIGNAGES ── */}
       <section className="sec" id="testimonials">
-        <Chapter part={4} title="Ce qu'on dit de moi" story="L'antenne reçoit les signaux. Voici ceux des équipes avec qui j'ai travaillé."/>
+        <Chapter part={4} title="Ce qu'on dit de moi" story="Une sonde n'avance pas sans son équipe au sol. Voici la mienne."/>
         <TestimonialsSection testimonials={testimonials}/>
       </section>
 
@@ -1210,7 +1223,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
 
       {/* ── CONTACT ── */}
       <section className="sec" id="contact" style={{ paddingTop:0 }}>
-        <Chapter part={5} title="Travaillons ensemble." story="La sonde est complète et à l'écoute. À vous d'émettre."/>
+        <Chapter part={5} title="Travaillons ensemble." story="La sonde est à l'écoute. À vous d'envoyer le premier signal."/>
         <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
           {/* Gauche : le terminal (toutes les coordonnées) ; droite : les questions */}
@@ -1218,6 +1231,7 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
           <ContactFlow onTrack={onTrack} projects={projects} onProject={onProject}/>
         </div>
       </section>
+      <RockBreak name="sol"/>
       </main>
 
       {/* ── FOOTER ── */}
@@ -1250,8 +1264,20 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
   );
 }
 
+// Extrait d'une recommandation : des phrases entières, sinon une coupe entre deux mots
+function excerpt(text, max = 320) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "));
+  return end > max * 0.4 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+// Espaces insécables du français : aucun signe seul en début de ligne
+const fr = (v) => typeof v === "string" ? (/^(https?:|\/)/.test(v) ? v : v.replace(/ ([»?!:;%])/g, "\u00a0$1").replace(/« /g, "«\u00a0"))
+  : Array.isArray(v) ? v.map(fr) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fr(x)])) : v;
+
 // ── PROJECT DETAIL ────────────────────────────────────────────────────────────
-function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack, onProject, onTrack, cvUrl }) {
+function ProjectPage({ project, allProjects, tags, testimonials = [], onBack, onProject, onTrack, cvUrl }) {
+  const p = useMemo(() => fr(project), [project]);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
@@ -1332,18 +1358,17 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
               {p.confidential && <span className="pd-tag pd-conf"><i className="bx bx-lock-alt" style={{ verticalAlign:"-2px" }}/> Confidentiel</span>}
             </div>
           </div>
-          {/* watermark décoratif (l'année est lisible dans le brief) — exempt WCAG 1.4.3 */}
-          <div className="pd-year-badge afu d2" aria-hidden="true">{p.year}</div>
+          {p.year && <p className="pd-year-badge afu d2"><span className="sr-only">Année : </span>{p.year}</p>}
         </div>
       </div>
       <div className="pd-brief rv">
-        {[["Rôle",p.role||"Product Designer"],["Entreprise",p.client||"—"],["Périmètre",p.platform||"—"],["Durée",p.duration||"—"],["Année",p.year||"—"]].map(([k,v]) => (
+        {[["Rôle",p.role||"Product Designer"],["Entreprise",p.client||"—"],["Périmètre",p.platform||"—"],["Durée",p.duration||"—"]].map(([k,v]) => (
           <div className="pd-brief-item" key={k}><div className="pd-brief-lbl">{k}</div><div className="pd-brief-val">{v}</div></div>
         ))}
       </div>
       <div className="pd-cover rv">
         {p.coverImage ? (
-          <img src={p.coverImage} alt={`Aperçu de ${p.title}`} style={{ width:"100%", maxHeight:480, objectFit:"cover", borderRadius:16, display:"block" }}/>
+          <img src={p.coverImage} alt={`Aperçu de ${p.title}`} className="pd-cover-img"/>
         ) : (
           <HorizonCover id={p.id}/>
         )}
@@ -1351,11 +1376,12 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
 
       {/* Images strip — right after cover. Au-delà de 5 : tuile "+N photos" → lightbox */}
       {p.images?.length > 0 && (
-        <div id="pds-gallery" style={{ padding:"0 64px", marginBottom:24 }}>
+        <div id="pds-gallery" className="pd-gal">
           <div className="pd-img-strip">
             {p.images.slice(0, 5).map((src, i) => (
-              <img key={i} src={src} alt={`${p.title} — ${i+1}`} className="pd-img-strip-item"
-                onClick={()=>setLb({ images:p.images, idx:i })}/>
+              <button key={i} type="button" className="pd-img-strip-item" onClick={()=>setLb({ images:p.images, idx:i })} aria-label={`Agrandir l'image ${i+1} de ${p.title}`}>
+                <img src={src} alt="" loading="lazy"/>
+              </button>
             ))}
             {p.images.length > 5 && (
               <button className="pd-img-more" style={{ backgroundImage:`url(${p.images[5]})` }}
@@ -1434,7 +1460,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
           </>)}
           {quote && (
             <figure className="pd-quote rv">
-              <blockquote>«&nbsp;{quote.text.length > 280 ? quote.text.slice(0, 280).trim() + "…" : quote.text}&nbsp;»</blockquote>
+              <blockquote>«&nbsp;{excerpt(quote.text)}&nbsp;»</blockquote>
               <figcaption><span className="pd-quote-name">{quote.name}</span>{quote.role && <span className="pd-quote-role">, {quote.role}</span>}</figcaption>
             </figure>
           )}
@@ -1447,8 +1473,8 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       </div>
       {/* Conversion : le recruteur vient de dérouler tout le process — c'est LE moment */}
       <div className="pd-cta rv">
-        <div className="pd-cta-t">Ce process vous parle ?</div>
-        <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, ou passez par LinkedIn.</div>
+        <div className="pd-cta-t">Cette démarche vous parle ?</div>
+        <div className="pd-cta-s">Vous recrutez sur une application métier ou un design system ? Écrivez-moi, ou passez par LinkedIn.</div>
         <div className="pd-cta-btns">
           <button className="btn-pri" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_contact" }); onBack("contact"); }}>Discutons-en →</button>
           <a className="btn-sec" href={cvUrl ? "/api/cv" : "#"} target="_blank" rel="noopener" onClick={() => { if (onTrack) onTrack("cta_click", { label:"project_cv" }); }}>Mon CV</a>
@@ -1457,7 +1483,7 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
       {nextCase && (
         <a className="pd-next rv" href={`/projets/${nextCase.id}`} onClick={(e) => { e.preventDefault(); onProject(nextCase.id); }}>
           <span className="pd-next-lbl">Projet suivant</span>
-          <span className="pd-next-t">{nextCase.title} <span aria-hidden="true">→</span></span>
+          <span className="pd-next-t">{nextCase.title}{"\u00a0"}<span aria-hidden="true">→</span></span>
           {nextCase.subtitle && <span className="pd-next-s">{nextCase.subtitle}</span>}
         </a>
       )}

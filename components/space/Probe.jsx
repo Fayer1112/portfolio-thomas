@@ -38,7 +38,7 @@ export default function Probe({ part = 0 }) {
 
     const project = (yaw, pitch) => {
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const S = Math.min(w / 8.2, h / 4.6) * cam.zoom, [lx, ly, lz] = cam.look, D = 9;
+      const S = Math.min(w / 9.6, h / 6) * cam.zoom, [lx, ly, lz] = cam.look, D = 9;
       return (p, o) => {
         const x = p[0] - lx + (o ? o[0] : 0), y = p[1] - ly + (o ? o[1] : 0), z = p[2] - lz + (o ? o[2] : 0);
         const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
@@ -139,18 +139,6 @@ export default function Probe({ part = 0 }) {
         const lit = g.createLinearGradient(mid - R, 0, mid + R, h * 0.35);
         lit.addColorStop(0, C.hi); lit.addColorStop(0.5, C.hi); lit.addColorStop(0.75, C.rose); lit.addColorStop(1, C.warm);
         stroke(m.lines, lit, 0.95, 1.3, o, clamp(build * 1.5));
-        // légende : trait de rappel et nom de la pièce
-        const k = clamp((build - 0.75) * 4);
-        if (k > 0) {
-          const a = P(cur.anchor), d = cur.side || 1, tw = 13 * 0.6 * cur.name.length;
-          const ex = d > 0 ? Math.min(w * 0.86 - tw - 20, a[0] + 46) : Math.max(w * 0.14 + tw + 20, a[0] - 46), ey = Math.max(h * 0.12, a[1] - 38);
-          g.globalAlpha = k * 0.9; g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath();
-          g.moveTo(a[0], a[1]); g.lineTo(a[0] + (ex - a[0]) * k, a[1] + (ey - a[1]) * k); if (k === 1) g.lineTo(ex + 14 * d, ey); g.stroke();
-          const tx = d > 0 ? ex + 20 : ex - 20 - tw;
-          g.globalAlpha = k * 0.85; g.fillStyle = C.bg; g.fillRect(tx - 4, ey - 10, tw + 8, 20); g.globalAlpha = k;
-          g.fillStyle = C.ink; g.beginPath(); g.arc(a[0], a[1], 2.5, 0, 7); g.fill();
-          g.globalAlpha = k; g.font = "500 13px 'DM Mono', ui-monospace, monospace"; g.textBaseline = "middle"; g.fillText(cur.name, tx, ey);
-        }
       }
       life(s, cur ? clamp((build - 0.7) * 3.3) : 1);
       g.globalAlpha = 1;
@@ -181,11 +169,14 @@ export default function Probe({ part = 0 }) {
   }, [part]);
 
   return (
-    <div className="probe" aria-hidden="true">
-      <canvas ref={ref}/>
-      <ol className="probe-bar">
-        {PARTS.map((p, i) => <li key={p.id} className={i === part ? "is-now" : i < part || part === FULL ? "is-done" : ""}><span>{p.name}</span></li>)}
-      </ol>
-    </div>
+    <figure className="probe">
+      <div className="probe-view" aria-hidden="true"><canvas ref={ref}/></div>
+      <figcaption className="probe-cap">
+        <span className="probe-path" aria-hidden="true">
+          {PARTS.map((p, i) => <i key={p.id} className={i === part ? "is-now" : i < part ? "is-done" : ""}/>)}
+        </span>
+        <span>{part === FULL ? "Cinq pièces en place, la sonde est complète." : PARTS[part].means}</span>
+      </figcaption>
+    </figure>
   );
 }

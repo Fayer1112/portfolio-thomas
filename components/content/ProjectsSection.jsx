@@ -113,7 +113,7 @@ export default function ProjectsSection({ projects, tags, onProject, onTrack, Pl
     setAnim("js-anim");
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) { setAnim("js-anim is-in"); io.disconnect(); }
-    }, { threshold: 0.2 });
+    }, { rootMargin: "0px 0px -15% 0px" });   // en pixels d'écran : sur téléphone la liste fait plusieurs écrans de haut
     io.observe(ul);
     return () => io.disconnect();
   }, []);
