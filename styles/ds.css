@@ -96,10 +96,10 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .lp-stage{position:relative;max-width:420px;width:100%;justify-self:center;aspect-ratio:360/520}
 .lp-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* pas de tir rendu dans Blender : plan fixe, une seule couche visible à la fois (jamais de fondu entre images) */
-.lp-pad{position:absolute;inset:0;border-radius:var(--radius-l);overflow:hidden;background:#0b0c18;-webkit-mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%)}
+.lp-pad{position:absolute;inset:0;border-radius:var(--radius-l);overflow:hidden;background:var(--space-0);-webkit-mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 55%,#000 62%,transparent 100%)}
 .lp-pad-v,.lp-pad-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
 .lp-pad.is-dock :is(.lp-pad-open,.lp-pad-dock),.lp-pad.is-docked .lp-pad-docked,.lp-pad.is-lift .lp-pad-lift,.lp-pad.is-empty .lp-pad-empty{visibility:visible}
-.lp-ring{position:absolute;left:59.5%;top:56%;width:74%;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;pointer-events:none}
+.lp-ring{position:absolute;left:54.5%;top:49.7%;width:80%;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;pointer-events:none}
 .lp-ring circle{fill:none;stroke:var(--energy-500);stroke-width:.6;stroke-linecap:round;stroke-dasharray:1 1;opacity:.6;transition:stroke-dashoffset 900ms var(--ease-out),opacity var(--dur-4)}
 .lp-idle .lp-ring circle,.lp-done .lp-ring circle{opacity:0}
 /* le cercle passe derrière la tour et la fusée (silhouette tirée du rendu) ; il s'efface quand la fusée quitte le pas de tir */
@@ -222,32 +222,18 @@ body.tl-countdown .mp,body.fbk-open .mp{opacity:0;pointer-events:none}
 @keyframes lpFade{0%,100%{opacity:0}20%,80%{opacity:1}}
 @keyframes lpFadeOut{0%{opacity:1}100%{opacity:0}}
 
-/* ── Trou noir : approche au scroll, lecture complète déclenchée ───────── */
-.bh{position:relative;height:100vh;height:100svh;overflow:hidden;overflow:clip;z-index:1;pointer-events:none}
-.bh-stage{--bha:0;--bhp:0;position:absolute;left:0;right:0;top:0;bottom:0;transform:scale(calc(.58 + .42 * var(--bha)));opacity:calc(.1 + .9 * var(--bha));transition:transform var(--dur-3) linear,opacity var(--dur-4) var(--ease-standard)}
+/* ── Trou noir : le disque tourne en veille, le passage se joue une fois (space/BlackHole.jsx) ── */
+.bh{position:relative;height:100vh;height:100svh;overflow:hidden;overflow:clip;z-index:1;pointer-events:none;
+  /* fondu haut et bas : la section se fond dans le ciel, sans bord visible */
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)}
+.bh-stage{--bha:0;position:absolute;inset:0;transform:scale(calc(.58 + .42 * var(--bha)));opacity:calc(.1 + .9 * var(--bha));transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-4) var(--ease-standard)}
 .bh-stage.is-playing,.bh-stage.is-done{transform:none;opacity:1}
-/* fondu haut et bas : la section se fond dans le ciel, sans bord visible */
-.bh{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%)}
-.bh-seq{position:absolute;inset:0}
-.bh-seq canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter var(--dur-4) var(--ease-standard)}
-.bh-stage.tun .bh-seq canvas{filter:hue-rotate(60deg) saturate(.8)}
-/* halo : diffus, vivant — respire et miroite lentement, s'efface quand on plonge */
-.bh-halo{position:absolute;left:50%;top:50%;width:min(120vmin,1400px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:calc(1 - var(--bhp) * 1.8);pointer-events:none}
-.bh-halo span{position:absolute;inset:0;border-radius:50%}
-.bh-halo span:first-child{background:radial-gradient(circle,rgba(124,58,237,.30) 0%,rgba(124,58,237,.16) 26%,rgba(91,43,194,.07) 46%,transparent 66%);filter:blur(30px);animation:bhBreath 7s ease-in-out infinite}
-.bh-halo span:last-child{inset:14%;background:conic-gradient(from 0deg,rgba(196,181,253,.0),rgba(196,181,253,.14),rgba(124,58,237,.0) 30%,rgba(167,139,250,.12) 55%,rgba(124,58,237,0) 75%,rgba(196,181,253,.1),rgba(196,181,253,0));filter:blur(40px);animation:bhSpin 38s linear infinite}
-@keyframes bhBreath{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
-@keyframes bhSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){.bh-stage{transform:none;opacity:1}.bh-halo span{animation:none!important}}
-/* halo flou : calque GPU dédié, sinon le flou est recalculé à chaque image */
-.bh-halo span{will-change:transform}
-/* fusée (rendu Blender) : origine au centre de la scène, déplacée en transform seulement */
-.bh-rocket{position:absolute;left:50%;top:50%;z-index:2;width:clamp(52px,6.4vw,108px);aspect-ratio:264/600;transform-origin:0 0;opacity:0;will-change:transform,opacity;pointer-events:none}
-.bh-rocket img{display:block;width:100%;height:100%;user-select:none}
-.bh-rocket::after{content:"";position:absolute;left:50%;top:91%;width:46%;height:52%;margin-left:-23%;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse 50% 60% at 50% 8%,#fff 0%,#ffe0b0 18%,#ff9a4a 40%,rgba(167,139,250,.45) 66%,transparent 78%);transform-origin:50% 0;animation:bhFlame .14s ease-in-out infinite alternate;z-index:-1}
-@keyframes bhFlame{from{transform:scaleY(.82) scaleX(.94);opacity:.85}to{transform:scaleY(1.08) scaleX(1);opacity:1}}
-.bh-stage.is-rev .bh-rocket,.bh-stage:not(.is-playing) .bh-rocket{visibility:hidden}
-@media (prefers-reduced-motion: reduce){.bh-rocket{display:none}}
+.bh-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.bh-run{opacity:0;-webkit-mask-image:none;mask-image:none;transition:opacity 260ms var(--ease-standard)}
+.bh-stage.is-run .bh-run{opacity:1}
+/* la dernière image est noire : une fois le visiteur parti plus bas, le disque réapparaît derrière lui */
+.bh-stage.is-done .bh-run{opacity:0;transition:opacity var(--dur-5) var(--ease-standard) 900ms}
+@media (prefers-reduced-motion: reduce){.bh-stage{transform:none;opacity:1;transition:none}}
 
 /* ── Soleil (rendu Blender) : lointain, discret, ne passe plus sur le texte ─ */
 .sun-light{display:none}

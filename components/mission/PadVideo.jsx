@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 /*
   Pas de tir rendu dans Blender (plan fixe, 60 i/s).
-  1. La section approche : les vidéos se chargent (35 Ko + 0,7 Mo).
+  1. La section approche : les vidéos se chargent (environ 1 Mo).
   2. Elle est à l'écran : les bras de la tour s'arriment à la fusée (arrimage.mp4, 2,5 s).
   3. Le compte à rebours démarre : decollage.mp4 part de l'image où l'arrimage s'arrête
      (allumage à T-0, puis ascension, 11 s en tout).

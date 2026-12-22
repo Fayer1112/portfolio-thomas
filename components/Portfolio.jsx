@@ -734,7 +734,7 @@ function SunSweep() {
 // Tuile décorative de la grille projets — orbe planète, anneaux, satellite en orbite
 // Planète au centre de la mosaïque des projets (WebGL, se met en pause hors écran)
 function MosaicPlanet() {
-  return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.4} period={90} parallax={6} scrollParallax={0}/>;
+  return <PlanetGL ring palette="violet" tilt={0.38} view={0.22} scale={0.34} period={90} parallax={6} scrollParallax={0}/>;
 }
 
 // Planète sous l'arc du parcours (WebGL, en pause hors écran)
@@ -1105,16 +1105,17 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
             </div>
             <span className="hero-h1-sub afu d2" style={{ marginTop:12 }}>Curieux de ce qui n'existe pas encore.</span>
 
+            <div className="hero-scrim" aria-hidden="true"/>
+            {/* La spécialité vient juste sous l'accroche : c'est ce qu'un recruteur doit retenir */}
+            <p className="hero-desc afu d2">
+              <strong>Product Designer à profil tech, spécialisé dans les applications métier.</strong>{" "}
+              Le code et l'IA font partie de ma façon de concevoir.
+            </p>
             {/* Spécialisations */}
-            <p className="hero-spec afu d2">
+            <p className="hero-spec afu d3">
               <span>UX Research</span><span>Design System</span><span>Design Ops</span><span>Dev Handoff</span><span>Prototypage</span>
             </p>
 
-            <div className="hero-scrim" aria-hidden="true"/>
-            <p className="hero-desc afu d3">
-              <strong>Product Designer B2B.</strong>{" "}
-              Je conçois des outils métier que les équipes adoptent, avec du code et de l'IA.
-            </p>
             {/* Un seul bouton CV : celui de la barre de navigation, visible dès le premier écran */}
             <div className="hero-acts afu d4">
               <button className="btn-pri" onClick={() => { document.getElementById("projets")?.scrollIntoView({ behavior:"smooth" }); if (onTrack) onTrack("cta_click", { label:"hero_projects" }); }}>

@@ -165,12 +165,12 @@ export default function LaunchPad({ cvHref }) {
       <div className="lp-grid">
         <div className="lp-stage" ref={stageRef}>
           <PadVideo seq={seq} onDocked={onDocked}>
-            {/* feux de la tour : un par étape validée, le dernier pour le boost */}
+            {/* feux de la tour, posés sur les lampes du rendu : un par étape validée, le dernier pour le boost */}
             <svg className="lp-svg" viewBox="0 0 720 1040" aria-hidden="true">
               {lights.map((on, i) => (
-                <circle key={i} className={`lp-light${on ? " on" : ""}`} cx="233" cy={705 - i * 125} r="8"/>
+                <circle key={i} className={`lp-light${on ? " on" : ""}`} cx="266" cy={641 - i * 137.5} r="8"/>
               ))}
-              <circle className={`lp-light lp-light-boost${m.contact ? " on" : ""}`} cx="233" cy="285" r="8"/>
+              <circle className={`lp-light lp-light-boost${m.contact ? " on" : ""}`} cx="266" cy="229" r="8"/>
             </svg>
           </PadVideo>
           {running && seq === "count" && (
