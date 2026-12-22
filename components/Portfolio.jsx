@@ -9,7 +9,6 @@ import AboutScene from "./space/AboutScene";
 import IgnitionLoader, { markHeroReady } from "./intro/IgnitionLoader";
 import LaunchPad from "./mission/LaunchPad";
 import MissionPanel from "./mission/MissionPanel";
-import { mission } from "./mission/store";
 import { useExploreTracker, useProjectTracker } from "./mission/trackers";
 import * as tracker from "./analytics/tracker";
 // Lazy : le back-office (~78Ko) ne se charge que quand on ouvre l'admin, pas pour les visiteurs
@@ -22,6 +21,7 @@ import AISection from "./content/AISection";
 import ProjectsSection from "./content/ProjectsSection";
 import TestimonialsSection from "./content/TestimonialsSection";
 import { ContactBar, Terminal } from "./content/ContactTerminal";
+import ContactFlow from "./content/ContactFlow";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap";
 
@@ -1213,9 +1213,9 @@ function HomePage({ projects, tags, testimonials, onProject, onTrack, cvUrl, exp
         <h2 className="stit rv">Travaillons ensemble.</h2>
         <ContactBar onTrack={onTrack}/>
         <div className="contact-layout rv">
-          {/* Gauche : le terminal (toutes les coordonnées) ; droite : le formulaire */}
+          {/* Gauche : le terminal (toutes les coordonnées) ; droite : les questions */}
           <Terminal onTrack={onTrack}/>
-          <ContactForm onTrack={onTrack}/>
+          <ContactFlow onTrack={onTrack} projects={projects} onProject={onProject}/>
         </div>
       </section>
       </main>
@@ -1467,145 +1467,6 @@ function ProjectPage({ project: p, allProjects, tags, testimonials = [], onBack,
 }
 
 // ── DASHBOARD ANALYTICS — server-side ────────────────────────────────────────
-
-
-// ── CONTACT FORM ─────────────────────────────────────────────────────────────
-function ContactForm({ onTrack }) {
-  const MAX_MESSAGE = 1500; // limite alignée sur le schéma Zod côté API
-  const [form, setForm] = useState({ name:"", email:"", subject:"CDI", message:"" });
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error | limited
-  // Anti-bots : un champ piège invisible et le temps passé sur le formulaire (vérifiés côté serveur)
-  const [hp, setHp] = useState("");
-  const startedAt = useRef(Date.now());
-
-  const set = (k, v) => { setForm((f) => ({ ...f, [k]:v })); setErrors((e) => ({ ...e, [k]:"" })); };
-
-  const validate = () => {
-    const e = {};
-    if (!form.name.trim()) e.name = "🚀 Houston, on a besoin de votre nom pour décoller !";
-    else if (form.name.trim().length < 2) e.name = "Un nom de 2 caractères minimum, s'il vous plaît.";
-    if (!form.email.trim()) e.email = "📡 Sans adresse email, impossible de vous répondre !";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Cette adresse email ne ressemble pas à une orbite valide 🛸";
-    if (!form.message.trim()) e.message = "✍️ Votre message est vide — que souhaitez-vous me dire ?";
-    else if (form.message.trim().length < 20) e.message = `Encore ${20 - form.message.trim().length} caractères avant le décollage... ✨`;
-    return e;
-  };
-
-  const send = async () => {
-    const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
-    setStatus("sending");
-    try {
-      const r = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name:form.name, email:form.email, subject:form.subject, message:form.message, website:hp, elapsed:Date.now() - startedAt.current }),
-      });
-      if (r.status === 429) { setStatus("limited"); return; }
-      if (!r.ok) { setStatus("error"); return; }
-      if (onTrack) onTrack("contact_form_send", { subject:form.subject });
-      setStatus("success");
-      mission.complete("contact");
-    } catch { setStatus("error"); }
-  };
-
-  if (status === "error" || status === "limited") {
-    const limited = status === "limited";
-    return (
-      <div className="cform-wrap">
-        <div className="cform-success" style={{ background:"rgba(239,68,68,.08)", border:"1px solid rgba(239,68,68,.2)" }}>
-          <div className="cform-success-ico"><i className="bx bx-planet" style={{ color:"var(--brand-300)" }}/></div>
-          <div className="cform-success-title" style={{ color:"var(--danger)" }}>{limited ? "Plusieurs messages viennent d'être envoyés" : "Problème de transmission"}</div>
-          <div className="cform-success-txt">
-            {limited ? "Pour limiter le spam, le formulaire se met en pause quelques minutes. " : "Le message n'est pas parti. "}
-            Vous pouvez m'écrire directement à{" "}
-            <a href="mailto:leloupthomas.pro@gmail.com" style={{ color:"var(--brand-300)", fontWeight:600 }}>
-              leloupthomas.pro@gmail.com
-            </a>
-          </div>
-          <button className="btn-sec" style={{ margin:"16px auto 0", display:"block" }}
-            onClick={() => setStatus("idle")}>
-            ← Réessayer
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (status === "success") {
-    return (
-      <div className="cform-wrap">
-        <div className="cform-success">
-          <div className="cform-success-ico"><i className="bx bxs-rocket" style={{ color:"var(--brand-300)" }}/></div>
-          <div className="cform-success-title">Message bien reçu.</div>
-          <div className="cform-success-txt">
-            Je vous réponds à l'adresse<br/>
-            <strong style={{ color:"var(--ink-1)" }}>{form.email}</strong>
-          </div>
-          <button className="btn-sec" style={{ margin:"16px auto 0", display:"block" }}
-            onClick={() => { setStatus("idle"); setForm({ name:"", email:"", subject:"CDI", message:"" }); }}>
-            Envoyer un autre message
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="cform-wrap">
-      <div className="cform-title">Envoyez-moi un message</div>
-      <div className="cform-sub">Il m'arrive directement par e-mail et n'est pas conservé sur le site.</div>
-      <div className="cform">
-        <div className="cform-hp" aria-hidden="true">
-          <label htmlFor="cf-website">Laissez ce champ vide</label>
-          <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)}/>
-        </div>
-        <div className="cform-row">
-          <div className="cform-group">
-            <label className="cform-label" htmlFor="cf-name">Nom *</label>
-            <input id="cf-name" autoComplete="name" className="cform-input" value={form.name} onChange={(e) => set("name", e.target.value)}
-              placeholder="Jean Dupont" onKeyDown={(e) => e.key === "Enter" && send()}/>
-            {errors.name && <span className="cform-error">{errors.name}</span>}
-          </div>
-          <div className="cform-group">
-            <label className="cform-label" htmlFor="cf-email">Email *</label>
-            <input id="cf-email" autoComplete="email" className="cform-input" type="email" value={form.email}
-              onChange={(e) => set("email", e.target.value)} placeholder="jean@entreprise.com"
-              onKeyDown={(e) => e.key === "Enter" && send()}/>
-            {errors.email && <span className="cform-error">{errors.email}</span>}
-          </div>
-        </div>
-        <div className="cform-group">
-          <label className="cform-label" htmlFor="cf-subject">Objet</label>
-          <select id="cf-subject" className="cform-select" value={form.subject} onChange={(e) => set("subject", e.target.value)}>
-            <option value="CDI">Opportunité CDI</option>
-            <option value="Freelance">Mission freelance</option>
-            <option value="Conseil">Mission de conseil</option>
-            <option value="Collaboration">Collaboration / Partenariat</option>
-            <option value="Autre">Autre</option>
-          </select>
-        </div>
-        <div className="cform-group">
-          <label className="cform-label" htmlFor="cf-message">Message *</label>
-          <textarea id="cf-message" className="cform-input cform-textarea" value={form.message}
-            onChange={(e) => set("message", e.target.value.slice(0, MAX_MESSAGE))}
-            placeholder="Décrivez votre projet, poste ou opportunité..."/>
-          {errors.message && <span className="cform-error">{errors.message}</span>}
-          <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
-            <span style={{ fontSize:12, color: form.message.length < 20 ? "var(--brand-300)" : "var(--success)" }}>
-              {form.message.length < 20 ? `Minimum 20 caractères (${20-form.message.length} restants)` : "✓ Longueur OK"}
-            </span>
-            <span style={{ fontSize:12, color:"var(--tx3)" }}>{form.message.length} / {MAX_MESSAGE}</span>
-          </div>
-        </div>
-        <button className="cform-submit" onClick={send} disabled={status === "sending"}>
-          {status === "sending" ? <><i className="bx bxs-rocket" style={{ verticalAlign:"-2px", marginRight:6 }}/>Envoi en cours…</> : "Envoyer le message →"}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 
 // ── ERROR PAGES — custom space-themed ────────────────────────────────────────

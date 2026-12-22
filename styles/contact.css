@@ -1,0 +1,54 @@
+/* ═══ CONTACT — parcours de questions (components/content/ContactFlow.jsx) ═══ */
+.cf{position:relative;display:flex;flex-direction:column;gap:var(--sp-5);min-height:590px;scroll-margin-top:96px;padding:var(--sp-6);background:var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-l)}
+.cf p{margin:0}
+.cf-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+
+/* stepper : où j'en suis, ce qu'il reste */
+.cf-count{display:flex;justify-content:space-between;gap:var(--sp-3);font:500 var(--fs-2)/1.5 var(--font-text);color:var(--ink-1)}
+.cf-left{color:var(--ink-3)}
+.cf-steps{display:flex;gap:var(--sp-2);margin:var(--sp-2) 0 0;padding:0;list-style:none}
+.cf-step{position:relative;flex:1;min-width:0;font:500 var(--fs-1)/1.5 var(--font-text);color:var(--ink-3)}
+.cf-step::before,.cf-step::after{content:"";position:absolute;left:0;top:0;width:100%;height:4px;border-radius:var(--radius-full);background:var(--line-2)}
+.cf-step::after{background:var(--energy-500);transform:scaleX(0);transform-origin:left;transition:transform var(--dur-3) var(--ease-out)}
+.cf-step.is-done::after{transform:none}
+.cf-step.is-now::after{transform:scaleX(.5)}
+.cf-step.is-now{color:var(--ink-1)}
+.cf-step>*{display:flex;align-items:center;width:100%;min-height:32px;padding:var(--sp-2) 0 0;text-align:left}
+.cf-step button{background:none;border:0;font:inherit;color:var(--brand-300);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cf-step button:hover{color:var(--brand-200)}
+
+/* question */
+.cf-q{display:flex;flex-direction:column;gap:var(--sp-4);flex:1}
+.cf-intro{font:400 var(--fs-3)/1.5 var(--font-text);color:var(--ink-2)}
+.cf-title{margin:0;font:600 var(--fs-5)/1.25 var(--font-title);letter-spacing:-.015em;color:var(--ink-1)}
+.cf-title:focus{outline:none;box-shadow:none}
+.cf-opts{display:grid;gap:var(--sp-2);margin:0;padding:0;list-style:none}
+.cf-opt{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;min-height:52px;padding:0 var(--sp-4);background:var(--space-1);border:1px solid var(--color-border-control);border-radius:var(--radius-m);font:500 var(--fs-3)/1.3 var(--font-text);color:var(--ink-1);text-align:left;cursor:pointer;transition:border-color var(--dur-2) var(--ease-standard),background var(--dur-2) var(--ease-standard)}
+.cf-opt i{font-size:20px;color:var(--brand-300)}
+.cf-opt:hover{border-color:var(--brand-400);background:var(--space-3)}
+.cf-opt[aria-pressed="true"]{border-color:var(--brand-300);background:var(--brand-900)}
+
+/* champs */
+.cf-field{display:grid;gap:var(--sp-2)}
+.cf-field label{font:500 var(--fs-2)/1.5 var(--font-text);color:var(--ink-2)}
+.cf-input{width:100%;min-height:48px;padding:var(--sp-3) var(--sp-4);background:var(--space-1);border:1px solid var(--color-border-control);border-radius:var(--radius-m);font:400 var(--fs-3)/1.5 var(--font-text);color:var(--ink-1)}
+.cf-input::placeholder{color:var(--ink-3);opacity:1}
+.cf-input[aria-invalid="true"]{border-color:var(--danger)}
+.cf-area{resize:vertical;min-height:120px}
+.cf-err,.cf-fail{font:400 var(--fs-2)/1.5 var(--font-text);color:var(--danger)}
+.cf-recap{font:400 var(--fs-2)/1.5 var(--font-text);color:var(--ink-3)}
+.cf-fail a,.cf-more a{color:var(--brand-300);font-weight:600;text-underline-offset:3px}
+.cf-acts{display:flex;justify-content:space-between;gap:var(--sp-3)}
+.cf-acts [type=submit]{margin-left:auto}
+
+/* envoyé */
+.cf-sent{justify-content:center;align-items:flex-start}
+.cf-sent strong{color:var(--ink-1);font-weight:600;overflow-wrap:anywhere}
+.cf-more{font:400 var(--fs-3)/1.6 var(--font-text);color:var(--ink-2)}
+
+@media (prefers-reduced-motion:no-preference){
+  .cf-q{animation:cfIn var(--dur-3) var(--ease-out)}
+  @keyframes cfIn{from{opacity:0;transform:translateX(12px)}}
+}
+@media (prefers-reduced-motion:reduce){.cf-step::after,.cf-opt{transition:none}}
+@media (max-width:768px){.cf{padding:var(--sp-5) var(--sp-4);min-height:546px}}

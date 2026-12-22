@@ -315,7 +315,6 @@
 .bridge{max-width:640px;margin:var(--sp-8) 0 0;padding-left:var(--sp-4);border-left:2px solid var(--brand-400);font:500 var(--fs-3)/1.6 var(--font-text);color:var(--ink-1)}
 
 /* Champ piège anti-bots : hors écran, ignoré par les lecteurs d'écran et le clavier */
-.cform-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 
 /* ══ Respiration : un seul rythme vertical, des blocs moins serrés ══
    Écart entre deux sections = 2 × --sec-y (112 px sur mobile, 192 px sur grand écran).
@@ -479,10 +478,6 @@
   .po-ring{transform:translate(-50%,-50%)!important}
 }
 
-/* Mobile : cartes moins rembourrées pour rendre la largeur au texte */
-@media (max-width:768px){
-  .cform-wrap{padding:var(--sp-5) var(--sp-4)}
-}
 
 /* Tablette : le menu complet ne tient pas (logo sur deux lignes, bouton CV écrasé), on passe au menu burger dès 1024 px */
 @media (max-width:1024px){
