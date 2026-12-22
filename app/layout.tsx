@@ -4,6 +4,10 @@ import "../styles/portfolio.css";
 import "../styles/ds.css";
 import "../styles/refonte.css";
 import "../styles/grid.css";
+import "../styles/charte.css";
+import "../styles/contact.css";
+import "../styles/story.css";
+import "../styles/projet.css";
 
 const BASE = "https://www.thomas-leloup.fr";
 const HOME_TITLE = "Thomas Leloup · Product Designer B2B à Niort et en région parisienne";

@@ -6,7 +6,7 @@
   deux PlanetGL (hero et Présentation) : aucune mise à jour React pendant le scroll.
   Mouvement réduit : jamais activé, chaque planète reste à sa place.
 */
-import { reducedMotion } from "./PlanetGL";
+import { PALETTES, reducedMotion } from "./PlanetGL";
 
 export const flight = { on: false, compositor: false, raw: 0, e: 0, target: null };
 
@@ -25,6 +25,8 @@ const canComposite = () => typeof window !== "undefined" && "ScrollTimeline" in 
 
 /* ── Courbes du vol (partagées par les deux modes) ── */
 export const curves = (e) => ({ ex: Math.pow(e, 1.5), ey: e, es: 1 - Math.pow(1 - e, 1.6) });
+// en vol, la planète passe derrière des textes : elle entre dans la nuit, puis se rallume à l'arrivée
+const night = (e) => 1 - 0.76 * smooth(0.06, 0.24, e) * (1 - smooth(0.86, 0.98, e));
 const FADE_A = 0.993;   // relais final : la planète de la section prend le dessus
 
 export function startHeroFlight({ layer, planet, cwrap } = {}) {
@@ -66,7 +68,7 @@ export function startHeroFlight({ layer, planet, cwrap } = {}) {
       frames.push({
         offset: raw * endOff,
         transform: `translate3d(${(dx * c.ex).toFixed(2)}px, ${(dy * c.ey).toFixed(2)}px, 0) scale(${s.toFixed(5)})`,
-        opacity: (1 - smooth(FADE_A, 1, e)).toFixed(3),
+        opacity: (night(e) * (1 - smooth(FADE_A, 1, e))).toFixed(3),
       });
     }
     if (endOff < 1) frames.push({ ...frames[frames.length - 1], offset: 1 });
@@ -170,15 +172,14 @@ export function heroDriver(o, api) {
   w.style.setProperty("--fm", smooth(0, 0.45, e).toFixed(3));
   // relais final : la planète de la section prend le dessus, celle du hero s'efface et cesse de calculer
   const out = smooth(FADE_A, 1, e);
-  w.style.opacity = out > 0 ? (1 - out).toFixed(3) : "";
+  w.style.opacity = (night(e) * (1 - out)).toFixed(3);
   o.skip = out >= 1;
 }
 
 let palCache = null;
 function setPal(api, e) {
   if (!palCache) {
-    const a = { deep: "#1A0B45", mid: "#5B2BC2", hi: "#C4B5FD", rim: "#8B5CF6", sun: "#FFD29A" };
-    const b = { deep: "#140A33", mid: "#46239A", hi: "#A78BFA", rim: "#7C3AED", sun: "#FFC27A" };
+    const a = PALETTES.violet, b = PALETTES.dusk;
     palCache = ["deep", "mid", "hi", "rim", "sun"].map((k) => [hex(a[k]), hex(b[k])]);
   }
   const q = Math.round(e * 100) / 100;

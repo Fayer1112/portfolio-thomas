@@ -15,7 +15,7 @@ export default function DemoDashboard() {
     <>
     {/* mêmes polices que le back-office */}
     {/* @ts-ignore precedence : hoisting React 19 */}
-    <link rel="stylesheet" href={"https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"} precedence="default" />
+    <link rel="stylesheet" href={"https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"} precedence="default" />
     <div className="aly"><div className="ama"><D demo projects={DEMO_PROJECTS} /></div></div>
     </>
   );

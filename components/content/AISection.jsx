@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Chapter from "./Chapter";
 
 /*
   Section IA : peu de texte, trois schémas.
@@ -64,11 +65,11 @@ function Loop() {
 export default function AISection() {
   return (
     <section className="sec ai" id="ia" aria-labelledby="ia-title" style={{ paddingTop: 0 }}>
-      <div className="seye rv">IA</div>
-      <h2 className="stit rv" id="ia-title">Jusqu'où je pousse l'IA.</h2>
+      <Chapter part={2} id="ia-title" title="Jusqu'où je pousse l'IA." story="Elle calcule vite. C'est moi qui décide.">
       <p className="ai-lead rv">
         Je la teste sur des cas réels de designer, je mesure, et je ne garde que ce qui fait gagner du temps sans baisser la qualité. Je me forme en continu, en pratiquant.
       </p>
+      </Chapter>
 
       {/* 1. Paliers */}
       <ol className="ai-levels rv" aria-label="Jusqu'où je pousse l'IA">
@@ -101,7 +102,7 @@ export default function AISection() {
       <figure className="ai-flow-wrap rv" aria-labelledby="ia-flow-t">
         <figcaption>
           <h3 className="ai-panel-t" id="ia-flow-t">Cas concret : un plugin Figma pour suivre l'état des écrans</h3>
-          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Utilisé par mon équipe projet et testé par 8 à 9 designers.</p>
+          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. L'IA de Figma l'a développé, et Claude m'a servi à préparer le plan d'action, les tests et les prochaines versions. Créé d'abord pour moi, puis partagé à la communauté design de la MAIF : plusieurs designers l'utilisent et me font des retours. Les développeurs, BA et PO y lisent les informations.</p>
         </figcaption>
         <ol className="ai-flow">
           {FLOW.map((f) => (
@@ -111,7 +112,23 @@ export default function AISection() {
             </li>
           ))}
         </ol>
+        <dl className="ai-ba">
+          <div>
+            <dt>Avant</dt>
+            <dd>Le ticket menait à la maquette, mais pas l'inverse. L'avancement se lisait dans les sections de pages Figma, du type « In progress » ou « Ready to dev ».</dd>
+          </div>
+          <div>
+            <dt>Depuis</dt>
+            <dd>Les développeurs et les BA savent qu'ils travaillent sur la dernière version. La passation entre designers est plus simple, surtout avec plusieurs projets en même temps.</dd>
+          </div>
+        </dl>
       </figure>
+
+      {/* 4. Le site lui-même comme terrain d'essai */}
+      <div className="ai-panel ai-site rv">
+        <h3 className="ai-panel-t">Autre terrain d'essai : ce portfolio</h3>
+        <p className="ai-flow-note">Je m'en sers pour apprendre sur un vrai produit. J'y automatise une partie de la fabrication, les scènes 3D sont calculées dans Blender, et un second agent IA contrôle le travail du premier. Les choix restent les miens.</p>
+      </div>
     </section>
   );
 }

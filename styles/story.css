@@ -1,0 +1,125 @@
+/* ═══ FIL CONDUCTEUR — en-têtes de chapitre et sonde (content/Chapter.jsx, space/Probe.jsx) ═══ */
+.ch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--sp-7);align-items:center;margin-bottom:var(--sp-7)}
+.ch-txt{display:flex;flex-direction:column;gap:var(--sp-4)}
+.ch-txt :is(.stit,.proj-lead,.ai-lead){margin:0}
+.ch-story{margin:0;font:500 var(--fs-4)/1.45 var(--font-text);color:var(--ink-1);max-width:34ch;text-wrap:pretty}
+/* la vue déborde de sa boîte et s'éteint avant son bord : aucun cadre visible */
+.probe{min-width:0;margin:0;position:relative;isolation:isolate}
+.probe-view{position:relative;height:clamp(280px,26vw,400px)}
+.probe-view canvas{position:absolute;top:-18%;left:calc(-1 * var(--grid-margin));width:calc(100% + 2 * var(--grid-margin));height:136%;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.probe-view::before{content:"";position:absolute;z-index:-1;inset:-34% calc(-1 * var(--grid-margin));pointer-events:none;background:radial-gradient(closest-side at 64% 56%,var(--glow-orange),transparent),radial-gradient(closest-side at 54% 52%,var(--glow-rose),transparent),radial-gradient(closest-side at 40% 46%,var(--glow-violet),transparent);-webkit-mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.7) 35%,rgba(0,0,0,.22) 68%,transparent);mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.7) 35%,rgba(0,0,0,.22) 68%,transparent)}
+.sec:nth-of-type(even) .probe-view::before{transform:scaleX(-1)}
+/* légende : la trajectoire en cinq points, puis ce que la pièce représente */
+.probe-cap{position:relative;margin-top:var(--sp-5);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2) var(--sp-4);font:500 var(--fs-3)/1.5 var(--font-text);color:var(--ink-1);text-align:center}
+.probe-path{display:flex;align-items:center}
+.probe-path i{position:relative;width:8px;height:8px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 1.5px var(--color-border-control)}
+.probe-path i + i{margin-left:24px}
+.probe-path i + i::before{content:"";position:absolute;right:calc(100% + 6px);top:3.5px;width:12px;height:1px;background:var(--color-border-control)}
+.probe-path .is-done{background:var(--ink-3);box-shadow:none}
+.probe-path .is-now{background:var(--brand-400);box-shadow:0 0 0 3px var(--space-0),0 0 0 4.5px var(--brand-400)}
+@media (max-width:1024px){
+  .ch{grid-template-columns:1fr;gap:var(--sp-5)}
+  .probe-view{height:clamp(210px,44vw,360px)}
+  .ch-story{max-width:46ch}
+}
+
+/* ═══ PLANS DE ROCHE — respirations en pleine largeur (space/RockBreak.jsx) ═══ */
+/* --k va de -1 (entrée par le bas) à 1 (sortie par le haut) ; sans script ou en mouvement réduit, il reste à 0 */
+.rock{--k:0;position:relative;z-index:1;height:max(45vw,320px);margin-block:calc(-1 * var(--sp-9)) 0;overflow:clip;pointer-events:none;-webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
+/* la roche reste opaque : un voile noir posé par-dessus la fond dans la page. Le masque n'agit que sur la bande déjà noire */
+.rock::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,13,1) 6%,rgba(8,9,13,0.93) 14.7%,rgba(8,9,13,0.74) 23.3%,rgba(8,9,13,0.5) 32%,rgba(8,9,13,0.26) 40.7%,rgba(8,9,13,0.07) 49.3%,rgba(8,9,13,0) 58%)}
+.rock img{position:absolute;inset:0 -4%;width:108%;max-width:none;height:100%;object-fit:cover;object-position:50% 100%}
+.rock-back{position:absolute;inset:0;isolation:isolate;transform:translateY(calc(2% + (var(--k) + 1) * 5%))}   /* toujours vers le bas : vers le haut, le sommet des blocs serait coupé */
+.rock-chaud{mix-blend-mode:screen;opacity:calc(.55 + var(--k) * .45)}
+.rock .rock-devant{transform:translateY(calc(var(--k) * -10%)) scale(1.04);transform-origin:50% 100%}
+.rock + .sec{padding-top:var(--sp-5)}
+body.tl-countdown .rock{filter:brightness(.4)}
+
+/* ═══ LISIBILITÉ — le décor ne passe jamais devant la lecture ═══ */
+/* passé le hero, le soleil traverse derrière des textes : il baisse pour garder au moins 4,5:1 */
+body:not(.tl-countdown,.bht-active):has(.nav.sc) .sun-behind{opacity:.25}
+.sun-layer{transition:opacity var(--dur-4) var(--ease-standard)}
+.stit,.ch-story,.bridge{text-wrap:balance}
+.xp-lead,.proj-lead,.ai-lead{text-wrap:pretty}
+.dh-svg{display:block}.dh-mini{display:none}
+@media (max-width:768px){
+  /* une seule ligne d'actions flottantes : le bouton au centre, la mission réduite à son anneau */
+  .mp{bottom:20px;right:var(--grid-margin)}
+  .mp-pill{padding:3px;gap:0}
+  .mp-pill-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dh-svg{display:none}
+  .dh-mini{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5) var(--grid-gutter);padding:var(--sp-2)}
+  .dh-mini h3{margin:0 0 var(--sp-2);font:600 var(--fs-4)/1.3 var(--font-text);color:var(--ink-1)}
+  .dh-mini ul{list-style:none;margin:0;padding:0;font:400 var(--fs-3)/1.8 var(--font-text);color:var(--ink-2)}
+  .dh-mini p{grid-column:1 / -1;margin:0;padding-top:var(--sp-4);border-top:1px solid var(--line-2);font:400 var(--fs-2)/1.6 var(--font-text);color:var(--ink-2)}
+  .dh-mini strong{display:block;font:600 var(--fs-4)/1.4 var(--font-text);color:var(--ink-1)}
+  .pm-ai-lbl{font-size:17px}
+}
+
+/* ── Cartes projet compactes : deux rangées visibles sur un écran de portable ── */
+.pm-img{aspect-ratio:2/1}
+.pm-body,.po .pm-body,.po .pm-card-ai .pm-body{padding:var(--sp-4) var(--sp-4) var(--sp-5);gap:var(--sp-2)}
+.pm-title{font-size:20px}
+.po{gap:var(--sp-5) var(--grid-gutter)}
+@media (min-width:1025px){
+  .po-orbit .po-tl{grid-column:3 / span 4}
+  .po-orbit .po-tr{grid-column:7 / span 4}
+  .po-orbit .po-l{grid-column:2 / span 4}
+  .po-orbit .po-r{grid-column:8 / span 4}
+  .po-orbit .po-bl{grid-column:3 / span 4}
+  .po-orbit .po-br{grid-column:7 / span 4}
+  .po-orbit .po-bc{grid-column:5 / span 4}
+}
+
+/* ── Contact : l'ordinateur posé sur la roche, en pleine largeur derrière les questions ── */
+.is-compact .term-in{padding:18px 20px;font-size:14.5px;gap:6px}
+.is-compact .term-opt{display:none}
+.is-compact .term-row{grid-template-columns:62px minmax(0,1fr);gap:10px}
+.is-compact .term-row dt::after{content:none}
+.is-tiny .term-in{padding:12px 14px;font-size:14px}
+.is-tiny .term-wide{display:none}
+.is-tiny .term-row{grid-template-columns:50px minmax(0,1fr);gap:8px}
+@media (min-width:1025px){
+  #contact{--scene:clamp(1200px,112vw,2160px);position:relative;overflow:clip;padding-bottom:0}
+  .contact-layout{position:static;min-height:calc(var(--scene) * .535);align-items:start}
+  .contact-layout>.term{grid-column:1 / -1;position:absolute;left:max(calc(50% - 50vw),calc(50% - var(--scene) / 2));bottom:0;width:var(--scene);z-index:0}
+  .term-scene::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(transparent,var(--space-0))}
+  .contact-layout>.cf{position:relative;z-index:1;margin-bottom:var(--sp-10)}
+}
+/* écran plus large que la scène : ses bords se fondent dans le noir */
+@media (min-width:1700px){
+  .contact-layout{min-height:calc(var(--scene) * .5)}
+  .contact-layout>.term{bottom:calc(var(--scene) * -.05)}
+}
+@media (min-width:1950px){
+  .contact-layout>.term{-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+  .contact-layout>.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,13,1) 3%,rgba(8,9,13,0.93) 4.8%,rgba(8,9,13,0.74) 6.7%,rgba(8,9,13,0.5) 8.5%,rgba(8,9,13,0.26) 10.3%,rgba(8,9,13,0.07) 12.2%,rgba(8,9,13,0) 14%,rgba(8,9,13,0) 86%,rgba(8,9,13,0.07) 87.8%,rgba(8,9,13,0.26) 89.7%,rgba(8,9,13,0.5) 91.5%,rgba(8,9,13,0.74) 93.3%,rgba(8,9,13,0.93) 95.2%,rgba(8,9,13,1) 97%)}
+}
+@media (max-width:1024px){
+  .contact-layout>.term{width:min(100vw,900px);margin:calc(-1 * var(--sp-6)) auto 0;left:50%;transform:translateX(-50%);justify-self:start;overflow:clip;
+    -webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
+  .contact-layout>.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,9,13,1) 5%,rgba(8,9,13,0.93) 9.2%,rgba(8,9,13,0.74) 13.3%,rgba(8,9,13,0.5) 17.5%,rgba(8,9,13,0.26) 21.7%,rgba(8,9,13,0.07) 25.8%,rgba(8,9,13,0) 30%)}
+}
+/* scène plus étroite que l'écran : les côtés se fondent aussi */
+@media (min-width:901px) and (max-width:1024px){
+  .contact-layout>.term{-webkit-mask-image:linear-gradient(#000 95%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(#000 95%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+  .contact-layout>.term::after{background:linear-gradient(0deg,rgba(8,9,13,1) 5%,rgba(8,9,13,0.93) 9.2%,rgba(8,9,13,0.74) 13.3%,rgba(8,9,13,0.5) 17.5%,rgba(8,9,13,0.26) 21.7%,rgba(8,9,13,0.07) 25.8%,rgba(8,9,13,0) 30%),linear-gradient(90deg,rgba(8,9,13,1) 3%,rgba(8,9,13,0.93) 4.8%,rgba(8,9,13,0.74) 6.7%,rgba(8,9,13,0.5) 8.5%,rgba(8,9,13,0.26) 10.3%,rgba(8,9,13,0.07) 12.2%,rgba(8,9,13,0) 14%,rgba(8,9,13,0) 86%,rgba(8,9,13,0.07) 87.8%,rgba(8,9,13,0.26) 89.7%,rgba(8,9,13,0.5) 91.5%,rgba(8,9,13,0.74) 93.3%,rgba(8,9,13,0.93) 95.2%,rgba(8,9,13,1) 97%)}
+}
+@media (max-width:768px){
+  .contact-layout>.term{width:100vw}
+  .term-scene{--w:max(112%,430px);width:var(--w);margin-left:calc((100% - var(--w)) / 2)}
+}
+/* téléphone et tablette : le badge Mission s'efface tant que les questions sont à l'écran, il couvrait les réponses */
+@media (max-width:1024px){
+  .mp{transition:opacity var(--dur-3) var(--ease-standard),visibility var(--dur-3)}
+  body.cf-in .mp{opacity:0;visibility:hidden}
+}
+/* la flèche des cartes se voit sans survol : elles s'ouvrent, et ça doit se comprendre tout de suite */
+.pm-card .pcard-arr{opacity:1;transform:none;background:rgba(8,9,13,.78);border:1px solid var(--line-2);transition:background-color var(--dur-2) var(--ease-standard),border-color var(--dur-2) var(--ease-standard)}
+.pm-card:is(:hover,:focus-visible) .pcard-arr{background:var(--brand-600);border-color:var(--brand-600)}
+
+/* ── Hero : la planète a maintenant du relief et passe derrière le texte ; voile plus dense, le bas reste en pleine lumière ── */
+@media (min-width:769px){
+  .hero-scrim{width:min(1120px,96vw);height:430px;bottom:-30px;background:radial-gradient(ellipse at 50% 46%,rgba(8,9,13,.8) 0%,rgba(8,9,13,.66) 48%,rgba(8,9,13,.3) 66%,transparent 80%)}
+}

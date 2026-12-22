@@ -7,8 +7,10 @@ import React, { useEffect, useRef } from "react";
   éclairés par LA lumière du site (le soleil, en haut à droite). Ombre de l'anneau
   sur la planète et de la planète sur l'anneau.
 
-  Surface : texture équirectangulaire cuite dans Blender si `texture` est fourni
-  (2:1, raccord gauche/droite), sinon bandes procédurales dans la palette de marque.
+  Surface et anneau : une texture en niveaux de gris cuite avec les mêmes bruits et le même
+  profil de cratère que les roches du site (public/3d/planete), quatre bandes superposées :
+  pente est-ouest, pente nord-sud, couleur du sol, matière de l'anneau (angle × rayon).
+  Deux lumières, comme sur les roches : violette à droite, chaude à gauche.
   Rotation propre : 1 tour en `period` secondes. Parallaxe : souris + scroll, amortie.
   Mouvement réduit / pas de WebGL : une seule image fixe, rien ne bouge.
   En pause hors écran et onglet caché.
@@ -27,38 +29,31 @@ uniform float uRot;      // rotation propre (radians)
 uniform float uTilt;     // inclinaison de l'axe / de l'anneau (radians)
 uniform float uView;     // élévation de la caméra (radians)
 uniform float uRing;     // 0 ou 1
-uniform float uHasTex;
 uniform sampler2D uTex;
-uniform vec3 uLight;     // direction vers le soleil (normalisée)
-uniform vec3 cDeep; uniform vec3 cMid; uniform vec3 cHi; uniform vec3 cRim; uniform vec3 cSun;
+uniform float uRelief;   // force du relief
+uniform vec3 uLight;     // lumière principale, violette (normalisée)
+uniform vec3 uWarm;      // seconde lumière, chaude, à l'opposé
+uniform vec3 cDeep; uniform vec3 cMid;   // sol sombre, sol clair
+uniform vec3 cHi; uniform vec3 cRim; uniform vec3 cSun;   // lumière principale, contre-jour, lumière chaude
 uniform float uScale;    // rayon de la planète en unités écran
 uniform float uBody;     // 1 : planète visible ; 0 : anneau seul (la planète du hero vient s'y loger)
 uniform float uHole;     // la sphère, même invisible, masque l'arrière de l'anneau (0..1)
 uniform float uRingVis;  // opacité de l'anneau (0 : seule son ombre est portée)
 uniform float uShadow;   // force de l'ombre de l'anneau sur la planète
 
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
-
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}
 mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0,-s,c,0,0,0,1);}
 
-vec3 surface(vec3 q){
-  // q : point sur la sphère, repère de la planète (axe = y)
-  float lon=atan(q.z,q.x)+uRot, lat=asin(clamp(q.y,-1.,1.));
-  if(uHasTex>.5){
-    vec2 uv=vec2(fract(lon/6.2831853),.5-lat/3.1415926);
-    return texture2D(uTex,uv).rgb;
-  }
-  // bandes de géante gazeuse, turbulence douce qui se déplace avec la rotation
-  vec2 w=vec2(cos(lon),sin(lon));
-  float t=fbm(vec2(lat*9.,0.)+w*1.6+fbm(w*2.2+lat*3.)*1.3);
-  float b=sin(lat*14.+t*4.)*.5+.5;
-  vec3 c=mix(cDeep,cMid,smoothstep(.15,.85,b));
-  c=mix(c,cHi,smoothstep(.72,1.,t)*.55);
-  return c;
+// bande k de l'atlas ; on s'écarte des bords pour ne pas lire la bande voisine
+float band(float u,float y,float k){return texture2D(uTex,vec2(u,(clamp(y,.006,.994)+k)*.25)).r;}
+float slope(float t){float x=clamp(2.*t-1.,-.985,.985);return .55*log((1.+x)/(1.-x));}
+// longitude sans couture : on garde la version dont la dérivée est continue
+float wrapU(float x){
+  float a=fract(x);
+  #ifdef GL_OES_standard_derivatives
+  float b=fract(x+.5)-.5; a=fwidth(a)<=fwidth(b)+1e-5?a:b;
+  #endif
+  return a;
 }
 
 void main(){
@@ -66,7 +61,7 @@ void main(){
   // caméra orthographique légèrement plongeante
   mat3 cam=rx(uView);
   vec3 ro=cam*vec3(uv,-6.), rd=cam*vec3(0,0,1);
-  mat3 tilt=rz(uTilt);
+  mat3 tilt=rz(uTilt), mat3T=rz(-uTilt);
   vec3 nrm=tilt*vec3(0,1,0);          // normale de l'anneau = axe de la planète
   vec3 L=normalize(uLight);
 
@@ -90,39 +85,47 @@ void main(){
   if(tS<1e8){
     vec3 p=ro+rd*tS, N=normalize(p);
     if(d<=0.) N=normalize(ro+rd*(-b));
-    vec3 q=transpose3(tilt)*N;
-    vec3 base=surface(q);
-    float diff=max(dot(N,L),0.);
-    float term=smoothstep(-.08,.35,dot(N,L));
-    // ombre de l'anneau sur la planète
+    vec3 q=mat3T*N;
+    float lo=atan(q.z,q.x), la=asin(clamp(q.y,-1.,1.));
+    float u=wrapU((lo+uRot)/6.2831853), y=.5-la/3.1415926;
+    float g=band(u,y,2.);
+    // relief : la normale suit les pentes du sol
+    vec3 E=vec3(-sin(lo),0.,cos(lo)), No=vec3(-sin(la)*cos(lo),cos(la),-sin(la)*sin(lo));
+    vec3 M=tilt*normalize(q-(E*slope(band(u,y,0.))+No*slope(band(u,y,1.)))*uRelief);
+    vec3 base=mix(cDeep*cDeep,cMid*cMid,smoothstep(.22,.92,g))*(.55+.9*g);
+    float nl=dot(N,L), nw=dot(N,uWarm);
+    float key=max(dot(M,L),0.)*smoothstep(-.06,.16,nl);
+    float warm=max(dot(M,uWarm),0.)*smoothstep(-.06,.2,nw);
+    // ombre de l'anneau sur la planète : elle suit ses sillons
     float sh=1.;
     if(uRing>.5){ float dn=dot(L,nrm); if(abs(dn)>1e-4){ float t=-dot(p,nrm)/dn; vec3 s=p+L*t; float r=length(s);
-      if(t>0.) sh=1.-.55*uShadow*smoothstep(1.35-.02,1.35+.02,r)*(1.-smoothstep(2.35-.02,2.35+.02,r)); } }
-    vec3 lit=base*(.06+1.15*diff*sh)*mix(vec3(1.),cSun,.35*term);
-    float fres=pow(1.-max(dot(N,-rd),0.),3.);
-    lit+=cRim*fres*(.35+.65*smoothstep(-.4,.4,dot(N,-L)*.5+.5))*.9;   // atmosphère, contre-jour violet
-    lit+=cSun*fres*term*.25;
+      if(t>0.) sh=1.-.8*uShadow*smoothstep(1.35,1.42,r)*(1.-smoothstep(2.3,2.35,r)); } }
+    vec3 lit=base*(cHi*cHi*key*sh*2.6+cSun*cSun*warm*1.25+cRim*cRim*.035);
+    float fres=pow(1.-max(dot(N,-rd),0.),4.);
+    lit+=cRim*cRim*fres*smoothstep(-.35,.5,nl)*.75+cSun*cSun*fres*smoothstep(0.,.7,nw)*.22;   // liseré de contre-jour
+    lit=sqrt(lit/(1.+lit*.35));
     planet=vec4(lit,1.)*cov;
   }
   vec4 ring=vec4(0.);
   if(tR<1e8){
     float r=length(pR);
-    float k=(r-1.35)/1.;
-    // fines bandes atténuées quand elles deviennent plus fines qu'un pixel (anneau vu par la tranche)
+    float k=r-1.35;
+    vec3 qr=mat3T*pR;
+    // chaque orbite tourne à sa vitesse : l'intérieur va un peu plus vite
+    float a=k>0.&&k<1.?band(wrapU((atan(qr.z,qr.x)+uRot*.35)/6.2831853),k,3.):0.;
     float fw=px*3.;
     #ifdef GL_OES_standard_derivatives
     fw=fwidth(k);
     #endif
-    float amp=clamp(1.-fw*48./3.1415926,0.,1.);
-    float bands=.55+.45*amp*sin(k*48.+n(vec2(k*22.,0.))*5.);
     float e=max(fw,.004);
-    float a=smoothstep(0.,max(.06,e*1.5),k)*smoothstep(1.,min(.86,1.-e*1.5),k)*(.35+.5*bands);
-    a*=1.-.85*smoothstep(.42-e,.42+e,k)*(1.-smoothstep(.47-e,.47+e,k));   // division de Cassini
-    vec3 rc=mix(cMid,cHi,bands);
+    a*=smoothstep(0.,max(.03,e*1.5),k)*smoothstep(1.,min(.97,1.-e*1.5),k);
     // ombre de la planète sur l'anneau
     float bb=dot(pR,L); float Ds=sqrt(max(dot(pR,pR)-bb*bb,0.));
-    float sh=(-bb>0.)?mix(.25,1.,smoothstep(1.-.025,1.+.025,Ds)):1.;
-    rc*= (.3+.9*sh)*mix(vec3(1.),cSun,.25);
+    float sh=(-bb>0.)?smoothstep(1.-.03,1.+.05,Ds):1.;
+    float side=smoothstep(-1.9,1.5,dot(pR,normalize(vec3(L.x,0.,L.z))));   // violet côté soleil, chaud à l'opposé
+    vec3 rc=mix(cDeep*cDeep,cMid*cMid,.45+.55*a)*(mix(cSun*cSun*.62,cHi*cHi*1.15,side)*(.05+.95*sh)*(.35+1.25*a));
+    rc=sqrt(rc);
+    a=min(1.,a*1.25);
     a*=uRingVis;
     ring=vec4(rc*a,a);
   }
@@ -131,14 +134,14 @@ void main(){
   float occ=planet.a*max(uBody,uHole);
   if(tR<tS){ col=ring+body*(1.-ring.a); } else { col=body+ring*(1.-occ); }
   gl_FragColor=col;
-}`.replace("transpose3(tilt)", "mat3(tilt[0][0],tilt[1][0],tilt[2][0],tilt[0][1],tilt[1][1],tilt[2][1],tilt[0][2],tilt[1][2],tilt[2][2])");
+}`;
 
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
-// Palettes alignées sur les tokens brand/energy
-const PALETTES = {
-  violet: { deep: "#1A0B45", mid: "#5B2BC2", hi: "#C4B5FD", rim: "#8B5CF6", sun: "#FFD29A" },
-  dusk:   { deep: "#140A33", mid: "#46239A", hi: "#A78BFA", rim: "#7C3AED", sun: "#FFC27A" },
+// Sol neutre, comme les roches ; la couleur vient des lumières (tons des tokens brand et energy)
+export const PALETTES = {
+  violet: { deep: "#33293D", mid: "#B3A4C0", hi: "#BBA2FF", rim: "#8B5CF6", sun: "#FF8B4A" },
+  dusk:   { deep: "#2C2336", mid: "#A596B3", hi: "#AE92FA", rim: "#7C3AED", sun: "#FF8240" },
 };
 
 // horloge commune : deux planètes de même période tournent en phase (raccord du vol hero → Présentation)
@@ -150,7 +153,7 @@ export const reducedMotion = () => typeof window !== "undefined" && !!window.mat
 export default function PlanetGL({
   className, style,
   ring = false, tilt = -0.24, view = 0.16, scale = 0.9,
-  period = 110, palette = "violet", texture,
+  period = 110, palette = "violet", detail = "fin",
   parallax = 10, scrollParallax = 0.06,
   fallback, onReady, label,
   driver, wake,
@@ -194,11 +197,12 @@ export default function PlanetGL({
     const pal = PALETTES[palette] || PALETTES.violet;
     gl.uniform3fv(U("cDeep"), hex(pal.deep)); gl.uniform3fv(U("cMid"), hex(pal.mid)); gl.uniform3fv(U("cHi"), hex(pal.hi));
     gl.uniform3fv(U("cRim"), hex(pal.rim)); gl.uniform3fv(U("cSun"), hex(pal.sun));
-    // soleil : en haut à droite, légèrement devant
-    const l = [0.78, 0.52, -0.12], ln = Math.hypot(...l);
-    gl.uniform3f(U("uLight"), l[0] / ln, l[1] / ln, l[2] / ln);
+    // lumière principale en haut à droite, légèrement devant ; la chaude rase le bord gauche
+    const dir = (k, v) => { const n = Math.hypot(...v); gl.uniform3f(U(k), v[0] / n, v[1] / n, v[2] / n); };
+    dir("uLight", [0.88, 0.3, -0.02]); dir("uWarm", [-0.94, -0.22, 0.04]);
+    gl.uniform1f(U("uRelief"), 1);
     gl.uniform1f(U("uTilt"), tilt); gl.uniform1f(U("uView"), view); gl.uniform1f(U("uRing"), ring ? 1 : 0);
-    gl.uniform1f(U("uScale"), scale); gl.uniform1f(U("uHasTex"), 0);
+    gl.uniform1f(U("uScale"), scale);
     gl.uniform1f(U("uBody"), 1); gl.uniform1f(U("uHole"), 0); gl.uniform1f(U("uRingVis"), 1); gl.uniform1f(U("uShadow"), 1);
     const ucache = {};
     const api = {
@@ -210,7 +214,9 @@ export default function PlanetGL({
     const uRes = U("uRes"), uRot = U("uRot");
 
     let alive = true, visible = false, raf = 0, drawn = false;
+    let ready = false;   // rien à l'écran tant que la texture n'est pas là
     const draw = (rot) => {
+      if (!ready) return;
       gl.viewport(0, 0, cv.width, cv.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(uRes, cv.width, cv.height);
@@ -219,20 +225,23 @@ export default function PlanetGL({
       if (!drawn) { drawn = true; wrap.classList.add("is-ready"); onReady?.(); }
     };
 
-    if (texture) {
-      const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
-      img.onload = () => {
-        if (!alive) return;
-        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.uniform1i(U("uTex"), 0); gl.uniform1f(U("uHasTex"), 1);
-        if (still) draw(0.9);
-      };
-      img.src = texture;
-    }
+    const img = new Image(); img.decoding = "async";
+    img.onload = () => {
+      if (!alive) return;
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      // l'anneau est vu presque par la tranche : le filtrage anisotrope garde ses sillons nets
+      const an = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      ready = true;
+      draw(0.9);
+    };
+    img.onerror = () => { cv.style.display = "none"; if (fbRef.current) fbRef.current.style.display = "block"; onReady?.(); };
+    img.src = `/3d/planete/surface-${detail === "fin" && !coarse ? 2048 : 1024}.webp`;
 
     const resize = () => {
       // surface douce : 1,5 suffit (44 % de pixels en moins qu'à 2) ; 1 sur écran tactile (GPU de téléphone)
@@ -283,7 +292,7 @@ export default function PlanetGL({
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ring, tilt, view, scale, period, palette, texture, parallax, scrollParallax]);
+  }, [ring, tilt, view, scale, period, palette, detail, parallax, scrollParallax]);
 
   return (
     <div ref={wrapRef} className={`planet-gl${className ? " " + className : ""}`} style={style} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>

@@ -255,19 +255,17 @@ function onClick(e) {
   push("outbound", { kind, host: host.slice(0, 60), from });
 }
 
-function onFocus(e) {
-  const t = e.target;
-  if (!t?.closest || !t.closest(".cform-wrap") || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-  if (sentOnce.has("form_start:" + session?.sid)) return;
-  sentOnce.add("form_start:" + loadSession().sid);
-  push("contact_form_start", {});
-}
-
 // ── API utilisée par le site ───────────────────────────────────────────────
 // Les appels historiques (onTrack) restent valides ; ceux que la délégation
 // de clics capte déjà sont ignorés pour ne pas compter deux fois.
 export function track(type, payload = {}) {
   if (type === "visit") return;
+  // parcours de contact commencé (première réponse) : une fois par visite
+  if (type === "contact_form_start") {
+    const key = "form_start:" + loadSession().sid;
+    if (sentOnce.has(key)) return;
+    sentOnce.add(key);
+  }
   if (type === "cta_click" && /_cv$/.test(payload.label || "")) return;
   // e-mail / LinkedIn (menu, terminal de contact…) : déjà comptés par la délégation de clics
   if (type === "contact_click" && /^(email|linkedin)(_|$)/.test(payload.label || "")) return;
@@ -313,7 +311,6 @@ export function initTracker() {
   window.addEventListener("scroll", () => { if (page) page.scroll = Math.max(page.scroll, scrollPct()); }, { passive: true });
 
   document.addEventListener("click", onClick, true);
-  document.addEventListener("focusin", onFocus, true);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") closePage(true); });
   window.addEventListener("pagehide", () => closePage(true));
 

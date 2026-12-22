@@ -218,7 +218,7 @@ export const RECOURS = {
   processSteps: [
     { num: "01", title: "Entretiens, ateliers et équipe cœur", desc: "Entretiens et ateliers avec les gestionnaires de sinistres. Une équipe cœur de 5 à 6 personnes, des représentants métier et un responsable de centre de gestion, donnait les retours métier tout au long du projet.", tools: ["Entretiens", "Ateliers"] },
     { num: "02", title: "Conception en agile", desc: "Conception et itération de plusieurs parcours avec l'équipe projet, livrés par lots.", tools: ["Figma", "Agile", "Jira"] },
-    { num: "03", title: "Suivi des écrans", desc: "Un plugin Figma que j'ai créé de ma propre initiative (version 0, octobre 2026) : statut de chaque écran, catégories masquables, lien Jira cliquable, commentaire, designer et date.", tools: ["Plugin Figma", "API Figma", "Jira"] },
+    { num: "03", title: "Suivi des écrans", desc: "Un plugin Figma que j'ai créé de ma propre initiative (version 0, octobre 2026), développé par l'IA de Figma à partir de mon besoin : statut de chaque écran, catégories masquables, lien Jira cliquable, commentaire, designer et date.", tools: ["Plugin Figma", "IA de Figma", "Claude", "Jira"] },
     { num: "04", title: "Plan DesignOps proposé", desc: "J'ai proposé un plan DesignOps : un tableau de bord Figma Make à 3 paliers, 4 ateliers et une comparaison avant/après, avec Plume, le design system de la DSI, comme référence.", tools: ["Figma Make", "Ateliers", "Plume"] },
   ],
   metrics: [
@@ -231,7 +231,7 @@ export const RECOURS = {
   tools: ["Figma", "Figma Make", "Jira"],
   plusValues: [
     "Mieux gérer les recours, pour que l'entreprise ne perde pas d'argent et que le sociétaire soit pris en charge plus vite et dans de meilleures conditions.",
-    "J'ai identifié un problème de suivi des écrans et j'ai construit l'outil moi-même, sur mon temps libre.",
+    "J'ai identifié un problème de suivi des écrans et j'ai conçu un plugin pour y répondre, sur mon temps libre, développé par l'IA de Figma.",
     "De ma propre initiative, j'ai mis en place de petites optimisations dans mon workflow de designer, pour livrer plus vite et garder du temps pour étudier les besoins des utilisateurs.",
     "J'ai enrichi Plume, le design system de la DSI.",
   ],
@@ -258,7 +258,7 @@ export function applyContent(projects = []) {
 // ── Parcours ─────────────────────────────────────────────────────────────────
 // Le CV donne le détail daté ; ici, une trajectoire courte et ce que chaque étape m'a apporté.
 export const EDUCATION = [
-  { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris, spécialisation Design Ops", main: true },
+  { year: "2022 – 2024", title: "Mastère Lead Designer UX/UI", school: "Digital Campus Paris", main: true },
   { year: "2021 – 2022", title: "Bachelor Designer UX/UI", school: "Digital Campus Paris" },
   { year: "2019 – 2021", title: "BTS SIO", school: "Lycée St-Vincent, Senlis : développement full stack React et Node.js" },
   { year: "2016 – 2019", title: "Bac STI2D", school: "Lycée Jean Monnet : Arduino et électronique" },
