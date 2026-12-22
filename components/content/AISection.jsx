@@ -102,7 +102,7 @@ export default function AISection() {
       <figure className="ai-flow-wrap rv" aria-labelledby="ia-flow-t">
         <figcaption>
           <h3 className="ai-panel-t" id="ia-flow-t">Cas concret : un plugin Figma pour suivre l'état des écrans</h3>
-          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Utilisé par mon équipe projet et testé par 8 à 9 designers.</p>
+          <p className="ai-flow-note">Mission MAIF. Lancé de ma propre initiative, sur mon temps libre. Je l'utilise sur les maquettes, et les développeurs, BA et PO y lisent les informations. Testé par 8 à 9 designers.</p>
         </figcaption>
         <ol className="ai-flow">
           {FLOW.map((f) => (
@@ -112,7 +112,23 @@ export default function AISection() {
             </li>
           ))}
         </ol>
+        <dl className="ai-ba">
+          <div>
+            <dt>Avant</dt>
+            <dd>Le ticket menait à la maquette, mais pas l'inverse. L'avancement se lisait dans les sections de pages Figma, du type « In progress » ou « Ready to dev ».</dd>
+          </div>
+          <div>
+            <dt>Depuis</dt>
+            <dd>Les développeurs et les BA savent qu'ils travaillent sur la dernière version. La passation entre designers est plus simple, surtout avec plusieurs projets en même temps.</dd>
+          </div>
+        </dl>
       </figure>
+
+      {/* 4. Le site lui-même comme terrain d'essai */}
+      <div className="ai-panel ai-site rv">
+        <h3 className="ai-panel-t">Autre terrain d'essai : ce portfolio</h3>
+        <p className="ai-flow-note">Je m'en sers pour apprendre sur un vrai produit. J'y automatise une partie de la fabrication, les scènes 3D sont calculées dans Blender, et un second agent IA contrôle le travail du premier. Les choix restent les miens.</p>
+      </div>
     </section>
   );
 }

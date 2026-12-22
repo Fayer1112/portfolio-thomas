@@ -1,27 +1,22 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import FrameSequence from "./FrameSequence";
-import { rocketPose, rocketTransform } from "./blackHoleRocket";
 
 /*
-  Trou noir — transition de chapitre après Projets (rendu Blender, 120 images).
-  1. Approche : tant qu'il entre dans l'écran, il vient vers nous (échelle 0,6 → 1),
-     halo violet diffus qui respire. Rien n'est piloté image par image par le scroll.
+  Trou noir : transition de chapitre après Projets.
+  Deux vidéos calculées image par image, avec la même caméra :
+  - veille.mp4 : le disque tourne en boucle (6 s, sans raccord visible) tant qu'il est à l'écran ;
+  - passage.mp4 : la fusée arrive de près, s'éloigne, se fait capturer, orbite de plus en plus vite,
+    s'étire et franchit l'horizon ; on traverse à sa suite et elle ressort vers le bas de l'écran.
+  Les lumières sont réellement courbées et les vitesses suivent la chute libre : rien n'est linéaire.
+  1. Approche : tant qu'il entre dans l'écran, il vient vers nous (échelle 0,58 → 1).
   2. Déclenché (en descendant seulement) : quand sa section est bien à l'écran, on la cadre,
-     on retient la descente, on attend que toutes les images soient décodées, puis la séquence
-     COMPLÈTE se joue seule (4,4 s). La fusée arrive par la gauche, plonge dans le trou noir,
-     traverse le tunnel et ressort vers le bas de l'écran.
+     on retient la descente et le passage se joue (5 s).
      Le visiteur n'est jamais enfermé : remonter ou cliquer dans le menu annule la lecture.
   3. Fin de lecture : le scroll est rendu, glissement doux vers la section suivante.
-  4. Retour : si on remonte, sens inverse plus court (1,1 s), sans blocage ni glissement imposé.
-     Un saut demandé par le menu traverse la section sans relancer l'animation.
-  Mouvement réduit : image fixe, pas de lecture automatique, rien n'est bloqué.
+  4. Retour : si on remonte, on retrouve le disque qui tourne, sans blocage.
+  Mouvement réduit, ou lecture refusée par le navigateur : image fixe, rien n'est bloqué.
 */
-const COUNT = 120;
-const FWD_MS = 4400, REV_MS = 1100;
-const READY_TIMEOUT_MS = 3000; // au-delà, on lance quand même avec les images déjà prêtes
-// Courbe douce (sinusoïdale) : départ et arrivée en douceur, sans à-coup au milieu
-const easeInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const READY_TIMEOUT_MS = 3000; // au-delà, on n'impose pas l'attente : on laisse passer le visiteur
 const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
 
 const UP_KEYS = new Set(["PageUp", "ArrowUp", "Home"]);
@@ -71,159 +66,138 @@ function createScrollLock(onEscape) {
   };
 }
 
+const PLAYED_KEY = "tl_bh_played";
+const NAV_JUMP_MS = 1800;
+
 export default function BlackHole() {
   const wrapRef = useRef(null);
   const stageRef = useRef(null);
-  const seqRef = useRef(null);
-  const rocketRef = useRef(null);
-  const [mobile, setMobile] = useState(false);
-  useEffect(() => { setMobile(!!window.matchMedia?.("(max-width:768px)").matches); }, []);
+  const idleRef = useRef(null);
+  const runRef = useRef(null);
+  // null au premier rendu : le bon format n'est connu que dans le navigateur, on ne charge rien avant
+  const [dir, setDir] = useState(null);
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    setReduce(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setDir(window.matchMedia?.("(max-aspect-ratio: 4/5)").matches ? "/3d/trou-noir/haut" : "/3d/trou-noir/large");
+  }, []);
+
+  // Chargement quand la section approche ; la veille ne tourne que si elle est visible
+  useEffect(() => {
+    const wrap = wrapRef.current, idle = idleRef.current, run = runRef.current;
+    if (!dir || reduce || !wrap || !idle || !run) return;
+    let visible = false;
+    const spin = () => { if (visible) idle.play().catch(() => {}); else idle.pause(); };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      idle.preload = run.preload = "auto"; idle.load(); run.load();
+      spin(); // load() annule une lecture déjà demandée : arrivée directe sur la section
+    }, { rootMargin: "200% 0px" });
+    const seen = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting; spin();
+    });
+    near.observe(wrap); seen.observe(wrap);
+    return () => { near.disconnect(); seen.disconnect(); };
+  }, [dir, reduce]);
 
   useEffect(() => {
-    const wrap = wrapRef.current, stage = stageRef.current, rocket = rocketRef.current;
-    if (!wrap || !stage) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    let phase = "approach"; // approach | arm | fwd | done | rev
+    const wrap = wrapRef.current, stage = stageRef.current, run = runRef.current;
+    if (!dir || !wrap || !stage) return;
+    let phase = "approach"; // approach | arm | fwd | done
     // Une seule lecture par visite : mémorisée pour l'onglet (une nouvelle visite = un nouvel onglet)
-    const PLAYED_KEY = "tl_bh_played";
     let played = false;
     try { played = sessionStorage.getItem(PLAYED_KEY) === "1"; } catch {}
     const markPlayed = () => { played = true; try { sessionStorage.setItem(PLAYED_KEY, "1"); } catch {} };
-    let p = 0, raf = 0, from = 0, to = 0, t0 = 0, dur = 0;
+    let raf = 0;
     // Saut demandé par le menu : on laisse passer le défilement sans redéclencher l'animation
     let navJumpUntil = 0;
-    const NAV_JUMP_MS = 1800;
-    // Le visiteur reprend la main (remonte ou clique dans le menu) : on arrête tout, sans glissement
-    const escape = (why) => {
-      cancelAnimationFrame(raf); raf = 0;
-      lock.unlock();
-      stage.classList.remove("is-playing", "is-rev");
-      if (why === "up") { phase = "approach"; stage.classList.remove("is-done"); setP(0); }
-      else { phase = "done"; stage.classList.add("is-done"); setP(1); markPlayed(); }
+    const show = (p) => {
+      phase = p;
+      stage.classList.toggle("is-playing", p === "arm" || p === "fwd");
+      stage.classList.toggle("is-run", p === "fwd" || p === "done");
+      stage.classList.toggle("is-done", p === "done");
     };
-    const lock = createScrollLock(escape);
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; lock.unlock(); run?.pause(); };
+    // Le visiteur reprend la main (remonte ou clique dans le menu) : on arrête tout, sans glissement
+    const lock = createScrollLock((why) => {
+      stop();
+      if (why === "nav") markPlayed();
+      show("approach");
+    });
     const onNavClick = (e) => { if (e.target?.closest?.(".nav,.nmob")) navJumpUntil = performance.now() + NAV_JUMP_MS; };
     document.addEventListener("click", onNavClick, true);
-    let size = { w: stage.clientWidth, h: stage.clientHeight };
 
-    const placeRocket = (v) => {
-      if (!rocket) return;
-      const pose = rocketPose(v);
-      rocket.style.opacity = pose.o.toFixed(3);
-      if (pose.o > 0) rocket.style.transform = rocketTransform(pose, size.w, size.h, rocket.offsetHeight);
+    // Fin de lecture : on glisse vers la section suivante, sauf si le visiteur est déjà parti ailleurs
+    const glide = () => {
+      const r = wrap.getBoundingClientRect(), vh = window.innerHeight, next = wrap.nextElementSibling;
+      if (!next || r.bottom < vh * 0.15 || r.top > vh * 0.85) return;
+      const nav = document.querySelector(".nav")?.offsetHeight || 0;
+      window.scrollTo({ top: window.scrollY + next.getBoundingClientRect().top - nav, behavior: "smooth" });
     };
-    const setP = (v) => {
-      p = v;
-      seqRef.current?.setProgress(v);
-      stage.classList.toggle("tun", v > 0.58);
-      stage.style.setProperty("--bhp", v.toFixed(3));
-      placeRocket(v);
+    const finish = () => { if (phase !== "fwd") return; stop(); show("done"); markPlayed(); glide(); };
+    // Lecture impossible (réseau trop lent, économie d'énergie) : on rend la main tout de suite
+    const giveUp = () => { stop(); show("approach"); markPlayed(); };
+
+    const play = () => {
+      run.currentTime = 0;
+      run.play().then(() => {
+        if (phase !== "arm") { run.pause(); return; }
+        show("fwd");
+      }, () => { if (phase === "arm") giveUp(); });
     };
-    // Fin de lecture : on glisse en douceur vers la section suivante (aller) ou précédente (retour).
-    // Pas de glissement si la section a déjà quitté l'écran (l'utilisateur est parti ailleurs).
-    const glide = (down) => {
-      const r = wrap.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < vh * 0.15 || r.top > vh * 0.85) return;
-      if (down) {
-        const next = wrap.nextElementSibling;
-        const nav = document.querySelector(".nav")?.offsetHeight || 0;
-        if (next) window.scrollTo({ top: window.scrollY + next.getBoundingClientRect().top - nav, behavior: "smooth" });
-      } else {
-        // retour : on remonte jusqu'à ce que la section précédente remplisse l'écran
-        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - vh), behavior: "smooth" });
-      }
-    };
-    const finish = (skipGlide) => {
-      raf = 0;
-      lock.unlock();
-      if (phase === "fwd") { phase = "done"; stage.classList.remove("is-playing"); stage.classList.add("is-done"); markPlayed(); if (!skipGlide) glide(true); }
-      // retour (on remonte) : jamais de glissement imposé, le visiteur garde la main
-      else { phase = "approach"; stage.classList.remove("is-playing", "is-rev", "is-done"); setP(0); onScroll(); }
-    };
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      setP(from + (to - from) * easeInOut(t));
-      if (t < 1) raf = requestAnimationFrame(step); else finish();
-    };
-    const play = (dir) => {
-      cancelAnimationFrame(raf);
-      phase = dir; from = p; to = dir === "fwd" ? 1 : 0;
-      dur = (dir === "fwd" ? FWD_MS : REV_MS) * Math.max(0.25, Math.abs(to - from));
-      t0 = performance.now();
-      stage.classList.remove("is-done");
-      stage.classList.add("is-playing");
-      stage.classList.toggle("is-rev", dir === "rev");
-      raf = requestAnimationFrame(step);
-    };
-    // Aller : on cadre la section, on bloque, et on attend que les images soient décodées
-    // (une lecture qui démarre sur des images manquantes, c'est ce qui donnait des saccades).
     const arm = () => {
-      cancelAnimationFrame(raf);
-      phase = "arm";
+      show("arm");
       lock.lock();
-      stage.classList.remove("is-done", "is-rev");
-      stage.classList.add("is-playing");
-      const top = window.scrollY + wrap.getBoundingClientRect().top;
-      if (Math.abs(wrap.getBoundingClientRect().top) > 2) window.scrollTo({ top, behavior: "smooth" });
+      const top = wrap.getBoundingClientRect().top;
+      if (Math.abs(top) > 2) window.scrollTo({ top: window.scrollY + top, behavior: "smooth" });
       const start = performance.now();
       const wait = (now) => {
-        const ready = (seqRef.current?.loaded() ?? 1) >= 1;
-        if (ready || now - start > READY_TIMEOUT_MS) play("fwd");
+        if (run.readyState >= 4) { raf = 0; play(); }
+        else if (now - start > READY_TIMEOUT_MS) giveUp();
         else raf = requestAnimationFrame(wait);
       };
       raf = requestAnimationFrame(wait);
     };
 
     let lastY = window.scrollY;
-    function onScroll() {
+    const onScroll = () => {
       const r = wrap.getBoundingClientRect(), vh = window.innerHeight;
-      const goingUp = window.scrollY < lastY, goingDown = window.scrollY > lastY; lastY = window.scrollY;
+      const goingDown = window.scrollY > lastY; lastY = window.scrollY;
       // approche : 0 quand le haut de la section touche le bas de l'écran, 1 quand il touche le haut
-      const a = Math.min(1, Math.max(0, 1 - r.top / vh));
-      stage.style.setProperty("--bha", a.toFixed(3));
+      stage.style.setProperty("--bha", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(3));
       if (reduce) return;
-      if (played) {
-        // Lecture déjà faite : une fois la section hors de l'écran, on la remet sur l'image fixe
-        if ((r.bottom < 0 || r.top > vh) && p !== 0) { stage.classList.remove("is-done", "is-playing", "is-rev"); phase = "approach"; setP(0); }
-        return;
-      }
       const away = r.bottom < 0 || r.top > vh;
-      // Lecture verrouillée : seul un saut lointain (barre de défilement, lien externe) l'interrompt
-      if (lock.on && !away) return;
-      // Traversée rapide : la section sort de l'écran pendant la lecture → état final direct
-      if (away && (phase === "fwd" || phase === "rev" || phase === "arm")) {
-        cancelAnimationFrame(raf);
-        const past = r.bottom < 0;
-        phase = past ? "fwd" : "rev"; setP(past ? 1 : 0); finish(true);
+      if (away) {
+        // section sortie de l'écran, même en pleine lecture : on la remet sur la veille
+        if (phase !== "approach") { stop(); if (r.bottom < 0) markPlayed(); show("approach"); }
         return;
       }
-      if (away) return;
-      // section bien cadrée → lecture complète ; on remonte au-dessus → retour allégé
-      // depuis le retour, on ne relance l'aller que si l'on redescend vraiment
-      // L'aller ne se déclenche qu'en descendant, et jamais pendant un saut demandé par le menu
-      const navJump = performance.now() < navJumpUntil;
-      if (!navJump && goingDown && (phase === "approach" || phase === "rev") && r.top < vh * 0.2 && r.bottom > vh * 0.6) arm();
-      else if ((phase === "done" || phase === "fwd") && (r.top > vh * 0.45 || (goingUp && r.top < 0 && r.bottom > vh * 0.5))) play("rev");
-    }
-    const onResize = () => { size = { w: stage.clientWidth, h: stage.clientHeight }; placeRocket(p); onScroll(); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    // Déjà vue pendant cette visite : image fixe du trou noir, comme en mouvement réduit
-    setP(0); onScroll();
-    return () => {
-      cancelAnimationFrame(raf);
-      lock.unlock();
-      document.removeEventListener("click", onNavClick, true);
-      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onResize);
+      if (played || lock.on || phase !== "approach" || performance.now() < navJumpUntil) return;
+      if (goingDown && r.top < vh * 0.2 && r.bottom > vh * 0.6) arm();
     };
-  }, [mobile]);
+    run?.addEventListener("ended", finish);
+    const onError = () => { if (phase === "arm" || phase === "fwd") giveUp(); };
+    run?.addEventListener("error", onError);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      stop();
+      document.removeEventListener("click", onNavClick, true);
+      run?.removeEventListener("ended", finish); run?.removeEventListener("error", onError);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
+    };
+  }, [dir, reduce]);
 
   return (
     <div ref={wrapRef} className="bh" aria-hidden="true">
       <div ref={stageRef} className="bh-stage">
-        <div className="bh-halo"><span/><span/></div>
-        <FrameSequence key={mobile ? "m" : "d"} ref={seqRef} blend className="bh-seq" dir={mobile ? "/3d/black-hole-mobile" : "/3d/black-hole"} count={COUNT}/>
-        <div ref={rocketRef} className="bh-rocket"><img src="/3d/rocket.webp" alt="" width="264" height="600" draggable="false" decoding="async"/></div>
+        {dir && <img className="bh-v" src={`${dir}/fixe.webp`} alt="" loading="lazy" decoding="async"/>}
+        {dir && !reduce && <>
+          <video ref={idleRef} className="bh-v" src={`${dir}/veille.mp4`} muted loop playsInline preload="none" tabIndex={-1}/>
+          <video ref={runRef} className="bh-v bh-run" src={`${dir}/passage.mp4`} muted playsInline preload="none" tabIndex={-1}/>
+        </>}
       </div>
     </div>
   );

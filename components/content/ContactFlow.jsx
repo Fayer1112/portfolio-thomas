@@ -78,6 +78,14 @@ export default function ContactFlow({ onTrack, projects = [], onProject }) {
   const sent = status === "sent";
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  // signale que les questions sont à l'écran : sur téléphone, le badge Mission s'efface pour ne rien couvrir
+  useEffect(() => {
+    const el = formRef.current; if (!el) return;
+    const mark = (on) => document.body.classList.toggle("cf-in", on);
+    const io = new IntersectionObserver(([e]) => mark(e.isIntersecting));
+    io.observe(el);
+    return () => { io.disconnect(); mark(false); };
+  }, [sent]);
   useEffect(() => {
     if (!moved.current) return;
     const t = titleRef.current;

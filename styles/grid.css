@@ -260,8 +260,9 @@
 
 /* ── Terminal ── */
 .term{position:relative;min-width:0;pointer-events:none}
-.term-scene{position:relative}
-.term-img{width:100%;height:auto;display:block;user-select:none}
+.term-scene{position:relative;aspect-ratio:1}
+@media (min-width:1025px){.term-scene{aspect-ratio:12/7}}   /* cadrages des rendus : carré, puis large */
+.term-img{width:100%;height:100%;display:block;user-select:none}
 .term-screen{pointer-events:auto;position:absolute;left:0;top:0;transform-origin:0 0;border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 40%,rgba(30,22,8,.55),rgba(4,5,10,.0) 70%)}
 .term-in{position:relative;height:100%;padding:28px 40px 28px 30px;display:flex;flex-direction:column;justify-content:center;gap:8px;font:400 15px/1.45 var(--font-mono);color:var(--energy-300);text-shadow:0 0 6px rgba(255,190,110,.45)}
 .term-l{margin:0}
@@ -434,7 +435,7 @@
   .po-orbit .po-bc{grid-column:4 / span 6;grid-row:3}
   .po-n4{grid-template-rows:300px 180px 300px}
   .po-planet{grid-column:6 / span 2;grid-row:2;position:relative;display:flex;align-items:center;justify-content:center;z-index:0}
-  .po-planet .planet-gl{position:absolute;left:-25%;right:-25%;top:0;bottom:0;width:auto;height:auto}
+  .po-planet .planet-gl{position:absolute;left:-8%;right:-8%;top:0;bottom:0;width:auto;height:auto}
   .po-ring{position:absolute;left:50%;top:50%;width:min(150%,260px);aspect-ratio:1;height:auto;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
   .po-ring ellipse{fill:none;stroke:var(--brand-400);stroke-opacity:.3;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:2 6}
 }
@@ -521,3 +522,18 @@
   .pd-twocol{grid-template-columns:1fr;gap:var(--sp-5)}
   .pd-next{margin-left:var(--sp-5);margin-right:var(--sp-5)}
 }
+
+/* Partie IA : le site comme second terrain d'essai, sous le flux du plugin */
+.ai-site{margin-top:var(--grid-gutter);padding:var(--sp-7)}
+@media (max-width:1024px){.ai-site{padding:var(--sp-5)}}
+.ai-site .ai-panel-t{margin-bottom:var(--sp-2)}
+.ai-site .ai-flow-note{max-width:720px}
+
+/* Accroche, puis spécialité sur sa propre ligne */
+@media (min-width:769px){.hero-c .hero-desc{max-width:760px}.hero-c .hero-desc strong{display:block}}
+
+/* Plugin : avant / depuis, sous le flux */
+.ai-ba{display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gutter);margin:var(--sp-6) 0 0;padding-top:var(--sp-5);border-top:1px solid var(--line-2)}
+.ai-ba dt{font:600 var(--fs-2)/1.5 var(--font-text);color:var(--ink-1)}
+.ai-ba dd{margin:var(--sp-1) 0 0;font:400 var(--fs-2)/1.6 var(--font-text);color:var(--ink-2);max-width:56ch}
+@media (max-width:768px){.ai-ba{grid-template-columns:1fr;gap:var(--sp-4)}}

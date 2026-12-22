@@ -14,12 +14,12 @@ export const LINKEDIN = "https://www.linkedin.com/in/thomas--leloup/";
 
 // Coins de la dalle en fraction de l'image (haut gauche, haut droit, bas droit, bas gauche), relevés dans Blender
 const CORNERS = {
-  large: [[0.12431, 0.17293], [0.37956, 0.17315], [0.38377, 0.52152], [0.13723, 0.51568]],
-  serre: [[0.23296, 0.10789], [0.74068, 0.10704], [0.73268, 0.51752], [0.24147, 0.50138]],
+  large: [[0.12401, 0.16487], [0.37946, 0.16494], [0.38368, 0.51388], [0.13695, 0.50816]],
+  serre: [[0.23276, 0.09866], [0.74087, 0.09739], [0.73285, 0.50851], [0.24128, 0.49272]],
 };
 // Taille de référence de l'écran HTML avant projection. Quand la dalle est petite à l'écran,
 // on garde l'essentiel dans un écran plus petit : le texte ne descend jamais sous 12 px.
-const FULL = { w: 480, h: 380 }, COMPACT = { w: 320, h: 250 }, TINY = { w: 262, h: 212 };
+const FULL = { w: 480, h: 380 }, COMPACT = { w: 320, h: 250 }, TINY = { w: 250, h: 202 };
 
 // Homographie qui envoie le rectangle (0,0)-(w,h) sur 4 points quelconques
 function homography(w, h, pts) {
@@ -66,7 +66,7 @@ export function ContactBar({ onTrack }) {
 
 const ROWS = [
   { k: "Nom", v: "Thomas Leloup", short: true },
-  { k: "Poste", v: "Product Designer B2B", short: true },
+  { k: "Poste", v: "Product Designer, applications métier", short: true },
   { k: "LinkedIn", v: "in/thomas--leloup", href: LINKEDIN, ext: true, track: "linkedin_terminal" },
   { k: "E-mail", v: MAIL, href: "mailto:" + MAIL, track: "email_terminal" },
   { k: "Base", v: "Niort, région parisienne et mobilité nationale" },
@@ -108,11 +108,11 @@ export function Terminal({ onTrack }) {
       <picture>
         <source media="(min-width: 1025px)" srcSet="/3d/terminal/pc-1600.webp 1600w, /3d/terminal/pc-2400.webp 2400w" sizes="112vw"/>
         <img className="term-img" src="/3d/terminal/pc-m-1200.webp" srcSet="/3d/terminal/pc-m-760.webp 760w, /3d/terminal/pc-m-1200.webp 1200w"
-          sizes="(max-width: 768px) 120vw, 720px" alt="" aria-hidden="true" loading="lazy" decoding="async"/>
+          sizes="(max-width: 768px) 120vw, min(100vw, 900px)" alt="" aria-hidden="true" loading="lazy" decoding="async"/>
       </picture>
       <div className="term-screen" style={screen ? screen.style : { visibility: "hidden" }}>
         <div className="term-in">
-          <p className="term-l term-cmd" style={{ "--i": 0 }}><span aria-hidden="true">&gt; </span>recherche <span className="term-opt">--profil </span>"product designer"</p>
+          <p className="term-l term-cmd" style={{ "--i": 0 }}><span aria-hidden="true">&gt; </span><span className="term-wide">recherche </span><span className="term-opt">--profil </span>"product designer"</p>
           <p className="term-l term-dim" style={{ "--i": 1 }}>1 correspondance trouvée</p>
           <dl className="term-dl">
             {ROWS.map((r, i) => (
@@ -129,7 +129,7 @@ export function Terminal({ onTrack }) {
               </div>
             ))}
           </dl>
-          <p className="term-l term-cmd" style={{ "--i": ROWS.length + 2 }} aria-hidden="true">&gt; <span className="term-cursor"/></p>
+          <p className="term-l term-cmd term-wide" style={{ "--i": ROWS.length + 2 }} aria-hidden="true">&gt; <span className="term-cursor"/></p>
         </div>
         <div className="term-fx" aria-hidden="true"/>
       </div>
