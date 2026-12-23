@@ -59,7 +59,7 @@ export const PLUGIN_FIGMA = {
       decision: "On peut retirer le bandeau quand il n'y a ni commentaire ni ticket Jira à relier.",
     },
   ],
-  metrics: [{ value: "8 à 9", label: "Designers testeurs du plugin" }],
+  metrics: [{ value: "8", label: "Designers testeurs du plugin" }],
   resultNote:
     "Sur ma mission, je renseigne les informations, et les développeurs, la BA et le PO les lisent dans la maquette. Les développeurs et les BA savent maintenant que les maquettes qu'ils utilisent sont les dernières versions. La passation entre designers est aussi plus simple, surtout quand on gère plusieurs projets en même temps. C'est, à ma connaissance, le premier plugin Figma créé à la MAIF, et l'initiative y a été appréciée. Ce sont mes constats en mission : je n'ai pas mesuré de gain de temps.",
   learnings:
